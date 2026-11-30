@@ -3,8 +3,11 @@ import { flushSync } from 'react-dom';
 import { AppContext } from './useApp';
 import {
   INITIAL_ORDERS,
+  INITIAL_PROMOS,
   MOCK_USERS,
   ACTIVE_ORDER_STATUSES,
+  BOUQUET_MODELS,
+  WRAP_OPTIONS,
 } from '../data/mockData';
 
 function normalizePhone(value = '') {
@@ -25,7 +28,76 @@ export function AppProvider({ children }) {
   const [users, setUsers] = useState(MOCK_USERS);
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState(INITIAL_ORDERS);
+  const [models, setModels] = useState(BOUQUET_MODELS);
+  const [wraps, setWraps] = useState(WRAP_OPTIONS);
+  const [promos, setPromos] = useState(INITIAL_PROMOS);
   const [theme, setTheme] = useState(loadTheme);
+
+  const updateModelImage = (modelId, imageUrl) => {
+    setModels((prev) =>
+      prev.map((m) => (m.id === modelId ? { ...m, imageUrl } : m))
+    );
+  };
+
+  const updateModelPrice = (modelId, basePrice) => {
+    setModels((prev) =>
+      prev.map((m) =>
+        m.id === modelId ? { ...m, basePrice: Math.max(0, Number(basePrice) || 0) } : m
+      )
+    );
+  };
+
+  const updateWrapImage = (wrapId, imageUrl) => {
+    setWraps((prev) =>
+      prev.map((w) => (w.id === wrapId ? { ...w, imageUrl } : w))
+    );
+  };
+
+  const updateWrapPrice = (wrapId, priceDelta) => {
+    setWraps((prev) =>
+      prev.map((w) =>
+        w.id === wrapId ? { ...w, priceDelta: Math.max(0, Number(priceDelta) || 0) } : w
+      )
+    );
+  };
+
+  const addPromo = (promoInput) => {
+    const newPromo = {
+      id: `promo-${Date.now()}`,
+      code: promoInput.code.trim().toUpperCase(),
+      title: promoInput.title.trim(),
+      description: promoInput.description?.trim() || '',
+      discountType: promoInput.discountType,
+      discountValue: Math.max(0, Number(promoInput.discountValue) || 0),
+      minOrder: Math.max(0, Number(promoInput.minOrder) || 0),
+      isActive: promoInput.isActive ?? true,
+    };
+    setPromos((prev) => [newPromo, ...prev]);
+    return newPromo;
+  };
+
+  const updatePromo = (promoId, updates) => {
+    setPromos((prev) =>
+      prev.map((p) =>
+        p.id === promoId
+          ? {
+              ...p,
+              ...updates,
+              code: (updates.code ?? p.code).trim().toUpperCase(),
+              discountValue: Math.max(
+                0,
+                Number(updates.discountValue ?? p.discountValue) || 0
+              ),
+              minOrder: Math.max(0, Number(updates.minOrder ?? p.minOrder) || 0),
+            }
+          : p
+      )
+    );
+  };
+
+  const deletePromo = (promoId) => {
+    setPromos((prev) => prev.filter((p) => p.id !== promoId));
+  };
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -141,10 +213,56 @@ export function AppProvider({ children }) {
     setUser(null);
   };
 
+  const updateUser = (userId, updates) => {
+    setUsers((prev) =>
+      prev.map((u) => {
+        if (u.id !== userId) return u;
+        const nextUsername = (updates.username ?? u.username).trim();
+        const initials = nextUsername
+          .split(/\s+/)
+          .slice(0, 2)
+          .map((part) => part[0]?.toUpperCase() || '')
+          .join('');
+
+        return {
+          ...u,
+          username: nextUsername,
+          phone: updates.phone ?? u.phone,
+          email: (updates.email ?? u.email).trim().toLowerCase(),
+          role: updates.role ?? u.role,
+          password: updates.password?.trim() ? updates.password : u.password,
+          initials: initials || u.initials,
+        };
+      })
+    );
+
+    if (user?.id === userId) {
+      setUser((prev) =>
+        prev
+          ? {
+              ...prev,
+              username: (updates.username ?? prev.username).trim(),
+              phone: updates.phone ?? prev.phone,
+              email: (updates.email ?? prev.email).trim().toLowerCase(),
+              role: updates.role ?? prev.role,
+              password: updates.password?.trim() ? updates.password : prev.password,
+            }
+          : prev
+      );
+    }
+  };
+
+  const deleteUser = (userId) => {
+    setUsers((prev) => prev.filter((u) => u.id !== userId));
+    if (user?.id === userId) {
+      setUser(null);
+    }
+  };
+
   const addOrder = (orderInput) => {
-    const nextNumber = String(orders.length + 1).padStart(3, '0');
+    const nextNumber = orders.length + 1;
     const newOrder = {
-      id: `ORD-2026-${nextNumber}`,
+      id: `srg${nextNumber}`,
       customerName: user?.username || orderInput.customerName || 'Pelanggan Tamu',
       customerPhone: user?.phone || orderInput.customerPhone || '081234567890',
       ...orderInput,
@@ -190,7 +308,11 @@ export function AppProvider({ children }) {
 
   const value = {
     user,
+    users,
     orders,
+    models,
+    wraps,
+    promos,
     customerOrders,
     activeCartCount,
     activeAdminCount,
@@ -200,6 +322,15 @@ export function AppProvider({ children }) {
     simulateLogin,
     register,
     logout,
+    updateUser,
+    deleteUser,
+    updateModelImage,
+    updateModelPrice,
+    updateWrapImage,
+    updateWrapPrice,
+    addPromo,
+    updatePromo,
+    deletePromo,
     addOrder,
     updateOrderStatus,
   };

@@ -3,8 +3,6 @@ import { MessageCircle, ShoppingBag, Calendar, Clock } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
   ADMIN_WHATSAPP,
-  BOUQUET_MODELS,
-  WRAP_OPTIONS,
   formatRupiah,
   formatDateIndo,
 } from '../data/mockData';
@@ -12,7 +10,7 @@ import BouquetIllustration from '../components/BouquetIllustration';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 
 export default function CartPage() {
-  const { customerOrders, user } = useApp();
+  const { customerOrders, user, models, wraps } = useApp();
 
   const buildAdminWaUrl = () => {
     const summary = customerOrders
@@ -67,9 +65,9 @@ export default function CartPage() {
             <div className="flex flex-col gap-4">
               {customerOrders.map((order) => {
                 const model =
-                  BOUQUET_MODELS.find((m) => m.id === order.modelId) || BOUQUET_MODELS[0];
+                  models.find((m) => m.id === order.modelId) || models[0];
                 const wrap =
-                  WRAP_OPTIONS.find((w) => w.id === order.wrapId) || WRAP_OPTIONS[0];
+                  wraps.find((w) => w.id === order.wrapId) || wraps[0];
 
                 return (
                   <article
@@ -77,13 +75,21 @@ export default function CartPage() {
                     className="grid grid-cols-1 items-center gap-4 rounded-2xl border border-sreang-green bg-white p-5 shadow-sm md:grid-cols-[1fr_auto]"
                   >
                     <div className="flex min-w-0 items-center gap-4">
-                      <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl border border-sreang-yellow bg-sreang-cream">
-                        <BouquetIllustration
-                          petalColor={model.petalColor}
-                          accentColor={model.accentColor}
-                          wrapColor={wrap.swatch}
-                          size={68}
-                        />
+                      <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-sreang-yellow bg-sreang-cream">
+                        {model.imageUrl ? (
+                          <img
+                            src={model.imageUrl}
+                            alt={model.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <BouquetIllustration
+                            petalColor={model.petalColor}
+                            accentColor={model.accentColor}
+                            wrapColor={wrap.swatch}
+                            size={68}
+                          />
+                        )}
                       </div>
 
                       <div className="min-w-0">
@@ -108,8 +114,15 @@ export default function CartPage() {
                           </span>
                         </div>
 
-                        <div className="text-base font-bold text-sreang-green">
-                          {formatRupiah(order.totalPrice)}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-base font-bold text-sreang-green">
+                            {formatRupiah(order.totalPrice)}
+                          </span>
+                          {order.discountAmount > 0 && (
+                            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                              Hemat {formatRupiah(order.discountAmount)} ({order.promoCode})
+                            </span>
+                          )}
                         </div>
 
                         {order.notes && (

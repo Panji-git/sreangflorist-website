@@ -3,8 +3,6 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { Check, MessageCircle, Calendar } from 'lucide-react';
 import {
   ADMIN_WHATSAPP,
-  BOUQUET_MODELS,
-  WRAP_OPTIONS,
   SIZE_OPTIONS,
   formatRupiah,
   formatDateIndo,
@@ -13,7 +11,7 @@ import { useApp } from '../context/useApp';
 import BouquetIllustration from '../components/BouquetIllustration';
 
 export default function CatalogPage() {
-  const { addOrder, user } = useApp();
+  const { addOrder, user, models, wraps, promos } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const activeTab = searchParams.get('tab') === 'kustom' ? 'kustom' : 'buket';
@@ -21,25 +19,28 @@ export default function CatalogPage() {
     setSearchParams(tab === 'kustom' ? { tab: 'kustom' } : {}, { replace: true });
   };
 
-  const [selectedModelId, setSelectedModelId] = useState(BOUQUET_MODELS[0].id);
-  const [selectedWrapId, setSelectedWrapId] = useState(WRAP_OPTIONS[0].id);
+  const [selectedModelId, setSelectedModelId] = useState(models[0]?.id || 'cone-style');
+  const [selectedWrapId, setSelectedWrapId] = useState(wraps[0]?.id || 'cellophane-transparan');
   const [pricingMode, setPricingMode] = useState('standard'); // 'standard' | 'budget'
   const [selectedSizeId, setSelectedSizeId] = useState('M');
   const [customBudget, setCustomBudget] = useState('50000');
   const [pickupDate, setPickupDate] = useState('2026-12-05');
   const [pickupTime, setPickupTime] = useState('10:00');
   const [notes, setNotes] = useState('');
+  const [promoCodeInput, setPromoCodeInput] = useState('');
+  const [appliedPromoCode, setAppliedPromoCode] = useState('');
+  const [promoMessage, setPromoMessage] = useState(null);
   const [formError, setFormError] = useState('');
   const [lastCreatedOrder, setLastCreatedOrder] = useState(null);
 
   const selectedModel = useMemo(
-    () => BOUQUET_MODELS.find((m) => m.id === selectedModelId) || BOUQUET_MODELS[0],
-    [selectedModelId]
+    () => models.find((m) => m.id === selectedModelId) || models[0],
+    [models, selectedModelId]
   );
 
   const selectedWrap = useMemo(
-    () => WRAP_OPTIONS.find((w) => w.id === selectedWrapId) || WRAP_OPTIONS[0],
-    [selectedWrapId]
+    () => wraps.find((w) => w.id === selectedWrapId) || wraps[0],
+    [wraps, selectedWrapId]
   );
 
   const selectedSize = useMemo(
@@ -49,12 +50,65 @@ export default function CatalogPage() {
 
   const parsedBudget = Number(customBudget) || 0;
 
-  const totalPrice = useMemo(() => {
+  const subtotal = useMemo(() => {
     if (pricingMode === 'budget') {
       return parsedBudget;
     }
     return selectedModel.basePrice + selectedWrap.priceDelta + selectedSize.priceDelta;
   }, [pricingMode, parsedBudget, selectedModel, selectedWrap, selectedSize]);
+
+  const appliedPromo = useMemo(() => {
+    if (!appliedPromoCode) return null;
+    return (
+      promos.find(
+        (p) => p.isActive && p.code.toUpperCase() === appliedPromoCode.toUpperCase()
+      ) || null
+    );
+  }, [appliedPromoCode, promos]);
+
+  const discountAmount = useMemo(() => {
+    if (!appliedPromo) return 0;
+    if (subtotal < (appliedPromo.minOrder || 0)) return 0;
+    if (appliedPromo.discountType === 'percent') {
+      return Math.round((subtotal * appliedPromo.discountValue) / 100);
+    }
+    return Math.min(subtotal, appliedPromo.discountValue);
+  }, [appliedPromo, subtotal]);
+
+  const totalPrice = Math.max(0, subtotal - discountAmount);
+
+  const handleApplyPromo = () => {
+    const clean = promoCodeInput.trim().toUpperCase();
+    if (!clean) {
+      setAppliedPromoCode('');
+      setPromoMessage(null);
+      return;
+    }
+    const found = promos.find(
+      (p) => p.isActive && p.code.toUpperCase() === clean
+    );
+    if (!found) {
+      setAppliedPromoCode('');
+      setPromoMessage({
+        ok: false,
+        text: `Kode promo "${clean}" tidak ditemukan atau tidak aktif.`,
+      });
+      return;
+    }
+    if (subtotal < (found.minOrder || 0)) {
+      setAppliedPromoCode('');
+      setPromoMessage({
+        ok: false,
+        text: `Minimal pesanan ${formatRupiah(found.minOrder)} untuk kode ${found.code}.`,
+      });
+      return;
+    }
+    setAppliedPromoCode(found.code);
+    setPromoMessage({
+      ok: true,
+      text: `Promo ${found.code} diterapkan (${found.title}).`,
+    });
+  };
 
   const handleSelectModelFromGrid = (modelId) => {
     setSelectedModelId(modelId);
@@ -77,11 +131,16 @@ export default function CatalogPage() {
       `*Jenis Wrap:* ${order.wrapName}`,
       `*Pilihan Harga:* ${pricingText}`,
       `*Waktu Pengambilan:* ${formatDateIndo(order.pickupDate)} pukul ${order.pickupTime} WIB`,
+      order.discountAmount > 0
+        ? `*Subtotal:* ${formatRupiah(order.subtotal)}\n*Potongan Promo (${order.promoCode}):* -${formatRupiah(order.discountAmount)}`
+        : null,
       `*Total Estimasi:* ${formatRupiah(order.totalPrice)}`,
       `*Catatan:* ${order.notes?.trim() ? order.notes.trim() : '-'}`,
       ``,
       `Mohon konfirmasinya ya, terima kasih!`,
-    ].join('\n');
+    ]
+      .filter(Boolean)
+      .join('\n');
 
     return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`;
   };
@@ -111,6 +170,9 @@ export default function CatalogPage() {
       sizeId: pricingMode === 'standard' ? selectedSize.id : null,
       sizeLabel: pricingMode === 'standard' ? `Size ${selectedSize.label}` : 'Custom Budget',
       customBudget: pricingMode === 'budget' ? parsedBudget : null,
+      subtotal,
+      promoCode: discountAmount > 0 ? appliedPromo?.code : null,
+      discountAmount,
       totalPrice,
       pickupDate,
       pickupTime,
@@ -159,7 +221,7 @@ export default function CatalogPage() {
                   {activeTab === 'buket' && (
                     <div>
                       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {BOUQUET_MODELS.map((model) => {
+                        {models.map((model) => {
                           const isSelected = model.id === selectedModelId;
                           return (
                   <div
@@ -178,12 +240,20 @@ export default function CatalogPage() {
                         : 'border border-sreang-yellow shadow-sm'
                     }`}
                   >
-                    <div className="relative mb-3.5 grid h-36 w-full place-items-center rounded-xl bg-sreang-cream">
-                      <BouquetIllustration
-                        petalColor={model.petalColor}
-                        accentColor={model.accentColor}
-                        size={120}
-                      />
+                    <div className="relative mb-3.5 grid h-36 w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
+                      {model.imageUrl ? (
+                        <img
+                          src={model.imageUrl}
+                          alt={model.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <BouquetIllustration
+                          petalColor={model.petalColor}
+                          accentColor={model.accentColor}
+                          size={120}
+                        />
+                      )}
                       {model.popular && (
                         <span className="absolute right-2.5 top-2.5 rounded-full bg-sreang-yellow px-2.5 py-0.5 text-[11px] font-bold text-sreang-ink">
                           Favorit
@@ -236,7 +306,7 @@ export default function CatalogPage() {
                 1. Pilih Model Buket
               </h2>
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-                {BOUQUET_MODELS.map((model) => {
+                {models.map((model) => {
                   const active = model.id === selectedModelId;
                   return (
                     <button
@@ -249,12 +319,20 @@ export default function CatalogPage() {
                           : 'border border-sreang-yellow bg-white hover:shadow-sm'
                       }`}
                     >
-                      <BouquetIllustration
-                        petalColor={model.petalColor}
-                        accentColor={model.accentColor}
-                        wrapColor={selectedWrap.swatch}
-                        size={82}
-                      />
+                      {model.imageUrl ? (
+                        <img
+                          src={model.imageUrl}
+                          alt={model.name}
+                          className="h-20 w-20 rounded-xl object-cover"
+                        />
+                      ) : (
+                        <BouquetIllustration
+                          petalColor={model.petalColor}
+                          accentColor={model.accentColor}
+                          wrapColor={selectedWrap.swatch}
+                          size={82}
+                        />
+                      )}
                       <span className="text-xs font-semibold text-sreang-ink">
                         {model.name}
                       </span>
@@ -273,7 +351,7 @@ export default function CatalogPage() {
                 2. Pilih Jenis Wrap
               </h2>
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-                {WRAP_OPTIONS.map((wrap) => {
+                {wraps.map((wrap) => {
                   const active = wrap.id === selectedWrapId;
                   return (
                     <button
@@ -286,15 +364,23 @@ export default function CatalogPage() {
                           : 'border border-sreang-yellow bg-white hover:shadow-sm'
                       }`}
                     >
-                      <span
-                        className="grid h-14 w-14 place-items-center rounded-xl border-2"
-                        style={{
-                          backgroundColor: wrap.swatch,
-                          borderColor: wrap.border,
-                        }}
-                      >
-                        {active && <Check size={20} className="text-sreang-green" />}
-                      </span>
+                      {wrap.imageUrl ? (
+                        <img
+                          src={wrap.imageUrl}
+                          alt={wrap.name}
+                          className="h-14 w-14 rounded-xl border border-slate-200 object-cover"
+                        />
+                      ) : (
+                        <span
+                          className="grid h-14 w-14 place-items-center rounded-xl border-2"
+                          style={{
+                            backgroundColor: wrap.swatch,
+                            borderColor: wrap.border,
+                          }}
+                        >
+                          {active && <Check size={20} className="text-sreang-green" />}
+                        </span>
+                      )}
                       <span className="text-sm font-semibold text-sreang-ink">
                         {wrap.name}
                       </span>
@@ -461,6 +547,72 @@ export default function CatalogPage() {
               </div>
             </div>
 
+            {/* Kode Promo / Potongan Harga Dinamis */}
+            <div className="rounded-2xl border border-sreang-yellow bg-white p-5">
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-sreang-green">
+                  6. Kode Promo / Potongan Harga (Opsional)
+                </h2>
+                {promos.some((p) => p.isActive) && (
+                  <div className="flex flex-wrap gap-1.5 text-[11px]">
+                    <span className="text-sreang-muted">Tersedia:</span>
+                    {promos
+                      .filter((p) => p.isActive)
+                      .map((p) => (
+                        <button
+                          key={p.id}
+                          type="button"
+                          onClick={() => setPromoCodeInput(p.code)}
+                          className="cursor-pointer rounded-full bg-sreang-yellow-soft px-2.5 py-0.5 font-semibold text-sreang-green hover:bg-sreang-yellow/40"
+                        >
+                          {p.code}
+                        </button>
+                      ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-wrap gap-2.5">
+                <input
+                  type="text"
+                  className="min-w-48 flex-1 rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm uppercase text-sreang-ink focus:border-sreang-green focus:outline-none focus:ring-2 focus:ring-sreang-green/20"
+                  placeholder="Masukkan kode promo (mis. SREANG10)"
+                  value={promoCodeInput}
+                  onChange={(e) => setPromoCodeInput(e.target.value)}
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPromo}
+                  className="cursor-pointer rounded-xl bg-sreang-green px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sreang-green-dark"
+                >
+                  Terapkan
+                </button>
+                {appliedPromoCode && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPromoCodeInput('');
+                      setAppliedPromoCode('');
+                      setPromoMessage(null);
+                    }}
+                    className="cursor-pointer rounded-xl border border-rose-300 px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50"
+                  >
+                    Hapus
+                  </button>
+                )}
+              </div>
+
+              {promoMessage && (
+                <p
+                  className={`mt-2 text-xs font-semibold ${
+                    promoMessage.ok ? 'text-emerald-700' : 'text-rose-600'
+                  }`}
+                >
+                  {promoMessage.text}
+                </p>
+              )}
+            </div>
+
             {formError && (
               <div className="rounded-xl bg-rose-100 px-4 py-3 text-sm font-semibold text-rose-800">
                 {formError}
@@ -476,6 +628,12 @@ export default function CatalogPage() {
                     ? `Size ${selectedSize.label}`
                     : 'Custom Budget'}
                 </div>
+                {discountAmount > 0 && (
+                  <div className="mt-1 text-xs text-emerald-200">
+                    Subtotal {formatRupiah(subtotal)} • Potongan{' '}
+                    {appliedPromo?.code}: -{formatRupiah(discountAmount)}
+                  </div>
+                )}
                 <div className="text-2xl font-bold text-sreang-yellow">
                   Total: {formatRupiah(totalPrice)}
                 </div>

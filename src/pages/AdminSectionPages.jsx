@@ -1,6 +1,15 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MessageCircle, TrendingUp } from 'lucide-react';
+import {
+  ArrowRight,
+  Eye,
+  EyeOff,
+  MessageCircle,
+  Pencil,
+  Trash2,
+  TrendingUp,
+  X,
+} from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
   ACTIVE_ORDER_STATUSES,
@@ -395,6 +404,22 @@ export function AdminDashboardPage() {
 }
 
 export function AdminProductsPage() {
+  const {
+    models,
+    wraps,
+    updateModelImage,
+    updateModelPrice,
+    updateWrapImage,
+    updateWrapPrice,
+  } = useApp();
+
+  const handleFileChange = (callback) => (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const previewUrl = URL.createObjectURL(file);
+    callback(previewUrl);
+  };
+
   return (
     <section className="py-2">
       <div className="mb-7">
@@ -402,36 +427,71 @@ export function AdminProductsPage() {
           Produk
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Daftar model buket dan pilihan wrap yang tersedia di katalog
+          Kelola foto preview model buket dan pilihan wrap (siap diunggah ke Supabase Storage)
         </p>
       </div>
 
       <div className="admin-panel mb-6">
         <h2 className="mb-4 text-base font-bold text-[var(--ink)]">Model Buket</h2>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[640px] border-collapse text-left">
+          <table className="w-full min-w-[700px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                <th className="px-4 py-3">Preview</th>
                 <th className="px-4 py-3">Nama Model</th>
                 <th className="px-4 py-3">Kategori</th>
                 <th className="px-4 py-3">Harga Dasar</th>
-                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3">Foto Produk</th>
               </tr>
             </thead>
             <tbody>
-              {BOUQUET_MODELS.map((model) => (
+              {models.map((model) => (
                 <tr key={model.id} className="border-t border-[var(--line)] text-sm">
+                  <td className="px-4 py-3">
+                    <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--page)] text-[10px] text-[var(--ink-muted)]">
+                      {model.imageUrl ? (
+                        <img
+                          src={model.imageUrl}
+                          alt={model.name}
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span>No Img</span>
+                      )}
+                    </div>
+                  </td>
                   <td className="px-4 py-3.5 font-semibold text-[var(--ink)]">
                     {model.name}
                   </td>
                   <td className="px-4 py-3.5 text-[var(--ink-muted)]">{model.category}</td>
-                  <td className="px-4 py-3.5 font-bold text-[var(--sb-highlight)]">
-                    {formatRupiah(model.basePrice)}
+                  <td className="px-4 py-3.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-xs text-[var(--ink-muted)]">Rp</span>
+                      <input
+                        type="number"
+                        min={0}
+                        step={5000}
+                        aria-label={`Harga dasar ${model.name}`}
+                        className="w-28 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-sm font-bold text-[var(--sb-highlight)] focus:border-[#f2c230] focus:outline-none"
+                        value={model.basePrice}
+                        onChange={(e) =>
+                          updateModelPrice(model.id, e.target.value)
+                        }
+                      />
+                    </div>
                   </td>
                   <td className="px-4 py-3.5">
-                    <span className="inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold text-emerald-800">
-                      Tersedia
-                    </span>
+                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]">
+                      <span>{model.imageUrl ? 'Ganti Foto' : 'Upload Foto'}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr-only"
+                        onChange={handleFileChange((url) =>
+                          updateModelImage(model.id, url)
+                        )}
+                      />
+                    </label>
                   </td>
                 </tr>
               ))}
@@ -445,16 +505,48 @@ export function AdminProductsPage() {
           Pilihan Wrap
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {WRAP_OPTIONS.map((wrap) => (
+          {wraps.map((wrap) => (
             <div
               key={wrap.id}
-              className="rounded-2xl border border-[var(--line)] bg-[var(--page)] p-4"
+              className="flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--page)] p-4"
             >
-              <div className="font-semibold text-[var(--ink)]">{wrap.name}</div>
-              <div className="mt-1 text-xs text-[var(--ink-muted)]">{wrap.note}</div>
-              <div className="mt-2 text-sm font-bold text-[var(--sb-highlight)]">
-                + {formatRupiah(wrap.priceDelta)}
+              <div>
+                <div className="mb-3 grid h-24 w-full place-items-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)] text-xs text-[var(--ink-muted)]">
+                  {wrap.imageUrl ? (
+                    <img
+                      src={wrap.imageUrl}
+                      alt={wrap.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span>Belum ada foto</span>
+                  )}
+                </div>
+                <div className="font-semibold text-[var(--ink)]">{wrap.name}</div>
+                <div className="mt-1 text-xs text-[var(--ink-muted)]">{wrap.note}</div>
+                <div className="mt-2 flex items-center gap-1.5">
+                  <span className="text-xs text-[var(--ink-muted)]">+ Rp</span>
+                  <input
+                    type="number"
+                    min={0}
+                    step={1000}
+                    aria-label={`Tambahan harga ${wrap.name}`}
+                    className="w-24 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2 py-1 text-sm font-bold text-[var(--sb-highlight)] focus:border-[#f2c230] focus:outline-none"
+                    value={wrap.priceDelta}
+                    onChange={(e) => updateWrapPrice(wrap.id, e.target.value)}
+                  />
+                </div>
               </div>
+
+              <label className="mt-3 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]">
+                <span>{wrap.imageUrl ? 'Ganti Foto' : 'Upload Foto'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={handleFileChange((url) => updateWrapImage(wrap.id, url))}
+                />
+              </label>
             </div>
           ))}
         </div>
@@ -464,112 +556,602 @@ export function AdminProductsPage() {
 }
 
 export function AdminCustomersPage() {
-  const { orders } = useApp();
+  const { users, orders, user: currentUser, updateUser, deleteUser } = useApp();
+  const [editingUser, setEditingUser] = useState(null);
+  const [formState, setFormState] = useState({
+    username: '',
+    phone: '',
+    email: '',
+    role: 'customer',
+    password: '',
+  });
+  const [showPassword, setShowPassword] = useState(false);
+  const [formError, setFormError] = useState('');
 
-  const customers = useMemo(() => {
+  const userStats = useMemo(() => {
     const map = new Map();
     orders.forEach((o) => {
       const key = o.customerPhone || o.customerName;
-      const existing = map.get(key);
-      if (existing) {
-        existing.totalOrders += 1;
-        existing.totalSpent += Number(o.totalPrice || 0);
-      } else {
-        map.set(key, {
-          name: o.customerName,
-          phone: o.customerPhone,
-          totalOrders: 1,
-          totalSpent: Number(o.totalPrice || 0),
-        });
-      }
+      const existing = map.get(key) || { totalOrders: 0, totalSpent: 0 };
+      existing.totalOrders += 1;
+      existing.totalSpent += Number(o.totalPrice || 0);
+      map.set(key, existing);
     });
-    return Array.from(map.values());
+    return map;
   }, [orders]);
+
+  const openEditModal = (target) => {
+    setEditingUser(target);
+    setFormState({
+      username: target.username || '',
+      phone: target.phone || '',
+      email: target.email || '',
+      role: target.role || 'customer',
+      password: '',
+    });
+    setShowPassword(false);
+    setFormError('');
+  };
+
+  const handleSaveEdit = (e) => {
+    e.preventDefault();
+    setFormError('');
+
+    if (!formState.username.trim() || !formState.phone.trim() || !formState.email.trim()) {
+      setFormError('Username, No. WhatsApp, dan Email wajib diisi.');
+      return;
+    }
+    if (formState.password && formState.password.length < 8) {
+      setFormError('Password baru minimal 8 karakter.');
+      return;
+    }
+
+    updateUser(editingUser.id, formState);
+    setEditingUser(null);
+  };
+
+  const handleDeleteUser = (target) => {
+    if (target.id === currentUser?.id) return;
+    if (window.confirm(`Hapus data user "${target.username}"?`)) {
+      deleteUser(target.id);
+    }
+  };
 
   return (
     <section className="py-2">
       <div className="mb-7">
         <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
-          Pelanggan
+          Kelola User & Pelanggan
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Daftar pelanggan yang pernah melakukan pemesanan
+          Edit data lengkap, ubah password, atau hapus akun user terdaftar
         </p>
       </div>
 
       <div className="admin-panel">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[600px] border-collapse text-left">
+          <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                <th className="px-4 py-3">Nama Pelanggan</th>
+                <th className="px-4 py-3">User</th>
                 <th className="px-4 py-3">No. WhatsApp</th>
-                <th className="px-4 py-3">Jumlah Pesanan</th>
-                <th className="px-4 py-3">Total Transaksi</th>
+                <th className="px-4 py-3">Email</th>
+                <th className="px-4 py-3">Role</th>
+                <th className="px-4 py-3">Transaksi</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {customers.map((cust) => (
-                <tr key={cust.phone + cust.name} className="border-t border-[var(--line)] text-sm">
-                  <td className="px-4 py-3.5 font-semibold text-[var(--ink)]">
-                    {cust.name}
-                  </td>
-                  <td className="px-4 py-3.5 text-[var(--ink-muted)]">{cust.phone}</td>
-                  <td className="px-4 py-3.5">{cust.totalOrders} pesanan</td>
-                  <td className="px-4 py-3.5 font-bold text-[var(--sb-highlight)]">
-                    {formatRupiah(cust.totalSpent)}
+              {users.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="px-4 py-10 text-center text-sm text-[var(--ink-muted)]"
+                  >
+                    Belum ada data user.
                   </td>
                 </tr>
-              ))}
+              ) : (
+                users.map((u) => {
+                  const stats = userStats.get(u.phone) ||
+                    userStats.get(u.username) || { totalOrders: 0, totalSpent: 0 };
+                  const isSelf = u.id === currentUser?.id;
+
+                  return (
+                    <tr
+                      key={u.id}
+                      className="border-t border-[var(--line)] text-sm"
+                    >
+                      <td className="px-4 py-3.5">
+                        <div className="flex items-center gap-2.5">
+                          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f2c230] text-xs font-bold text-[#1f3d32]">
+                            {u.initials}
+                          </span>
+                          <span className="font-semibold text-[var(--ink)]">
+                            {u.username}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5 text-[var(--ink-muted)]">
+                        {u.phone}
+                      </td>
+                      <td className="px-4 py-3.5 text-[var(--ink-muted)]">
+                        {u.email}
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                            u.role === 'admin'
+                              ? 'bg-[#f2c230]/20 text-[var(--sb-highlight)]'
+                              : 'bg-[#86c8b0]/20 text-[#86c8b0]'
+                          }`}
+                        >
+                          {u.role}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="text-xs text-[var(--ink-muted)]">
+                          {stats.totalOrders} pesanan
+                        </div>
+                        <div className="font-bold text-[var(--sb-highlight)]">
+                          {formatRupiah(stats.totalSpent)}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3.5">
+                        <div className="flex justify-end gap-2">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(u)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230] hover:text-[var(--sb-highlight)]"
+                          >
+                            <Pencil size={13} />
+                            Edit
+                          </button>
+                          <button
+                            type="button"
+                            disabled={isSelf}
+                            onClick={() => handleDeleteUser(u)}
+                            title={
+                              isSelf
+                                ? 'Tidak dapat menghapus akun yang sedang aktif'
+                                : 'Hapus user'
+                            }
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-400 transition hover:bg-rose-500/20 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Trash2 size={13} />
+                            Hapus
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
             </tbody>
           </table>
         </div>
       </div>
+
+      {/* Modal Edit Data User */}
+      {editingUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="edit-user-title"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2
+                id="edit-user-title"
+                className="text-lg font-bold text-[var(--ink)]"
+              >
+                Edit Data User
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingUser(null)}
+                aria-label="Tutup modal"
+                className="cursor-pointer rounded-lg p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-3.5">
+              {formError && (
+                <div className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-300">
+                  {formError}
+                </div>
+              )}
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  Username / Nama Lengkap
+                </label>
+                <input
+                  type="text"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  value={formState.username}
+                  onChange={(e) =>
+                    setFormState((p) => ({ ...p, username: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  No. WhatsApp / Telepon
+                </label>
+                <input
+                  type="tel"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  value={formState.phone}
+                  onChange={(e) =>
+                    setFormState((p) => ({ ...p, phone: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  Alamat Email
+                </label>
+                <input
+                  type="email"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  value={formState.email}
+                  onChange={(e) =>
+                    setFormState((p) => ({ ...p, email: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  Role Akun
+                </label>
+                <select
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  value={formState.role}
+                  onChange={(e) =>
+                    setFormState((p) => ({ ...p, role: e.target.value }))
+                  }
+                >
+                  <option value="customer">customer</option>
+                  <option value="admin">admin</option>
+                </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  Password Baru (kosongkan jika tidak diubah)
+                </label>
+                <div className="relative">
+                  <input
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder="Minimal 8 karakter"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 pr-10 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                    value={formState.password}
+                    onChange={(e) =>
+                      setFormState((p) => ({ ...p, password: e.target.value }))
+                    }
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((p) => !p)}
+                    aria-label="Tampilkan password"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[var(--ink-muted)]"
+                  >
+                    {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingUser(null)}
+                  className="cursor-pointer rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--ink)]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="cursor-pointer rounded-full bg-[#f2c230] px-5 py-2 text-xs font-semibold text-[#1f3d32]"
+                >
+                  Simpan Perubahan
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
 
 export function AdminPromoPage() {
-  const promos = [
-    {
-      code: 'WISUDA2026',
-      title: 'Gratis Kartu Ucapan & Pita Satin',
-      desc: 'Berlaku untuk seluruh pemesanan buket ukuran M, L, dan XL.',
-      status: 'Aktif',
-    },
-    {
-      code: 'HEMAT30K',
-      title: 'Paket Custom Budget Mulai Rp 30.000',
-      desc: 'Bebas sesuaikan budget all-in untuk kebutuhan hadiah mendadak.',
-      status: 'Aktif',
-    },
-  ];
+  const { promos, addPromo, updatePromo, deletePromo } = useApp();
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingPromo, setEditingPromo] = useState(null);
+  const [promoForm, setPromoForm] = useState({
+    code: '',
+    title: '',
+    description: '',
+    discountType: 'nominal',
+    discountValue: '10000',
+    minOrder: '0',
+    isActive: true,
+  });
+
+  const openCreate = () => {
+    setEditingPromo(null);
+    setPromoForm({
+      code: '',
+      title: '',
+      description: '',
+      discountType: 'nominal',
+      discountValue: '10000',
+      minOrder: '0',
+      isActive: true,
+    });
+    setModalOpen(true);
+  };
+
+  const openEdit = (promo) => {
+    setEditingPromo(promo);
+    setPromoForm({
+      code: promo.code,
+      title: promo.title,
+      description: promo.description || '',
+      discountType: promo.discountType,
+      discountValue: String(promo.discountValue),
+      minOrder: String(promo.minOrder || 0),
+      isActive: promo.isActive,
+    });
+    setModalOpen(true);
+  };
+
+  const handleSavePromo = (e) => {
+    e.preventDefault();
+    if (!promoForm.code.trim() || !promoForm.title.trim()) return;
+    if (editingPromo) {
+      updatePromo(editingPromo.id, promoForm);
+    } else {
+      addPromo(promoForm);
+    }
+    setModalOpen(false);
+  };
 
   return (
     <section className="py-2">
-      <div className="mb-7">
-        <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">Promo</h1>
-        <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Program promo dan penawaran spesial Sreang Florist
-        </p>
+      <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
+            Promo & Potongan Harga
+          </h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Atur kode promo, tipe potongan (nominal/persen), dan status aktif untuk katalog
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreate}
+          className="cursor-pointer rounded-full bg-[#f2c230] px-5 py-2.5 text-sm font-semibold text-[#1f3d32] transition hover:brightness-95"
+        >
+          + Tambah Promo
+        </button>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         {promos.map((promo) => (
-          <div key={promo.code} className="admin-panel">
-            <div className="mb-2 flex items-center justify-between">
-              <span className="rounded-full bg-[#f2c230] px-3 py-1 text-xs font-bold text-[#1f3d32]">
-                {promo.code}
-              </span>
-              <span className="text-xs font-semibold text-[#86c8b0]">
-                {promo.status}
-              </span>
+          <div key={promo.id} className="admin-panel flex flex-col justify-between">
+            <div>
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="rounded-full bg-[#f2c230] px-3 py-1 text-xs font-bold text-[#1f3d32]">
+                  {promo.code}
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    updatePromo(promo.id, { isActive: !promo.isActive })
+                  }
+                  className={`cursor-pointer rounded-full px-3 py-0.5 text-xs font-semibold ${
+                    promo.isActive
+                      ? 'bg-emerald-500/20 text-[#86c8b0]'
+                      : 'bg-slate-500/20 text-[var(--ink-muted)]'
+                  }`}
+                >
+                  {promo.isActive ? 'Aktif' : 'Nonaktif'}
+                </button>
+              </div>
+              <h2 className="text-lg font-bold text-[var(--ink)]">
+                {promo.title}
+              </h2>
+              <p className="mt-1 text-sm text-[var(--ink-muted)]">
+                {promo.description}
+              </p>
+              <div className="mt-3 flex flex-wrap gap-3 text-xs text-[var(--ink-muted)]">
+                <span>
+                  Potongan:{' '}
+                  <strong className="text-[var(--sb-highlight)]">
+                    {promo.discountType === 'percent'
+                      ? `${promo.discountValue}%`
+                      : formatRupiah(promo.discountValue)}
+                  </strong>
+                </span>
+                <span>
+                  Min. Order:{' '}
+                  <strong className="text-[var(--ink)]">
+                    {promo.minOrder > 0
+                      ? formatRupiah(promo.minOrder)
+                      : 'Tanpa minimal'}
+                  </strong>
+                </span>
+              </div>
             </div>
-            <h2 className="text-lg font-bold text-[var(--ink)]">{promo.title}</h2>
-            <p className="mt-1 text-sm text-[var(--ink-muted)]">{promo.desc}</p>
+
+            <div className="mt-4 flex justify-end gap-2 border-t border-[var(--line)] pt-3">
+              <button
+                type="button"
+                onClick={() => openEdit(promo)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--page)] px-3 py-1.5 text-xs font-semibold text-[var(--ink)] hover:border-[#f2c230]"
+              >
+                <Pencil size={13} />
+                Edit
+              </button>
+              <button
+                type="button"
+                onClick={() => deletePromo(promo.id)}
+                className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/20"
+              >
+                <Trash2 size={13} />
+                Hapus
+              </button>
+            </div>
           </div>
         ))}
       </div>
+
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-[var(--ink)]">
+                {editingPromo ? 'Edit Promo' : 'Tambah Promo Baru'}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="cursor-pointer rounded-lg p-1 text-[var(--ink-muted)]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSavePromo} className="space-y-3.5">
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  Kode Promo
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="cth. SREANG20"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm uppercase text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  value={promoForm.code}
+                  onChange={(e) =>
+                    setPromoForm((p) => ({ ...p, code: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  Judul Promo
+                </label>
+                <input
+                  type="text"
+                  required
+                  placeholder="cth. Diskon Spesial Akhir Pekan"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  value={promoForm.title}
+                  onChange={(e) =>
+                    setPromoForm((p) => ({ ...p, title: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  Deskripsi
+                </label>
+                <input
+                  type="text"
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  value={promoForm.description}
+                  onChange={(e) =>
+                    setPromoForm((p) => ({ ...p, description: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Tipe Potongan
+                  </label>
+                  <select
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                    value={promoForm.discountType}
+                    onChange={(e) =>
+                      setPromoForm((p) => ({ ...p, discountType: e.target.value }))
+                    }
+                  >
+                    <option value="nominal">Nominal (Rp)</option>
+                    <option value="percent">Persentase (%)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Nilai Potongan
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                    value={promoForm.discountValue}
+                    onChange={(e) =>
+                      setPromoForm((p) => ({
+                        ...p,
+                        discountValue: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  Minimal Order (Rp)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step={5000}
+                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  value={promoForm.minOrder}
+                  onChange={(e) =>
+                    setPromoForm((p) => ({ ...p, minOrder: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="cursor-pointer rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--ink)]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="cursor-pointer rounded-full bg-[#f2c230] px-5 py-2 text-xs font-semibold text-[#1f3d32]"
+                >
+                  Simpan Promo
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
