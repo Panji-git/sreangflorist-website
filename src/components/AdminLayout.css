@@ -13,6 +13,7 @@
   --ink-muted: #a9b8b1;
   --line: #2a4339;
   --mint: #86c8b0;
+  --sb-highlight: #f2c230;
   --sb-w: 272px;
   --sb-w-min: 84px;
 
@@ -20,6 +21,15 @@
   background-color: var(--page);
   color: var(--ink);
   font-family: var(--font-sans);
+}
+
+.admin-shell[data-theme='light'] {
+  --page: #f4f8f6;
+  --card: #ffffff;
+  --ink: #1f3d32;
+  --ink-muted: #5b6b64;
+  --line: #dce7e2;
+  --sb-highlight: #155f49;
 }
 
 /* ================= SIDEBAR ================= */

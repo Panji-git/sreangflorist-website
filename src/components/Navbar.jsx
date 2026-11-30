@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, LogOut, ShieldCheck } from 'lucide-react';
+import { Menu, X, LogOut, ShieldCheck, Sun, Moon } from 'lucide-react';
 import logoImg from '../assets/refrence/LOGO.png';
 import { useApp } from '../context/useApp';
 
 export default function Navbar() {
-  const { user, activeCartCount, activeAdminCount, logout } = useApp();
+  const { user, activeCartCount, activeAdminCount, logout, theme, toggleTheme } =
+    useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const location = useLocation();
   const navigate = useNavigate();
@@ -109,6 +110,19 @@ export default function Navbar() {
 
       {/* Desktop Auth Actions */}
       <div className="hidden items-center gap-2.5 justify-self-end lg:flex">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+          title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+          className="grid h-9 w-9 cursor-pointer place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"
+        >
+          {theme === 'dark' ? (
+            <Sun size={17} className="text-sreang-yellow" />
+          ) : (
+            <Moon size={17} />
+          )}
+        </button>
         {user ? (
           <>
             <div className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3.5">
@@ -151,14 +165,28 @@ export default function Navbar() {
       </div>
 
       {/* Mobile Menu Button */}
-      <button
-        type="button"
-        onClick={() => setMenuOpen((prev) => !prev)}
-        aria-label="Toggle Menu"
-        className="inline-flex cursor-pointer rounded-xl bg-white/15 p-2 text-white lg:hidden"
-      >
-        {menuOpen ? <X size={22} /> : <Menu size={22} />}
-      </button>
+      <div className="flex items-center gap-2 lg:hidden">
+        <button
+          type="button"
+          onClick={toggleTheme}
+          aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+          className="inline-flex cursor-pointer rounded-xl bg-white/15 p-2 text-white"
+        >
+          {theme === 'dark' ? (
+            <Sun size={20} className="text-sreang-yellow" />
+          ) : (
+            <Moon size={20} />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={() => setMenuOpen((prev) => !prev)}
+          aria-label="Toggle Menu"
+          className="inline-flex cursor-pointer rounded-xl bg-white/15 p-2 text-white"
+        >
+          {menuOpen ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
     </div>
 
       {/* Mobile Dropdown */ }

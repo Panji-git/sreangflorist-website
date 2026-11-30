@@ -126,16 +126,16 @@ export function AdminDashboardPage() {
     <section className="py-2">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#eef5f1] sm:text-3xl">
+          <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             Dashboard
           </h1>
-          <p className="mt-1 text-sm text-[#a9b8b1]">
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Ringkasan penjualan, grafik performa, dan statistik pesanan
           </p>
         </div>
         <Link
           to="/admin/orders"
-          className="inline-flex items-center gap-2 rounded-full border border-[#2a4339] bg-[#1a2e26] px-5 py-2.5 text-sm font-semibold text-[#eef5f1] transition hover:border-[#f2c230] hover:text-[#f2c230]"
+          className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[#f2c230] hover:text-[var(--sb-highlight)]"
         >
           Kelola Pesanan
           <ArrowRight size={16} />
@@ -164,12 +164,12 @@ export function AdminDashboardPage() {
         <div className="admin-panel">
           <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <h2 className="text-base font-bold text-[#eef5f1]">
+              <h2 className="text-base font-bold text-[var(--ink)]">
                 Grafik Penjualan 7 Hari Terakhir
               </h2>
-              <p className="mt-0.5 text-xs text-[#a9b8b1]">
+              <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
                 Total minggu ini:{' '}
-                <strong className="text-[#f2c230]">
+                <strong className="text-[var(--sb-highlight)]">
                   {formatRupiah(weeklyTotal)}
                 </strong>
               </p>
@@ -192,7 +192,7 @@ export function AdminDashboardPage() {
                   key={item.day}
                   className="group flex h-full flex-col items-center justify-end gap-2"
                 >
-                  <span className="text-[10px] font-semibold text-[#a9b8b1] opacity-0 transition group-hover:opacity-100">
+                  <span className="text-[10px] font-semibold text-[var(--ink-muted)] opacity-0 transition group-hover:opacity-100">
                     {Math.round(item.amount / 1000)}rb
                   </span>
                   <div className="flex w-full flex-1 items-end">
@@ -206,7 +206,7 @@ export function AdminDashboardPage() {
                       style={{ height: `${heightPct}%` }}
                     />
                   </div>
-                  <span className="text-xs font-medium text-[#a9b8b1]">
+                  <span className="text-xs font-medium text-[var(--ink-muted)]">
                     {item.day}
                   </span>
                 </div>
@@ -218,10 +218,10 @@ export function AdminDashboardPage() {
         {/* Donut Chart Status Pesanan */}
         <div className="admin-panel flex flex-col justify-between">
           <div>
-            <h2 className="text-base font-bold text-[#eef5f1]">
+            <h2 className="text-base font-bold text-[var(--ink)]">
               Distribusi Status Pesanan
             </h2>
-            <p className="mt-0.5 text-xs text-[#a9b8b1]">
+            <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
               Komposisi dari {orders.length} total pesanan
             </p>
           </div>
@@ -234,7 +234,7 @@ export function AdminDashboardPage() {
                   cy="56"
                   r="44"
                   fill="none"
-                  stroke="#2a4339"
+                  stroke="var(--line)"
                   strokeWidth="14"
                 />
                 {donutSegments.map((seg) => (
@@ -252,10 +252,10 @@ export function AdminDashboardPage() {
                 ))}
               </svg>
               <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="text-xl font-bold text-[#eef5f1]">
+                <span className="text-xl font-bold text-[var(--ink)]">
                   {orders.length}
                 </span>
-                <span className="text-[10px] text-[#a9b8b1]">Pesanan</span>
+                <span className="text-[10px] text-[var(--ink-muted)]">Pesanan</span>
               </div>
             </div>
 
@@ -265,14 +265,14 @@ export function AdminDashboardPage() {
                   key={item.status}
                   className="flex items-center justify-between gap-2"
                 >
-                  <span className="flex items-center gap-2 text-[#eef5f1]">
+                  <span className="flex items-center gap-2 text-[var(--ink)]">
                     <span
                       className="h-2.5 w-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: item.color }}
                     />
                     {item.status}
                   </span>
-                  <span className="font-semibold text-[#a9b8b1]">
+                  <span className="font-semibold text-[var(--ink-muted)]">
                     {item.count} ({item.pct}%)
                   </span>
                 </li>
@@ -285,19 +285,19 @@ export function AdminDashboardPage() {
       {/* Row 2 Charts: Model Terlaris + Mode Pemesanan */}
       <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
         <div className="admin-panel">
-          <h2 className="mb-4 text-base font-bold text-[#eef5f1]">
+          <h2 className="mb-4 text-base font-bold text-[var(--ink)]">
             Model Buket Terlaris
           </h2>
           <div className="flex flex-col gap-3.5">
             {topModels.map((model, idx) => (
               <div key={model.name}>
                 <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[#eef5f1]">
+                  <span className="font-semibold text-[var(--ink)]">
                     {model.name}
                   </span>
-                  <span className="text-[#a9b8b1]">{model.count} pesanan</span>
+                  <span className="text-[var(--ink-muted)]">{model.count} pesanan</span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#12201a]">
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--page)]">
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{
@@ -313,24 +313,24 @@ export function AdminDashboardPage() {
 
         <div className="admin-panel flex flex-col justify-between">
           <div>
-            <h2 className="mb-1 text-base font-bold text-[#eef5f1]">
+            <h2 className="mb-1 text-base font-bold text-[var(--ink)]">
               Preferensi Mode Pemesanan
             </h2>
-            <p className="mb-5 text-xs text-[#a9b8b1]">
+            <p className="mb-5 text-xs text-[var(--ink-muted)]">
               Perbandingan pesanan Ukuran Standar vs Sesuaikan Budget
             </p>
 
             <div className="space-y-4">
               <div>
                 <div className="mb-1.5 flex justify-between text-xs">
-                  <span className="font-semibold text-[#eef5f1]">
+                  <span className="font-semibold text-[var(--ink)]">
                     Ukuran Standar (S / M / L / XL)
                   </span>
                   <span className="font-bold text-[#86c8b0]">
                     {pricingSplit.standard} ({pricingSplit.standardPct}%)
                   </span>
                 </div>
-                <div className="h-3 w-full overflow-hidden rounded-full bg-[#12201a]">
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--page)]">
                   <div
                     className="h-full rounded-full bg-[#86c8b0]"
                     style={{ width: `${pricingSplit.standardPct}%` }}
@@ -340,14 +340,14 @@ export function AdminDashboardPage() {
 
               <div>
                 <div className="mb-1.5 flex justify-between text-xs">
-                  <span className="font-semibold text-[#eef5f1]">
+                  <span className="font-semibold text-[var(--ink)]">
                     Sesuaikan Budget (All-in)
                   </span>
-                  <span className="font-bold text-[#f2c230]">
+                  <span className="font-bold text-[var(--sb-highlight)]">
                     {pricingSplit.budget} ({pricingSplit.budgetPct}%)
                   </span>
                 </div>
-                <div className="h-3 w-full overflow-hidden rounded-full bg-[#12201a]">
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--page)]">
                   <div
                     className="h-full rounded-full bg-[#f2c230]"
                     style={{ width: `${pricingSplit.budgetPct}%` }}
@@ -357,9 +357,9 @@ export function AdminDashboardPage() {
             </div>
           </div>
 
-          <div className="mt-6 flex items-center justify-between rounded-xl border border-[#2a4339] bg-[#12201a] px-4 py-3 text-xs">
-            <span className="text-[#a9b8b1]">Total varian wrap aktif</span>
-            <strong className="text-sm text-[#eef5f1]">
+          <div className="mt-6 flex items-center justify-between rounded-xl border border-[var(--line)] bg-[var(--page)] px-4 py-3 text-xs">
+            <span className="text-[var(--ink-muted)]">Total varian wrap aktif</span>
+            <strong className="text-sm text-[var(--ink)]">
               {WRAP_OPTIONS.length} jenis wrap
             </strong>
           </div>
@@ -368,20 +368,20 @@ export function AdminDashboardPage() {
 
       {/* Pesanan Terbaru */}
       <div className="admin-panel">
-        <h2 className="mb-3 text-base font-bold text-[#eef5f1]">
+        <h2 className="mb-3 text-base font-bold text-[var(--ink)]">
           Pesanan terbaru
         </h2>
         <ul className="m-0 list-none p-0">
           {recentOrders.map((order) => (
             <li
               key={order.id}
-              className="flex items-center justify-between gap-3 border-t border-[#2a4339] py-3 text-sm"
+              className="flex items-center justify-between gap-3 border-t border-[var(--line)] py-3 text-sm"
             >
               <div>
-                <span className="font-semibold text-[#eef5f1]">
+                <span className="font-semibold text-[var(--ink)]">
                   {order.modelName} ({order.wrapName})
                 </span>
-                <span className="ml-2 text-xs text-[#a9b8b1]">
+                <span className="ml-2 text-xs text-[var(--ink-muted)]">
                   • {order.customerName}
                 </span>
               </div>
@@ -398,20 +398,20 @@ export function AdminProductsPage() {
   return (
     <section className="py-2">
       <div className="mb-7">
-        <h1 className="text-2xl font-bold text-[#eef5f1] sm:text-3xl">
+        <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
           Produk
         </h1>
-        <p className="mt-1 text-sm text-[#a9b8b1]">
+        <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Daftar model buket dan pilihan wrap yang tersedia di katalog
         </p>
       </div>
 
       <div className="admin-panel mb-6">
-        <h2 className="mb-4 text-base font-bold text-[#eef5f1]">Model Buket</h2>
+        <h2 className="mb-4 text-base font-bold text-[var(--ink)]">Model Buket</h2>
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#2a4339] text-xs font-semibold uppercase tracking-wider text-[#a9b8b1]">
+              <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
                 <th className="px-4 py-3">Nama Model</th>
                 <th className="px-4 py-3">Kategori</th>
                 <th className="px-4 py-3">Harga Dasar</th>
@@ -420,12 +420,12 @@ export function AdminProductsPage() {
             </thead>
             <tbody>
               {BOUQUET_MODELS.map((model) => (
-                <tr key={model.id} className="border-t border-[#2a4339] text-sm">
-                  <td className="px-4 py-3.5 font-semibold text-[#eef5f1]">
+                <tr key={model.id} className="border-t border-[var(--line)] text-sm">
+                  <td className="px-4 py-3.5 font-semibold text-[var(--ink)]">
                     {model.name}
                   </td>
-                  <td className="px-4 py-3.5 text-[#a9b8b1]">{model.category}</td>
-                  <td className="px-4 py-3.5 font-bold text-[#f2c230]">
+                  <td className="px-4 py-3.5 text-[var(--ink-muted)]">{model.category}</td>
+                  <td className="px-4 py-3.5 font-bold text-[var(--sb-highlight)]">
                     {formatRupiah(model.basePrice)}
                   </td>
                   <td className="px-4 py-3.5">
@@ -441,18 +441,18 @@ export function AdminProductsPage() {
       </div>
 
       <div className="admin-panel">
-        <h2 className="mb-4 text-base font-bold text-[#eef5f1]">
+        <h2 className="mb-4 text-base font-bold text-[var(--ink)]">
           Pilihan Wrap
         </h2>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {WRAP_OPTIONS.map((wrap) => (
             <div
               key={wrap.id}
-              className="rounded-2xl border border-[#2a4339] bg-[#12201a] p-4"
+              className="rounded-2xl border border-[var(--line)] bg-[var(--page)] p-4"
             >
-              <div className="font-semibold text-[#eef5f1]">{wrap.name}</div>
-              <div className="mt-1 text-xs text-[#a9b8b1]">{wrap.note}</div>
-              <div className="mt-2 text-sm font-bold text-[#f2c230]">
+              <div className="font-semibold text-[var(--ink)]">{wrap.name}</div>
+              <div className="mt-1 text-xs text-[var(--ink-muted)]">{wrap.note}</div>
+              <div className="mt-2 text-sm font-bold text-[var(--sb-highlight)]">
                 + {formatRupiah(wrap.priceDelta)}
               </div>
             </div>
@@ -489,10 +489,10 @@ export function AdminCustomersPage() {
   return (
     <section className="py-2">
       <div className="mb-7">
-        <h1 className="text-2xl font-bold text-[#eef5f1] sm:text-3xl">
+        <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
           Pelanggan
         </h1>
-        <p className="mt-1 text-sm text-[#a9b8b1]">
+        <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Daftar pelanggan yang pernah melakukan pemesanan
         </p>
       </div>
@@ -501,7 +501,7 @@ export function AdminCustomersPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[600px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#2a4339] text-xs font-semibold uppercase tracking-wider text-[#a9b8b1]">
+              <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
                 <th className="px-4 py-3">Nama Pelanggan</th>
                 <th className="px-4 py-3">No. WhatsApp</th>
                 <th className="px-4 py-3">Jumlah Pesanan</th>
@@ -510,13 +510,13 @@ export function AdminCustomersPage() {
             </thead>
             <tbody>
               {customers.map((cust) => (
-                <tr key={cust.phone + cust.name} className="border-t border-[#2a4339] text-sm">
-                  <td className="px-4 py-3.5 font-semibold text-[#eef5f1]">
+                <tr key={cust.phone + cust.name} className="border-t border-[var(--line)] text-sm">
+                  <td className="px-4 py-3.5 font-semibold text-[var(--ink)]">
                     {cust.name}
                   </td>
-                  <td className="px-4 py-3.5 text-[#a9b8b1]">{cust.phone}</td>
+                  <td className="px-4 py-3.5 text-[var(--ink-muted)]">{cust.phone}</td>
                   <td className="px-4 py-3.5">{cust.totalOrders} pesanan</td>
-                  <td className="px-4 py-3.5 font-bold text-[#f2c230]">
+                  <td className="px-4 py-3.5 font-bold text-[var(--sb-highlight)]">
                     {formatRupiah(cust.totalSpent)}
                   </td>
                 </tr>
@@ -548,8 +548,8 @@ export function AdminPromoPage() {
   return (
     <section className="py-2">
       <div className="mb-7">
-        <h1 className="text-2xl font-bold text-[#eef5f1] sm:text-3xl">Promo</h1>
-        <p className="mt-1 text-sm text-[#a9b8b1]">
+        <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">Promo</h1>
+        <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Program promo dan penawaran spesial Sreang Florist
         </p>
       </div>
@@ -565,8 +565,8 @@ export function AdminPromoPage() {
                 {promo.status}
               </span>
             </div>
-            <h2 className="text-lg font-bold text-[#eef5f1]">{promo.title}</h2>
-            <p className="mt-1 text-sm text-[#a9b8b1]">{promo.desc}</p>
+            <h2 className="text-lg font-bold text-[var(--ink)]">{promo.title}</h2>
+            <p className="mt-1 text-sm text-[var(--ink-muted)]">{promo.desc}</p>
           </div>
         ))}
       </div>
@@ -578,37 +578,37 @@ export function AdminSettingsPage() {
   return (
     <section className="py-2">
       <div className="mb-7">
-        <h1 className="text-2xl font-bold text-[#eef5f1] sm:text-3xl">
+        <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
           Pengaturan
         </h1>
-        <p className="mt-1 text-sm text-[#a9b8b1]">
+        <p className="mt-1 text-sm text-[var(--ink-muted)]">
           Informasi toko dan kontak WhatsApp admin
         </p>
       </div>
 
       <div className="admin-panel max-w-2xl space-y-4 text-sm">
-        <div className="border-b border-[#2a4339] pb-3">
-          <div className="text-xs text-[#a9b8b1]">Nama Toko</div>
-          <div className="mt-0.5 font-semibold text-[#eef5f1]">
+        <div className="border-b border-[var(--line)] pb-3">
+          <div className="text-xs text-[var(--ink-muted)]">Nama Toko</div>
+          <div className="mt-0.5 font-semibold text-[var(--ink)]">
             {STORE_INFO.name}
           </div>
         </div>
-        <div className="border-b border-[#2a4339] pb-3">
-          <div className="text-xs text-[#a9b8b1]">Alamat Toko</div>
-          <div className="mt-0.5 font-semibold text-[#eef5f1]">
+        <div className="border-b border-[var(--line)] pb-3">
+          <div className="text-xs text-[var(--ink-muted)]">Alamat Toko</div>
+          <div className="mt-0.5 font-semibold text-[var(--ink)]">
             {STORE_INFO.address}
           </div>
         </div>
-        <div className="border-b border-[#2a4339] pb-3">
-          <div className="text-xs text-[#a9b8b1]">Jam Operasional</div>
-          <div className="mt-0.5 font-semibold text-[#eef5f1]">
+        <div className="border-b border-[var(--line)] pb-3">
+          <div className="text-xs text-[var(--ink-muted)]">Jam Operasional</div>
+          <div className="mt-0.5 font-semibold text-[var(--ink)]">
             {STORE_INFO.hours}
           </div>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
           <div>
-            <div className="text-xs text-[#a9b8b1]">WhatsApp Admin</div>
-            <div className="mt-0.5 font-semibold text-[#f2c230]">
+            <div className="text-xs text-[var(--ink-muted)]">WhatsApp Admin</div>
+            <div className="mt-0.5 font-semibold text-[var(--sb-highlight)]">
               {STORE_INFO.whatsappDisplay}
             </div>
           </div>

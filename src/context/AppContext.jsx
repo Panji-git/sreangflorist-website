@@ -1,4 +1,5 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
+import { flushSync } from 'react-dom';
 import { AppContext } from './useApp';
 import {
   INITIAL_ORDERS,
@@ -12,10 +13,75 @@ function normalizePhone(value = '') {
   return digits;
 }
 
+function loadTheme() {
+  try {
+    return localStorage.getItem('sreang-theme') === 'dark' ? 'dark' : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 export function AppProvider({ children }) {
   const [users, setUsers] = useState(MOCK_USERS);
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState(INITIAL_ORDERS);
+  const [theme, setTheme] = useState(loadTheme);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const toggleTheme = (e) => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    const applyTheme = () => {
+      setTheme(nextTheme);
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      try {
+        localStorage.setItem('sreang-theme', nextTheme);
+      } catch {
+        // ignore storage errors
+      }
+    };
+
+    const prefersReducedMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (!document.startViewTransition || prefersReducedMotion || !e?.currentTarget) {
+      applyTheme();
+      return;
+    }
+
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const endRadius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y)
+    );
+
+    const transition = document.startViewTransition(() => {
+      flushSync(() => {
+        applyTheme();
+      });
+    });
+
+    transition.ready.then(() => {
+      document.documentElement.animate(
+        {
+          clipPath: [
+            `circle(0px at ${x}px ${y}px)`,
+            `circle(${endRadius}px at ${x}px ${y}px)`,
+          ],
+        },
+        {
+          duration: 480,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          pseudoElement: '::view-transition-new(root)',
+        }
+      );
+    });
+  };
 
   const login = ({ identifier, password }) => {
     const trimmed = identifier.trim().toLowerCase();
@@ -128,6 +194,8 @@ export function AppProvider({ children }) {
     customerOrders,
     activeCartCount,
     activeAdminCount,
+    theme,
+    toggleTheme,
     login,
     simulateLogin,
     register,

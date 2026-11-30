@@ -6,10 +6,12 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   Package,
   PanelLeft,
   ShoppingBag,
   SlidersHorizontal,
+  Sun,
   Tag,
   Users,
 } from 'lucide-react';
@@ -25,7 +27,7 @@ function loadCollapsed() {
 }
 
 export default function AdminLayout() {
-  const { user, activeAdminCount, logout } = useApp();
+  const { user, activeAdminCount, logout, theme, toggleTheme } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -61,7 +63,7 @@ export default function AdminLayout() {
   const linkClass = ({ isActive }) => `sb-link ${isActive ? 'active' : ''}`;
 
   return (
-    <div className={shellClass}>
+    <div className={shellClass} data-theme={theme}>
       <aside className="admin-sidebar" aria-label="Menu admin">
         {/* 1. Brand */}
         <div className="sb-brand">
@@ -186,6 +188,23 @@ export default function AdminLayout() {
 
         {/* 3. Bagian bawah */}
         <div className="sb-foot">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="sb-link"
+            aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+            title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+          >
+            {theme === 'dark' ? (
+              <Sun size={20} className="sb-icon" />
+            ) : (
+              <Moon size={20} className="sb-icon" />
+            )}
+            <span className="sb-label">
+              {theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
+            </span>
+          </button>
+
           <Link
             to="/"
             onClick={() => setMobileOpen(false)}
@@ -225,18 +244,39 @@ export default function AdminLayout() {
       />
 
       <main className="admin-main">
-        <div className="admin-mobile-bar">
+        <div className="mb-4 flex items-center justify-between gap-3">
+          <div className="admin-mobile-bar mb-0">
+            <button
+              type="button"
+              className="admin-menu-btn"
+              onClick={() => setMobileOpen(true)}
+              aria-label="Buka menu"
+            >
+              <Menu size={20} />
+            </button>
+            <span className="text-sm font-bold text-[var(--ink)]">
+              Sreang Florist Admin
+            </span>
+          </div>
+
           <button
             type="button"
-            className="admin-menu-btn"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Buka menu"
+            onClick={toggleTheme}
+            aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
+            className="ml-auto inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-4 py-2 text-xs font-semibold text-[var(--ink)] shadow-sm transition hover:border-[#f2c230]"
           >
-            <Menu size={20} />
+            {theme === 'dark' ? (
+              <>
+                <Sun size={16} className="text-[#f2c230]" />
+                <span>Mode Terang</span>
+              </>
+            ) : (
+              <>
+                <Moon size={16} className="text-[#155f49]" />
+                <span>Mode Gelap</span>
+              </>
+            )}
           </button>
-          <span className="text-sm font-bold text-[#eef5f1]">
-            Sreang Florist Admin
-          </span>
         </div>
 
         <div key={location.pathname} className="admin-content-enter">

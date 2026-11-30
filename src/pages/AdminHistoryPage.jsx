@@ -85,10 +85,10 @@ export default function AdminHistoryPage() {
     <section className="py-2">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#eef5f1] sm:text-3xl">
+          <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             Riwayat Pesanan
           </h1>
-          <p className="mt-1 text-sm text-[#a9b8b1]">
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
             Arsip pesanan selesai dan dibatalkan beserta ekspor laporan CSV
           </p>
         </div>
@@ -96,7 +96,7 @@ export default function AdminHistoryPage() {
         <div className="flex flex-wrap gap-2.5">
           <Link
             to="/admin/orders"
-            className="inline-flex items-center gap-2 rounded-full border border-[#2a4339] bg-[#1a2e26] px-5 py-2.5 text-sm font-semibold text-[#eef5f1] transition hover:border-[#f2c230] hover:text-[#f2c230]"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[#f2c230] hover:text-[var(--sb-highlight)]"
           >
             <ArrowLeft size={16} />
             List Pesanan
@@ -119,14 +119,14 @@ export default function AdminHistoryPage() {
           <div>
             <label
               htmlFor="history-start"
-              className="mb-1.5 block text-xs font-semibold text-[#a9b8b1]"
+              className="mb-1.5 block text-xs font-semibold text-[var(--ink-muted)]"
             >
               Dari Tanggal Ambil
             </label>
             <input
               id="history-start"
               type="date"
-              className="rounded-xl border border-[#2a4339] bg-[#12201a] px-3.5 py-2 text-sm text-[#eef5f1] focus:border-[#f2c230] focus:outline-none"
+              className="rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
             />
@@ -134,14 +134,14 @@ export default function AdminHistoryPage() {
           <div>
             <label
               htmlFor="history-end"
-              className="mb-1.5 block text-xs font-semibold text-[#a9b8b1]"
+              className="mb-1.5 block text-xs font-semibold text-[var(--ink-muted)]"
             >
               Sampai Tanggal Ambil
             </label>
             <input
               id="history-end"
               type="date"
-              className="rounded-xl border border-[#2a4339] bg-[#12201a] px-3.5 py-2 text-sm text-[#eef5f1] focus:border-[#f2c230] focus:outline-none"
+              className="rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
             />
@@ -153,7 +153,7 @@ export default function AdminHistoryPage() {
                 setStartDate('');
                 setEndDate('');
               }}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[#2a4339] bg-[#12201a] px-4 py-2 text-xs font-semibold text-[#eef5f1] transition hover:border-[#f2c230] hover:text-[#f2c230]"
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--page)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230] hover:text-[var(--sb-highlight)]"
             >
               <RotateCcw size={15} />
               Reset
@@ -172,7 +172,7 @@ export default function AdminHistoryPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
-              <tr className="border-b border-[#2a4339] text-xs font-semibold uppercase tracking-wider text-[#a9b8b1]">
+              <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
                 <th className="px-4 py-3">ID Pesanan</th>
                 <th className="px-4 py-3">Pelanggan</th>
                 <th className="px-4 py-3">Detail Rangkaian</th>
@@ -186,7 +186,7 @@ export default function AdminHistoryPage() {
                 <tr>
                   <td
                     colSpan={6}
-                    className="px-4 py-10 text-center text-sm text-[#a9b8b1]"
+                    className="px-4 py-10 text-center text-sm text-[var(--ink-muted)]"
                   >
                     Belum ada riwayat pesanan pada rentang tanggal tersebut.
                   </td>
@@ -195,14 +195,14 @@ export default function AdminHistoryPage() {
                 historyOrders.map((order) => (
                   <tr
                     key={order.id}
-                    className="border-t border-[#2a4339] text-sm text-[#eef5f1]"
+                    className="border-t border-[var(--line)] text-sm text-[var(--ink)]"
                   >
-                    <td className="px-4 py-3.5 font-bold text-[#f2c230]">
+                    <td className="px-4 py-3.5 font-bold text-[var(--sb-highlight)]">
                       {order.id}
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="font-semibold">{order.customerName}</div>
-                      <div className="text-xs text-[#a9b8b1]">
+                      <div className="text-xs text-[var(--ink-muted)]">
                         {order.customerPhone}
                       </div>
                     </td>
@@ -210,7 +210,7 @@ export default function AdminHistoryPage() {
                       <div className="font-semibold">
                         {order.modelName} • {order.wrapName}
                       </div>
-                      <div className="text-xs text-[#a9b8b1]">
+                      <div className="text-xs text-[var(--ink-muted)]">
                         {order.pricingMode === 'budget'
                           ? `Custom Budget (${formatRupiah(order.customBudget)})`
                           : order.sizeLabel}
@@ -218,7 +218,7 @@ export default function AdminHistoryPage() {
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5">
                       <div>{formatDateIndo(order.pickupDate)}</div>
-                      <div className="text-xs text-[#a9b8b1]">
+                      <div className="text-xs text-[var(--ink-muted)]">
                         {order.pickupTime} WIB
                       </div>
                     </td>
