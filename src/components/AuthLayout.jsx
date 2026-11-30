@@ -5,57 +5,26 @@ import logoImg from '../assets/refrence/LOGO.png';
 export default function AuthLayout({ title, subtitle, children }) {
   return (
     <div
+      className="flex min-h-[calc(100vh-72px)] flex-col items-center justify-center bg-sreang-cream px-4 py-9"
       style={{
-        minHeight: 'calc(100vh - 72px)',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '36px 16px',
-        background:
-          'radial-gradient(circle at top right, rgba(110, 201, 172, 0.18), transparent 45%), var(--cream-bg)',
+        backgroundImage:
+          'radial-gradient(circle at top right, rgba(110, 201, 172, 0.2), transparent 45%)',
       }}
     >
-      <div
-        style={{
-          width: '100%',
-          maxWidth: '430px',
-          backgroundColor: 'var(--green-primary)',
-          color: 'var(--white)',
-          borderRadius: '24px',
-          padding: '32px 28px',
-          boxShadow: 'var(--shadow-lg)',
-        }}
-      >
-        <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+      <div className="w-full max-w-[430px] rounded-3xl bg-sreang-green px-7 py-8 text-white shadow-2xl shadow-sreang-green-dark/25">
+        <div className="mb-6 text-center">
           <img
             src={logoImg}
             alt="Sreang Florist"
-            style={{ height: '48px', margin: '0 auto 12px' }}
+            className="mx-auto mb-3 h-12 w-auto"
           />
           {title && (
-            <h1
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: '1.45rem',
-                fontWeight: 400,
-                margin: '0 0 4px',
-                color: 'var(--white)',
-              }}
-            >
+            <h1 className="mb-1 font-serif text-2xl font-normal text-white">
               {title}
             </h1>
           )}
           {subtitle && (
-            <p
-              style={{
-                fontSize: '0.82rem',
-                color: 'rgba(255, 255, 255, 0.78)',
-                margin: 0,
-              }}
-            >
-              {subtitle}
-            </p>
+            <p className="text-xs text-white/80">{subtitle}</p>
           )}
         </div>
 
@@ -64,15 +33,7 @@ export default function AuthLayout({ title, subtitle, children }) {
 
       <Link
         to="/"
-        style={{
-          marginTop: '18px',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '6px',
-          fontSize: '0.85rem',
-          fontWeight: 600,
-          color: 'var(--green-primary)',
-        }}
+        className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-sreang-green hover:underline"
       >
         <ArrowLeft size={16} />
         Kembali ke Beranda

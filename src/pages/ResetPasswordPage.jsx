@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 
+const inputClass =
+  'w-full rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm text-sreang-ink placeholder:text-slate-400 focus:border-sreang-yellow focus:outline-none focus:ring-2 focus:ring-sreang-yellow/35';
+
 export default function ResetPasswordPage() {
   const [email, setEmail] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -35,53 +38,40 @@ export default function ResetPasswordPage() {
       subtitle="Atur ulang kata sandi akun Sreang Florist Anda"
     >
       {done ? (
-        <div style={{ textAlign: 'center', padding: '10px 0' }}>
-          <div
-            style={{
-              width: '54px',
-              height: '54px',
-              borderRadius: '50%',
-              backgroundColor: 'rgba(248, 201, 20, 0.2)',
-              color: 'var(--yellow-accent)',
-              display: 'grid',
-              placeItems: 'center',
-              margin: '0 auto 14px',
-            }}
-          >
+        <div className="py-2 text-center">
+          <div className="mx-auto mb-3.5 grid h-14 w-14 place-items-center rounded-full bg-sreang-yellow/20 text-sreang-yellow">
             <CheckCircle2 size={28} />
           </div>
-          <p style={{ fontSize: '0.88rem', margin: '0 0 18px', lineHeight: 1.6 }}>
-            Password untuk <strong>{email}</strong> berhasil diperbarui. Silakan masuk dengan password baru Anda.
+          <p className="mb-4 text-sm leading-relaxed">
+            Password untuk <strong>{email}</strong> berhasil diperbarui. Silakan
+            masuk dengan password baru Anda.
           </p>
-          <Link to="/login" className="btn btn-yellow" style={{ width: '100%' }}>
+          <Link
+            to="/login"
+            className="inline-flex w-full items-center justify-center rounded-full bg-sreang-yellow px-5 py-2.5 text-sm font-semibold text-sreang-ink transition hover:brightness-95"
+          >
             Masuk Sekarang
           </Link>
         </div>
       ) : (
-        <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
           {error && (
-            <div
-              style={{
-                backgroundColor: 'rgba(188, 32, 64, 0.22)',
-                border: '1px solid rgba(255, 190, 200, 0.5)',
-                color: '#FFE4E8',
-                padding: '10px 12px',
-                borderRadius: '10px',
-                fontSize: '0.8rem',
-              }}
-            >
+            <div className="rounded-xl border border-rose-300/50 bg-sreang-red/25 px-3 py-2.5 text-xs text-rose-100">
               {error}
             </div>
           )}
 
           <div>
-            <label className="auth-label" htmlFor="reset-email">
+            <label
+              htmlFor="reset-email"
+              className="mb-1.5 block text-xs font-medium text-white/90"
+            >
               Alamat Email
             </label>
             <input
               id="reset-email"
               type="email"
-              className="form-input"
+              className={inputClass}
               placeholder="nadia@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -89,34 +79,26 @@ export default function ResetPasswordPage() {
           </div>
 
           <div>
-            <label className="auth-label" htmlFor="reset-pass">
+            <label
+              htmlFor="reset-pass"
+              className="mb-1.5 block text-xs font-medium text-white/90"
+            >
               Password Baru
             </label>
-            <div style={{ position: 'relative' }}>
+            <div className="relative">
               <input
                 id="reset-pass"
                 type={showPassword ? 'text' : 'password'}
-                className="form-input"
+                className={`${inputClass} pr-10`}
                 placeholder="Minimal 8 karakter"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                style={{ paddingRight: '42px' }}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label="Tampilkan password"
-                style={{
-                  position: 'absolute',
-                  right: '12px',
-                  top: '50%',
-                  transform: 'translateY(-50%)',
-                  background: 'none',
-                  border: 'none',
-                  color: '#54645D',
-                  cursor: 'pointer',
-                  padding: 0,
-                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-sreang-muted hover:text-sreang-ink"
               >
                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
@@ -124,34 +106,30 @@ export default function ResetPasswordPage() {
           </div>
 
           <div>
-            <label className="auth-label" htmlFor="reset-confirm">
+            <label
+              htmlFor="reset-confirm"
+              className="mb-1.5 block text-xs font-medium text-white/90"
+            >
               Konfirmasi Password Baru
             </label>
             <input
               id="reset-confirm"
               type={showPassword ? 'text' : 'password'}
-              className="form-input"
+              className={inputClass}
               placeholder="Ulangi password baru"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
             />
           </div>
 
-          <button type="submit" className="btn btn-yellow" style={{ width: '100%', marginTop: '4px' }}>
+          <button
+            type="submit"
+            className="mt-1 w-full cursor-pointer rounded-full bg-sreang-yellow px-5 py-2.5 text-sm font-semibold text-sreang-ink transition hover:brightness-95"
+          >
             Simpan Password Baru
           </button>
         </form>
       )}
-
-      <style>{`
-        .auth-label {
-          display: block;
-          font-size: 0.78rem;
-          font-weight: 500;
-          color: rgba(255, 255, 255, 0.9);
-          margin-bottom: 5px;
-        }
-      `}</style>
     </AuthLayout>
   );
 }

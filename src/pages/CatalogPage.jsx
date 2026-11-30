@@ -143,66 +143,46 @@ export default function CatalogPage() {
       {/* HERO SECTION */}
       <section
         id="beranda"
+        className="relative overflow-hidden px-5 pb-24 pt-20 text-center"
         style={{
-          position: 'relative',
-          overflow: 'hidden',
-          padding: '84px 20px 92px',
-          textAlign: 'center',
           background:
             'linear-gradient(180deg, #F6F4EC 0%, #F8E5EC 55%, #EAD8E0 100%)',
         }}
       >
-        {/* Decorative Floral Backdrop */}
         <div
           aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
           style={{
-            position: 'absolute',
-            inset: 0,
             backgroundImage:
               'radial-gradient(circle at 18% 82%, rgba(225, 91, 126, 0.22) 0%, transparent 32%), radial-gradient(circle at 82% 76%, rgba(110, 201, 172, 0.25) 0%, transparent 34%), radial-gradient(circle at 50% 92%, rgba(248, 201, 20, 0.16) 0%, transparent 38%)',
-            pointerEvents: 'none',
           }}
         />
 
-        <div className="container" style={{ position: 'relative', maxWidth: '820px' }}>
-          <h1
-            style={{
-              fontFamily: 'var(--font-serif)',
-              fontSize: 'clamp(1.95rem, 4.2vw, 3.05rem)',
-              lineHeight: 1.24,
-              color: 'var(--ink)',
-              margin: '0 0 18px',
-              fontWeight: 400,
-            }}
-          >
-            Sampaikan <em style={{ color: 'var(--green-primary)' }}>Rasa</em> Terdalam Lewat{' '}
-            <em style={{ color: 'var(--green-primary)' }}>Rangkaian</em> Bunga Terbaik
+        <div className="relative mx-auto max-w-3xl">
+          <h1 className="mb-4 font-serif text-3xl font-normal leading-tight text-sreang-ink sm:text-5xl">
+            Sampaikan <em className="text-sreang-green">Rasa</em> Terdalam Lewat{' '}
+            <em className="text-sreang-green">Rangkaian</em> Bunga Terbaik
           </h1>
-          <p
-            style={{
-              fontSize: 'clamp(0.95rem, 1.8vw, 1.08rem)',
-              color: '#34403A',
-              maxWidth: '660px',
-              margin: '0 auto 28px',
-              lineHeight: 1.65,
-            }}
-          >
+          <p className="mx-auto mb-7 max-w-2xl text-sm leading-relaxed text-[#34403A] sm:text-base">
             Kami percaya setiap bunga memiliki bahasanya sendiri. Dirangkai khusus
             dengan sentuhan artistik untuk mewakili ucapan, cinta, dan perhatian
             tulusmu kepada orang-orang tersayang.
           </p>
-          <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-            <a href="#katalog" className="btn btn-primary">
+          <div className="flex flex-wrap justify-center gap-3">
+            <a
+              href="#katalog"
+              className="inline-flex items-center gap-2 rounded-full bg-sreang-green px-6 py-3 text-sm font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-sreang-green-dark"
+            >
               <ShoppingBag size={17} />
               Lihat Katalog & Pesan
             </a>
             <button
               type="button"
-              className="btn btn-outline"
               onClick={() => {
                 setActiveTab('kustom');
                 document.getElementById('katalog')?.scrollIntoView({ behavior: 'smooth' });
               }}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full border-2 border-sreang-green px-6 py-3 text-sm font-semibold text-sreang-green transition hover:bg-sreang-green hover:text-white"
             >
               Rangkai Custom Buket
             </button>
@@ -211,44 +191,34 @@ export default function CatalogPage() {
       </section>
 
       {/* KATALOG & PEMESANAN */}
-      <section id="katalog" style={{ padding: '72px 0 64px', backgroundColor: 'var(--cream-bg)' }}>
-        <div className="container">
-          <div style={{ textAlign: 'center', marginBottom: '34px' }}>
-            <h2
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.65rem, 3vw, 2.2rem)',
-                color: 'var(--green-primary)',
-                letterSpacing: '0.06em',
-                margin: '0 0 10px',
-              }}
-            >
+      <section id="katalog" className="bg-sreang-cream py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mb-8 text-center">
+            <h2 className="mb-2.5 font-serif text-3xl tracking-wider text-sreang-green sm:text-4xl">
               KATALOG
             </h2>
-            <div
-              style={{
-                width: '220px',
-                height: '1.5px',
-                backgroundColor: 'rgba(21, 95, 73, 0.35)',
-                margin: '0 auto 22px',
-              }}
-            />
+            <div className="mx-auto mb-5 h-px w-56 bg-sreang-green/35" />
 
-            {/* Tab Switcher */}
-            <div style={{ display: 'inline-flex', gap: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <div className="inline-flex flex-wrap justify-center gap-3">
               <button
                 type="button"
                 onClick={() => setActiveTab('buket')}
-                className={`btn ${activeTab === 'buket' ? 'btn-primary' : 'btn-outline'}`}
-                style={{ minWidth: '155px' }}
+                className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
+                  activeTab === 'buket'
+                    ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
+                    : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
+                }`}
               >
                 Buket Bunga
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('kustom')}
-                className={`btn ${activeTab === 'kustom' ? 'btn-primary' : 'btn-outline'}`}
-                style={{ minWidth: '155px' }}
+                className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
+                  activeTab === 'kustom'
+                    ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
+                    : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
+                }`}
               >
                 Kustom Buket
               </button>
@@ -258,13 +228,7 @@ export default function CatalogPage() {
           {/* TAB 1: KATALOG MODEL BUKET */}
           {activeTab === 'buket' && (
             <div>
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
-                  gap: '22px',
-                }}
-              >
+              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {BOUQUET_MODELS.map((model) => {
                   const isSelected = model.id === selectedModelId;
                   return (
@@ -278,91 +242,34 @@ export default function CatalogPage() {
                           handleSelectModelFromGrid(model.id);
                         }
                       }}
-                      style={{
-                        backgroundColor: 'var(--white)',
-                        borderRadius: '18px',
-                        border: isSelected
-                          ? '2px solid var(--green-primary)'
-                          : '1.5px solid var(--yellow-accent)',
-                        padding: '20px 18px',
-                        cursor: 'pointer',
-                        transition: 'transform 0.2s, box-shadow 0.2s',
-                        boxShadow: isSelected ? 'var(--shadow-md)' : 'var(--shadow-sm)',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        alignItems: 'center',
-                        textAlign: 'center',
-                      }}
+                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-5 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
+                        isSelected
+                          ? 'border-2 border-sreang-green shadow-md'
+                          : 'border border-sreang-yellow shadow-sm'
+                      }`}
                     >
-                      <div
-                        style={{
-                          width: '100%',
-                          height: '148px',
-                          borderRadius: '14px',
-                          backgroundColor: 'var(--cream-bg)',
-                          display: 'grid',
-                          placeItems: 'center',
-                          marginBottom: '14px',
-                          position: 'relative',
-                        }}
-                      >
+                      <div className="relative mb-3.5 grid h-36 w-full place-items-center rounded-xl bg-sreang-cream">
                         <BouquetIllustration
                           petalColor={model.petalColor}
                           accentColor={model.accentColor}
                           size={120}
                         />
                         {model.popular && (
-                          <span
-                            style={{
-                              position: 'absolute',
-                              top: '10px',
-                              right: '10px',
-                              backgroundColor: 'var(--yellow-accent)',
-                              color: 'var(--ink)',
-                              fontSize: '0.68rem',
-                              fontWeight: 700,
-                              padding: '3px 9px',
-                              borderRadius: '9999px',
-                            }}
-                          >
+                          <span className="absolute right-2.5 top-2.5 rounded-full bg-sreang-yellow px-2.5 py-0.5 text-[11px] font-bold text-sreang-ink">
                             Favorit
                           </span>
                         )}
                       </div>
 
-                      <h3
-                        style={{
-                          margin: '0 0 4px',
-                          fontSize: '1.05rem',
-                          color: 'var(--green-primary)',
-                        }}
-                      >
+                      <h3 className="mb-1 font-serif text-lg text-sreang-green">
                         {model.name}
                       </h3>
-                      <p
-                        style={{
-                          margin: '0 0 12px',
-                          fontSize: '0.8rem',
-                          color: 'var(--ink-muted)',
-                          lineHeight: 1.5,
-                          flexGrow: 1,
-                        }}
-                      >
+                      <p className="mb-3 flex-1 text-xs leading-relaxed text-sreang-muted">
                         {model.description}
                       </p>
-                      <div
-                        style={{
-                          width: '100%',
-                          paddingTop: '10px',
-                          borderTop: '1px dashed #E2E8E5',
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          fontSize: '0.84rem',
-                        }}
-                      >
-                        <span style={{ color: 'var(--ink-muted)' }}>Mulai dari</span>
-                        <strong style={{ color: 'var(--green-primary)', fontSize: '0.96rem' }}>
+                      <div className="flex w-full items-center justify-between border-t border-dashed border-slate-200 pt-2.5 text-sm">
+                        <span className="text-sreang-muted">Mulai dari</span>
+                        <strong className="text-base text-sreang-green">
                           {formatRupiah(model.basePrice)}
                         </strong>
                       </div>
@@ -371,12 +278,11 @@ export default function CatalogPage() {
                 })}
               </div>
 
-              <div style={{ textAlign: 'center', marginTop: '34px' }}>
+              <div className="mt-8 text-center">
                 <button
                   type="button"
-                  className="btn btn-primary"
-                  style={{ minWidth: '280px', padding: '14px 32px', fontSize: '1rem' }}
                   onClick={() => setActiveTab('kustom')}
+                  className="min-w-72 cursor-pointer rounded-full bg-sreang-green px-8 py-3.5 text-base font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-sreang-green-dark"
                 >
                   Pesan & Kustomisasi Buket
                 </button>
@@ -389,24 +295,14 @@ export default function CatalogPage() {
             <form
               id="katalog-form"
               onSubmit={handleOrderSubmit}
-              style={{
-                maxWidth: '960px',
-                margin: '0 auto',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '32px',
-              }}
+              className="mx-auto flex max-w-4xl flex-col gap-8"
             >
               {/* 1. Pilih Model */}
               <div>
-                <h3 className="step-title">1. Pilih Model Buket</h3>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-                    gap: '14px',
-                  }}
-                >
+                <h3 className="mb-3.5 text-base font-bold text-sreang-green">
+                  1. Pilih Model Buket
+                </h3>
+                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
                   {BOUQUET_MODELS.map((model) => {
                     const active = model.id === selectedModelId;
                     return (
@@ -414,16 +310,22 @@ export default function CatalogPage() {
                         type="button"
                         key={model.id}
                         onClick={() => setSelectedModelId(model.id)}
-                        className={`option-card ${active ? 'active' : ''}`}
+                        className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
+                          active
+                            ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
+                            : 'border border-sreang-yellow bg-white hover:shadow-sm'
+                        }`}
                       >
                         <BouquetIllustration
                           petalColor={model.petalColor}
                           accentColor={model.accentColor}
                           wrapColor={selectedWrap.swatch}
-                          size={86}
+                          size={82}
                         />
-                        <span className="option-name">{model.name}</span>
-                        <span className="option-price">
+                        <span className="text-xs font-semibold text-sreang-ink">
+                          {model.name}
+                        </span>
+                        <span className="text-xs font-bold text-sreang-green">
                           {formatRupiah(model.basePrice)}
                         </span>
                       </button>
@@ -434,14 +336,10 @@ export default function CatalogPage() {
 
               {/* 2. Pilih Wrap */}
               <div>
-                <h3 className="step-title">2. Pilih Jenis Wrap</h3>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                    gap: '14px',
-                  }}
-                >
+                <h3 className="mb-3.5 text-base font-bold text-sreang-green">
+                  2. Pilih Jenis Wrap
+                </h3>
+                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
                   {WRAP_OPTIONS.map((wrap) => {
                     const active = wrap.id === selectedWrapId;
                     return (
@@ -449,24 +347,26 @@ export default function CatalogPage() {
                         type="button"
                         key={wrap.id}
                         onClick={() => setSelectedWrapId(wrap.id)}
-                        className={`option-card ${active ? 'active' : ''}`}
+                        className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
+                          active
+                            ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
+                            : 'border border-sreang-yellow bg-white hover:shadow-sm'
+                        }`}
                       >
                         <span
+                          className="grid h-14 w-14 place-items-center rounded-xl border-2"
                           style={{
-                            width: '56px',
-                            height: '56px',
-                            borderRadius: '14px',
                             backgroundColor: wrap.swatch,
-                            border: `2px solid ${wrap.border}`,
-                            display: 'grid',
-                            placeItems: 'center',
+                            borderColor: wrap.border,
                           }}
                         >
-                          {active && <Check size={20} color="#155F49" />}
+                          {active && <Check size={20} className="text-sreang-green" />}
                         </span>
-                        <span className="option-name">{wrap.name}</span>
-                        <span className="option-note">{wrap.note}</span>
-                        <span className="option-price">
+                        <span className="text-sm font-semibold text-sreang-ink">
+                          {wrap.name}
+                        </span>
+                        <span className="text-xs text-sreang-muted">{wrap.note}</span>
+                        <span className="text-xs font-bold text-sreang-green">
                           + {formatRupiah(wrap.priceDelta)}
                         </span>
                       </button>
@@ -475,42 +375,39 @@ export default function CatalogPage() {
                 </div>
               </div>
 
-              {/* 3. Pilih Mode Harga: Ukuran Standar vs Sesuaikan Budget */}
+              {/* 3. Pilih Mode Harga */}
               <div>
-                <h3 className="step-title">3. Pilih Ukuran atau Sesuaikan Budget</h3>
+                <h3 className="mb-3.5 text-base font-bold text-sreang-green">
+                  3. Pilih Ukuran atau Sesuaikan Budget
+                </h3>
 
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: '10px',
-                    flexWrap: 'wrap',
-                    marginBottom: '16px',
-                  }}
-                >
+                <div className="mb-4 flex flex-wrap gap-2.5">
                   <button
                     type="button"
                     onClick={() => setPricingMode('standard')}
-                    className={`btn ${pricingMode === 'standard' ? 'btn-primary' : 'btn-outline'}`}
+                    className={`cursor-pointer rounded-full border-2 px-5 py-2 text-sm font-semibold transition ${
+                      pricingMode === 'standard'
+                        ? 'border-sreang-green bg-sreang-green text-white'
+                        : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
+                    }`}
                   >
                     Ukuran Standar (S / M / L / XL)
                   </button>
                   <button
                     type="button"
                     onClick={() => setPricingMode('budget')}
-                    className={`btn ${pricingMode === 'budget' ? 'btn-primary' : 'btn-outline'}`}
+                    className={`cursor-pointer rounded-full border-2 px-5 py-2 text-sm font-semibold transition ${
+                      pricingMode === 'budget'
+                        ? 'border-sreang-green bg-sreang-green text-white'
+                        : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
+                    }`}
                   >
                     Sesuaikan Budget (Min. Rp 30.000)
                   </button>
                 </div>
 
                 {pricingMode === 'standard' ? (
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(170px, 1fr))',
-                      gap: '14px',
-                    }}
-                  >
+                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
                     {SIZE_OPTIONS.map((size) => {
                       const active = size.id === selectedSizeId;
                       return (
@@ -518,28 +415,26 @@ export default function CatalogPage() {
                           type="button"
                           key={size.id}
                           onClick={() => setSelectedSizeId(size.id)}
-                          className={`option-card ${active ? 'active' : ''}`}
+                          className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
+                            active
+                              ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
+                              : 'border border-sreang-yellow bg-white hover:shadow-sm'
+                          }`}
                         >
                           <span
-                            style={{
-                              width: '48px',
-                              height: '48px',
-                              borderRadius: '50%',
-                              backgroundColor: active
-                                ? 'var(--green-primary)'
-                                : 'var(--yellow-soft)',
-                              color: active ? 'var(--white)' : 'var(--green-primary)',
-                              display: 'grid',
-                              placeItems: 'center',
-                              fontWeight: 700,
-                              fontSize: '1.1rem',
-                            }}
+                            className={`grid h-12 w-12 place-items-center rounded-full text-lg font-bold ${
+                              active
+                                ? 'bg-sreang-green text-white'
+                                : 'bg-sreang-yellow-soft text-sreang-green'
+                            }`}
                           >
                             {size.label}
                           </span>
-                          <span className="option-name">Size {size.label}</span>
-                          <span className="option-note">{size.detail}</span>
-                          <span className="option-price">
+                          <span className="text-sm font-semibold text-sreang-ink">
+                            Size {size.label}
+                          </span>
+                          <span className="text-xs text-sreang-muted">{size.detail}</span>
+                          <span className="text-xs font-bold text-sreang-green">
                             {size.priceDelta === 0
                               ? 'Harga Dasar'
                               : `+ ${formatRupiah(size.priceDelta)}`}
@@ -549,86 +444,68 @@ export default function CatalogPage() {
                     })}
                   </div>
                 ) : (
-                  <div
-                    style={{
-                      backgroundColor: 'var(--white)',
-                      border: '1.5px solid var(--yellow-accent)',
-                      borderRadius: '16px',
-                      padding: '20px',
-                      maxWidth: '460px',
-                    }}
-                  >
-                    <label className="form-label" htmlFor="custom-budget-input">
+                  <div className="max-w-md rounded-2xl border border-sreang-yellow bg-white p-5">
+                    <label
+                      htmlFor="custom-budget-input"
+                      className="mb-2 block text-xs font-semibold text-sreang-ink"
+                    >
                       Masukkan Nominal Budget All-In (Minimal Rp 30.000)
                     </label>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                      <span style={{ fontWeight: 700, color: 'var(--green-primary)' }}>Rp</span>
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-bold text-sreang-green">Rp</span>
                       <input
                         id="custom-budget-input"
                         type="number"
                         min={30000}
                         step={5000}
-                        className="form-input"
+                        className="w-full rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none focus:ring-2 focus:ring-sreang-green/20"
                         value={customBudget}
                         onChange={(e) => setCustomBudget(e.target.value)}
                       />
                     </div>
-                    <p
-                      style={{
-                        fontSize: '0.78rem',
-                        color: 'var(--ink-muted)',
-                        margin: '8px 0 0',
-                      }}
-                    >
-                      Tim florist kami akan menyesuaikan komposisi tangkai & wrap agar optimal
-                      sesuai budget Anda ({formatRupiah(parsedBudget)}).
+                    <p className="mt-2 text-xs text-sreang-muted">
+                      Tim florist kami akan menyesuaikan komposisi tangkai & wrap agar
+                      optimal sesuai budget Anda ({formatRupiah(parsedBudget)}).
                     </p>
                   </div>
                 )}
               </div>
 
               {/* 4. Waktu Pengambilan & Catatan */}
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-                  gap: '20px',
-                }}
-              >
-                <div
-                  style={{
-                    backgroundColor: 'var(--white)',
-                    border: '1.5px solid var(--yellow-accent)',
-                    borderRadius: '16px',
-                    padding: '20px',
-                  }}
-                >
-                  <h3 className="step-title" style={{ marginBottom: '14px' }}>
-                    <Calendar size={18} style={{ verticalAlign: 'text-bottom', marginRight: '6px' }} />
+              <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                <div className="rounded-2xl border border-sreang-yellow bg-white p-5">
+                  <h3 className="mb-3.5 flex items-center gap-2 text-base font-bold text-sreang-green">
+                    <Calendar size={18} />
                     4. Tentukan Waktu Ambil
                   </h3>
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
+                  <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="form-label" htmlFor="pickup-date">
+                      <label
+                        htmlFor="pickup-date"
+                        className="mb-1.5 block text-xs font-semibold text-sreang-ink"
+                      >
                         Tanggal
                       </label>
                       <input
                         id="pickup-date"
                         type="date"
-                        className="form-input"
+                        className="w-full rounded-xl border border-[#D6E0DB] bg-white px-3 py-2.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none focus:ring-2 focus:ring-sreang-green/20"
                         value={pickupDate}
                         onChange={(e) => setPickupDate(e.target.value)}
                         required
                       />
                     </div>
                     <div>
-                      <label className="form-label" htmlFor="pickup-time">
+                      <label
+                        htmlFor="pickup-time"
+                        className="mb-1.5 block text-xs font-semibold text-sreang-ink"
+                      >
                         Jam (WIB)
                       </label>
                       <input
                         id="pickup-time"
                         type="time"
-                        className="form-input"
+                        className="w-full rounded-xl border border-[#D6E0DB] bg-white px-3 py-2.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none focus:ring-2 focus:ring-sreang-green/20"
                         value={pickupTime}
                         onChange={(e) => setPickupTime(e.target.value)}
                         required
@@ -637,20 +514,13 @@ export default function CatalogPage() {
                   </div>
                 </div>
 
-                <div
-                  style={{
-                    backgroundColor: 'var(--white)',
-                    border: '1.5px solid var(--yellow-accent)',
-                    borderRadius: '16px',
-                    padding: '20px',
-                  }}
-                >
-                  <h3 className="step-title" style={{ marginBottom: '14px' }}>
+                <div className="rounded-2xl border border-sreang-yellow bg-white p-5">
+                  <h3 className="mb-3.5 text-base font-bold text-sreang-green">
                     5. Catatan Tambahan (Opsional)
                   </h3>
                   <textarea
                     rows={3}
-                    className="form-textarea"
+                    className="w-full rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none focus:ring-2 focus:ring-sreang-green/20"
                     placeholder="Contoh: Isi kartu ucapan, request warna pita, atau nuansa bunga..."
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
@@ -660,51 +530,28 @@ export default function CatalogPage() {
 
               {/* Error Message */}
               {formError && (
-                <div
-                  style={{
-                    backgroundColor: '#FEE2E2',
-                    color: '#991B1B',
-                    padding: '12px 16px',
-                    borderRadius: '12px',
-                    fontSize: '0.88rem',
-                    fontWeight: 600,
-                  }}
-                >
+                <div className="rounded-xl bg-rose-100 px-4 py-3 text-sm font-semibold text-rose-800">
                   {formError}
                 </div>
               )}
 
               {/* Ringkasan & Tombol Pesan Sekarang */}
-              <div
-                style={{
-                  backgroundColor: 'var(--green-primary)',
-                  color: 'var(--white)',
-                  borderRadius: '20px',
-                  padding: '22px 26px',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '16px',
-                  boxShadow: 'var(--shadow-md)',
-                }}
-              >
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-sreang-green px-6 py-5 text-white shadow-lg">
                 <div>
-                  <div style={{ fontSize: '0.8rem', color: 'rgba(255,255,255,0.82)' }}>
+                  <div className="text-xs text-white/80">
                     Ringkasan: {selectedModel.name} • {selectedWrap.name} •{' '}
                     {pricingMode === 'standard'
                       ? `Size ${selectedSize.label}`
                       : 'Custom Budget'}
                   </div>
-                  <div style={{ fontSize: '1.55rem', fontWeight: 700, color: 'var(--yellow-accent)' }}>
+                  <div className="text-2xl font-bold text-sreang-yellow">
                     Total: {formatRupiah(totalPrice)}
                   </div>
                 </div>
 
                 <button
                   type="submit"
-                  className="btn btn-yellow"
-                  style={{ padding: '13px 30px', fontSize: '0.98rem' }}
+                  className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-sreang-yellow px-7 py-3.5 text-base font-semibold text-sreang-ink transition hover:-translate-y-0.5 hover:brightness-95"
                 >
                   <MessageCircle size={18} />
                   Pesan Sekarang
@@ -713,36 +560,27 @@ export default function CatalogPage() {
 
               {/* Konfirmasi Setelah Pesan */}
               {lastCreatedOrder && (
-                <div
-                  style={{
-                    backgroundColor: 'var(--mint-soft)',
-                    border: '1.5px solid var(--mint-card)',
-                    borderRadius: '16px',
-                    padding: '18px 22px',
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    gap: '12px',
-                  }}
-                >
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sreang-mint bg-sreang-mint-soft px-5 py-4">
                   <div>
-                    <strong style={{ color: 'var(--green-primary)' }}>
+                    <strong className="text-sm text-sreang-green">
                       Pesanan {lastCreatedOrder.order.id} tersimpan di Keranjang!
                     </strong>
-                    <p style={{ margin: '4px 0 0', fontSize: '0.85rem', color: 'var(--ink-muted)' }}>
+                    <p className="mt-0.5 text-xs text-sreang-muted">
                       WhatsApp Admin telah dibuka. Anda juga dapat memantau status pesanan di halaman Keranjang.
                     </p>
                   </div>
-                  <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                    <Link to="/keranjang" className="btn btn-primary">
+                  <div className="flex flex-wrap gap-2.5">
+                    <Link
+                      to="/keranjang"
+                      className="rounded-full bg-sreang-green px-5 py-2 text-xs font-semibold text-white transition hover:bg-sreang-green-dark"
+                    >
                       Lihat Keranjang
                     </Link>
                     <a
                       href={lastCreatedOrder.waUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="btn btn-outline"
+                      className="rounded-full border border-sreang-green px-5 py-2 text-xs font-semibold text-sreang-green transition hover:bg-sreang-green hover:text-white"
                     >
                       Buka Ulang WhatsApp
                     </a>
@@ -755,31 +593,16 @@ export default function CatalogPage() {
       </section>
 
       {/* KEUNGGULAN SREANG */}
-      <section id="keunggulan" style={{ padding: '72px 0 84px', backgroundColor: '#FFFFFF' }}>
-        <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: '720px', margin: '0 auto 40px' }}>
-            <h2
-              style={{
-                fontFamily: 'var(--font-serif)',
-                fontSize: 'clamp(1.6rem, 3vw, 2.2rem)',
-                margin: '0 0 8px',
-                color: 'var(--ink)',
-              }}
-            >
+      <section id="keunggulan" className="bg-white py-20">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="mx-auto mb-10 max-w-2xl text-center">
+            <h2 className="mb-2 font-serif text-3xl text-sreang-ink sm:text-4xl">
               Keunggulan <em>Sreang</em>
             </h2>
-            <p
-              style={{
-                fontSize: '0.8rem',
-                fontWeight: 700,
-                letterSpacing: '0.08em',
-                color: 'var(--green-primary)',
-                margin: '0 0 12px',
-              }}
-            >
+            <p className="mb-3 text-xs font-bold tracking-widest text-sreang-green">
               KUALITAS SERTA PELAYANAN TERBAIK
             </p>
-            <p style={{ fontSize: '0.96rem', color: 'var(--ink-muted)', margin: 0 }}>
+            <p className="text-sm leading-relaxed text-sreang-muted sm:text-base">
               Kami percaya setiap rangkaian bunga adalah wujud perhatian yang tulus
               untuk orang tersayang. Karena itu, Sreang Florist selalu menghadirkan
               bunga pilihan terbaik, kesiapan layanan setiap hari, serta detail
@@ -787,119 +610,40 @@ export default function CatalogPage() {
             </p>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-              gap: '22px',
-            }}
-          >
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
             {[
               {
-                icon: <Sparkles size={28} color="#155F49" />,
+                icon: <Sparkles size={28} className="text-sreang-green" />,
                 title: 'Bunga 100% Segar',
                 desc: 'Setiap tangkai bunga dipilih langsung dari kebun dan pemasok terpercaya untuk menjamin kesegaran maksimal serta daya tahan lebih lama.',
               },
               {
-                icon: <Clock size={28} color="#155F49" />,
+                icon: <Clock size={28} className="text-sreang-green" />,
                 title: 'Ready Setiap Hari',
                 desc: 'Stok bunga pilihan dan beragam model rangkaian selalu tersedia setiap hari untuk kebutuhan mendadak maupun terencana.',
               },
               {
-                icon: <Mail size={28} color="#155F49" />,
+                icon: <Mail size={28} className="text-sreang-green" />,
                 title: 'Gratis Kartu Ucapan',
                 desc: 'Lengkapi hadiah spesial Anda dengan kartu ucapan eksklusif tanpa biaya tambahan. Tuliskan pesan personal Anda pada kolom catatan.',
               },
             ].map((item) => (
               <div
                 key={item.title}
-                style={{
-                  backgroundColor: 'var(--mint-card)',
-                  borderRadius: '18px',
-                  padding: '32px 24px',
-                  textAlign: 'center',
-                  color: '#103B2E',
-                }}
+                className="rounded-2xl bg-sreang-mint px-6 py-8 text-center text-[#103B2E]"
               >
-                <div
-                  style={{
-                    width: '64px',
-                    height: '64px',
-                    borderRadius: '50%',
-                    backgroundColor: 'var(--white)',
-                    display: 'grid',
-                    placeItems: 'center',
-                    margin: '0 auto 16px',
-                  }}
-                >
+                <div className="mx-auto mb-4 grid h-16 w-16 place-items-center rounded-full bg-white">
                   {item.icon}
                 </div>
-                <h3
-                  style={{
-                    fontFamily: 'var(--font-sans)',
-                    fontSize: '1.12rem',
-                    fontWeight: 700,
-                    margin: '0 0 10px',
-                    color: '#0D3428',
-                  }}
-                >
+                <h3 className="mb-2.5 text-lg font-bold text-[#0D3428]">
                   {item.title}
                 </h3>
-                <p style={{ fontSize: '0.86rem', lineHeight: 1.6, margin: 0 }}>
-                  {item.desc}
-                </p>
+                <p className="text-sm leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
-
-      <style>{`
-        .step-title {
-          font-family: var(--font-sans);
-          font-size: 1.05rem;
-          font-weight: 700;
-          color: var(--green-primary);
-          margin: 0 0 14px;
-        }
-        .option-card {
-          background-color: var(--white);
-          border: 1.5px solid var(--yellow-accent);
-          border-radius: 16px;
-          padding: 16px 12px;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 6px;
-          cursor: pointer;
-          transition: all 0.18s ease;
-          text-align: center;
-        }
-        .option-card:hover {
-          transform: translateY(-2px);
-          box-shadow: var(--shadow-sm);
-        }
-        .option-card.active {
-          border: 2px solid var(--green-primary);
-          background-color: var(--mint-soft);
-          box-shadow: var(--shadow-md);
-        }
-        .option-name {
-          font-size: 0.9rem;
-          font-weight: 600;
-          color: var(--ink);
-        }
-        .option-note {
-          font-size: 0.74rem;
-          color: var(--ink-muted);
-          line-height: 1.35;
-        }
-        .option-price {
-          font-size: 0.8rem;
-          font-weight: 700;
-          color: var(--green-primary);
-        }
-      `}</style>
     </div>
   );
 }

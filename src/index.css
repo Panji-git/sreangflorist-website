@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 @font-face {
   font-family: 'PT Serif Caption';
   src: url('./assets/font/PT_Serif_Caption/PTSerifCaption-Regular.ttf') format('truetype');
@@ -54,202 +56,32 @@
   font-display: swap;
 }
 
-:root {
-  --green-primary: #155F49;
-  --green-dark: #0f4736;
-  --green-light: #1e7a5e;
-  --mint-card: #6EC9AC;
-  --mint-soft: #E9F7F2;
-  --yellow-accent: #F8C914;
-  --yellow-soft: #FEF8DF;
-  --red-berry: #BC2040;
-  --cream-bg: #FAF8F1;
-  --lime-soft: #E6EA99;
-  --ink: #1C2621;
-  --ink-muted: #54645D;
-  --border-soft: #DDE6E1;
-  --white: #FFFFFF;
+@theme {
+  --color-sreang-green: #155F49;
+  --color-sreang-green-dark: #0F4736;
+  --color-sreang-mint: #6EC9AC;
+  --color-sreang-mint-soft: #E9F7F2;
+  --color-sreang-yellow: #F8C914;
+  --color-sreang-yellow-soft: #FEF8DF;
+  --color-sreang-red: #BC2040;
+  --color-sreang-cream: #FAF8F1;
+  --color-sreang-lime: #E6EA99;
+  --color-sreang-ink: #1C2621;
+  --color-sreang-muted: #54645D;
 
   --font-sans: 'Poppins', system-ui, -apple-system, sans-serif;
   --font-serif: 'PT Serif Caption', Georgia, serif;
-
-  --shadow-sm: 0 2px 8px rgba(21, 95, 73, 0.06);
-  --shadow-md: 0 10px 28px rgba(21, 95, 73, 0.12);
-  --shadow-lg: 0 20px 48px rgba(15, 71, 54, 0.22);
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-pill: 9999px;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
 
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  color: var(--ink);
-  background-color: var(--cream-bg);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-}
-
-h1, h2, h3, .font-serif {
-  font-family: var(--font-serif);
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-button,
-input,
-select,
-textarea {
-  font-family: var(--font-sans);
-}
-
-img {
-  display: block;
-  max-width: 100%;
-}
-
-/* Shared Layout Helpers */
-.container {
-  width: 100%;
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 0 24px;
-}
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  border: 1.5px solid transparent;
-  border-radius: var(--radius-pill);
-  padding: 11px 24px;
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.btn:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.btn-primary {
-  background-color: var(--green-primary);
-  color: var(--white);
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--green-dark);
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
-}
-
-.btn-outline {
-  background-color: transparent;
-  border-color: var(--green-primary);
-  color: var(--green-primary);
-}
-
-.btn-outline:hover:not(:disabled) {
-  background-color: var(--green-primary);
-  color: var(--white);
-}
-
-.btn-yellow {
-  background-color: var(--yellow-accent);
-  color: var(--ink);
-}
-
-.btn-yellow:hover:not(:disabled) {
-  filter: brightness(0.95);
-  transform: translateY(-1px);
-}
-
-/* Form Controls */
-.form-label {
-  display: block;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: var(--ink);
-  margin-bottom: 6px;
-}
-
-.form-input,
-.form-select,
-.form-textarea {
-  width: 100%;
-  padding: 11px 14px;
-  border: 1.5px solid #D6E0DB;
-  border-radius: 12px;
-  font-size: 0.92rem;
-  color: var(--ink);
-  background-color: var(--white);
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.form-input:focus,
-.form-select:focus,
-.form-textarea:focus {
-  outline: none;
-  border-color: var(--green-primary);
-  box-shadow: 0 0 0 3px rgba(21, 95, 73, 0.14);
-}
-
-/* Status Badges */
-.status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: var(--radius-pill);
-  font-size: 0.78rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.status-waiting {
-  background-color: #FEF3C7;
-  color: #92400E;
-}
-
-.status-processing {
-  background-color: #DBEAFE;
-  color: #1E40AF;
-}
-
-.status-ready {
-  background-color: #D1FAE5;
-  color: #065F46;
-}
-
-.status-completed {
-  background-color: #E5E7EB;
-  color: #1F2937;
-}
-
-.status-cancelled {
-  background-color: #FEE2E2;
-  color: #991B1B;
-}
-
-@media (max-width: 768px) {
-  .container {
-    padding: 0 16px;
+  body {
+    font-family: var(--font-sans);
+    color: var(--color-sreang-ink);
+    background-color: var(--color-sreang-cream);
+    -webkit-font-smoothing: antialiased;
   }
 }

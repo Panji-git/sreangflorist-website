@@ -4,6 +4,9 @@ import { Eye, EyeOff, User, ShieldCheck } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useApp } from '../context/useApp';
 
+const inputClass =
+  'w-full rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm text-sreang-ink placeholder:text-slate-400 focus:border-sreang-yellow focus:outline-none focus:ring-2 focus:ring-sreang-yellow/35';
+
 export default function LoginPage() {
   const { login, simulateLogin } = useApp();
   const navigate = useNavigate();
@@ -40,30 +43,24 @@ export default function LoginPage() {
       title="Masuk ke Akun"
       subtitle="Gunakan Username, No. HP, atau Email terdaftar"
     >
-      <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
         {error && (
-          <div
-            style={{
-              backgroundColor: 'rgba(188, 32, 64, 0.22)',
-              border: '1px solid rgba(255, 190, 200, 0.5)',
-              color: '#FFE4E8',
-              padding: '10px 12px',
-              borderRadius: '10px',
-              fontSize: '0.8rem',
-            }}
-          >
+          <div className="rounded-xl border border-rose-300/50 bg-sreang-red/25 px-3 py-2.5 text-xs text-rose-100">
             {error}
           </div>
         )}
 
         <div>
-          <label className="auth-label" htmlFor="login-identifier">
+          <label
+            htmlFor="login-identifier"
+            className="mb-1.5 block text-xs font-medium text-white/90"
+          >
             Username / No. HP / Email
           </label>
           <input
             id="login-identifier"
             type="text"
-            className="form-input"
+            className={inputClass}
             placeholder="cth. 081234567890 atau nama pengguna"
             value={identifier}
             onChange={(e) => setIdentifier(e.target.value)}
@@ -71,46 +68,34 @@ export default function LoginPage() {
         </div>
 
         <div>
-          <label className="auth-label" htmlFor="login-password">
+          <label
+            htmlFor="login-password"
+            className="mb-1.5 block text-xs font-medium text-white/90"
+          >
             Password
           </label>
-          <div style={{ position: 'relative' }}>
+          <div className="relative">
             <input
               id="login-password"
               type={showPassword ? 'text' : 'password'}
-              className="form-input"
+              className={`${inputClass} pr-10`}
               placeholder="Masukkan password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              style={{ paddingRight: '42px' }}
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label="Tampilkan password"
-              style={{
-                position: 'absolute',
-                right: '12px',
-                top: '50%',
-                transform: 'translateY(-50%)',
-                background: 'none',
-                border: 'none',
-                color: '#54645D',
-                cursor: 'pointer',
-                padding: 0,
-              }}
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-sreang-muted hover:text-sreang-ink"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
-          <div style={{ marginTop: '6px' }}>
+          <div className="mt-1.5">
             <Link
               to="/forgot-password"
-              style={{
-                fontSize: '0.78rem',
-                color: 'var(--yellow-accent)',
-                textDecoration: 'underline',
-              }}
+              className="text-xs text-sreang-yellow underline hover:text-yellow-300"
             >
               Lupa Password?
             </Link>
@@ -119,43 +104,22 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          className="btn"
-          style={{
-            marginTop: '6px',
-            backgroundColor: 'transparent',
-            borderColor: 'rgba(255,255,255,0.78)',
-            color: 'var(--white)',
-            width: '100%',
-          }}
+          className="mt-1.5 w-full cursor-pointer rounded-full border border-white/80 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-sreang-green"
         >
           Masuk ke Akun
         </button>
       </form>
 
       {/* Simulasi Pengujian UI */}
-      <div
-        style={{
-          marginTop: '20px',
-          paddingTop: '16px',
-          borderTop: '1px solid rgba(255,255,255,0.18)',
-        }}
-      >
-        <p
-          style={{
-            fontSize: '0.74rem',
-            textAlign: 'center',
-            color: 'rgba(255,255,255,0.75)',
-            margin: '0 0 10px',
-          }}
-        >
+      <div className="mt-5 border-t border-white/20 pt-4">
+        <p className="mb-2.5 text-center text-[11px] text-white/75">
           Mode Simulasi Pengujian UI:
         </p>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+        <div className="grid grid-cols-2 gap-2">
           <button
             type="button"
             onClick={() => handleSimulate('customer')}
-            className="btn btn-yellow"
-            style={{ padding: '9px 10px', fontSize: '0.78rem' }}
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-sreang-yellow px-3 py-2 text-xs font-semibold text-sreang-ink transition hover:brightness-95"
           >
             <User size={14} />
             Login Customer
@@ -163,14 +127,7 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => handleSimulate('admin')}
-            className="btn"
-            style={{
-              padding: '9px 10px',
-              fontSize: '0.78rem',
-              backgroundColor: 'rgba(255,255,255,0.14)',
-              color: 'var(--white)',
-              borderColor: 'rgba(255,255,255,0.3)',
-            }}
+            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
           >
             <ShieldCheck size={14} />
             Login Admin
@@ -178,32 +135,15 @@ export default function LoginPage() {
         </div>
       </div>
 
-      <p
-        style={{
-          textAlign: 'center',
-          fontSize: '0.8rem',
-          color: 'rgba(255,255,255,0.8)',
-          margin: '18px 0 0',
-        }}
-      >
+      <p className="mt-4 text-center text-xs text-white/80">
         Belum memiliki akun Sreang?{' '}
         <Link
           to="/register"
-          style={{ color: 'var(--yellow-accent)', fontWeight: 600, textDecoration: 'underline' }}
+          className="font-semibold text-sreang-yellow underline"
         >
           Daftar Sekarang
         </Link>
       </p>
-
-      <style>{`
-        .auth-label {
-          display: block;
-          font-size: 0.78rem;
-          font-weight: 500;
-          color: rgba(255, 255, 255, 0.9);
-          margin-bottom: 5px;
-        }
-      `}</style>
     </AuthLayout>
   );
 }

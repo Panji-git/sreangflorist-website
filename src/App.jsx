@@ -15,9 +15,9 @@ export default function App() {
   return (
     <AppProvider>
       <BrowserRouter>
-        <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+        <div className="flex min-h-screen flex-col">
           <Navbar />
-          <main style={{ flex: 1 }}>
+          <main className="flex-1">
             <Routes>
               <Route path="/" element={<CatalogPage />} />
               <Route path="/keranjang" element={<CartPage />} />

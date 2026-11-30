@@ -30,61 +30,42 @@ export default function CartPage() {
   };
 
   return (
-    <section style={{ padding: '48px 0 80px', minHeight: 'calc(100vh - 72px)' }}>
-      <div className="container" style={{ maxWidth: '920px' }}>
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            flexWrap: 'wrap',
-            gap: '12px',
-            marginBottom: '28px',
-          }}
-        >
+    <section className="min-h-[calc(100vh-72px)] py-12 pb-20">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h1
-              style={{
-                fontFamily: 'var(--font-sans)',
-                fontSize: 'clamp(1.6rem, 3vw, 2rem)',
-                fontWeight: 700,
-                color: 'var(--green-primary)',
-                margin: 0,
-              }}
-            >
+            <h1 className="text-2xl font-bold text-sreang-green sm:text-3xl">
               Pesanan Anda
             </h1>
-            <p style={{ margin: '4px 0 0', fontSize: '0.88rem', color: 'var(--ink-muted)' }}>
+            <p className="mt-1 text-sm text-sreang-muted">
               Pantau detail kustomisasi, waktu pengambilan, dan status pesanan Anda.
             </p>
           </div>
-          <Link to="/#katalog" className="btn btn-outline" style={{ padding: '9px 18px', fontSize: '0.84rem' }}>
+          <Link
+            to="/#katalog"
+            className="rounded-full border-2 border-sreang-green px-4 py-2 text-xs font-semibold text-sreang-green transition hover:bg-sreang-green hover:text-white"
+          >
             + Tambah Pesanan
           </Link>
         </div>
 
         {customerOrders.length === 0 ? (
-          <div
-            style={{
-              backgroundColor: 'var(--white)',
-              border: '1.5px solid var(--border-soft)',
-              borderRadius: '20px',
-              padding: '56px 24px',
-              textAlign: 'center',
-            }}
-          >
-            <ShoppingBag size={42} color="#155F49" style={{ margin: '0 auto 12px' }} />
-            <h2 style={{ margin: '0 0 8px', fontSize: '1.2rem' }}>Keranjang Masih Kosong</h2>
-            <p style={{ color: 'var(--ink-muted)', fontSize: '0.9rem', margin: '0 0 20px' }}>
+          <div className="rounded-2xl border border-[#DDE6E1] bg-white px-6 py-14 text-center">
+            <ShoppingBag size={42} className="mx-auto mb-3 text-sreang-green" />
+            <h2 className="mb-2 text-xl font-bold">Keranjang Masih Kosong</h2>
+            <p className="mb-5 text-sm text-sreang-muted">
               Yuk pilih model buket favoritmu dan sesuaikan dengan keinginanmu!
             </p>
-            <Link to="/#katalog" className="btn btn-primary">
+            <Link
+              to="/#katalog"
+              className="inline-flex rounded-full bg-sreang-green px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-sreang-green-dark"
+            >
               Jelajahi Katalog
             </Link>
           </div>
         ) : (
           <>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+            <div className="flex flex-col gap-4">
               {customerOrders.map((order) => {
                 const model =
                   BOUQUET_MODELS.find((m) => m.id === order.modelId) || BOUQUET_MODELS[0];
@@ -94,100 +75,58 @@ export default function CartPage() {
                 return (
                   <article
                     key={order.id}
-                    style={{
-                      backgroundColor: 'var(--white)',
-                      border: '1.5px solid var(--green-primary)',
-                      borderRadius: '20px',
-                      padding: '18px 22px',
-                      display: 'grid',
-                      gridTemplateColumns: '1fr auto',
-                      gap: '18px',
-                      alignItems: 'center',
-                      boxShadow: 'var(--shadow-sm)',
-                    }}
-                    className="cart-item-card"
+                    className="grid grid-cols-1 items-center gap-4 rounded-2xl border border-sreang-green bg-white p-5 shadow-sm md:grid-cols-[1fr_auto]"
                   >
-                    <div style={{ display: 'flex', gap: '16px', alignItems: 'center', minWidth: 0 }}>
-                      <div
-                        style={{
-                          width: '82px',
-                          height: '82px',
-                          borderRadius: '14px',
-                          border: '1.5px solid var(--yellow-accent)',
-                          backgroundColor: 'var(--cream-bg)',
-                          display: 'grid',
-                          placeItems: 'center',
-                          flexShrink: 0,
-                        }}
-                      >
+                    <div className="flex min-w-0 items-center gap-4">
+                      <div className="grid h-20 w-20 shrink-0 place-items-center rounded-xl border border-sreang-yellow bg-sreang-cream">
                         <BouquetIllustration
                           petalColor={model.petalColor}
                           accentColor={model.accentColor}
                           wrapColor={wrap.swatch}
-                          size={70}
+                          size={68}
                         />
                       </div>
 
-                      <div style={{ minWidth: 0 }}>
-                        <div
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            flexWrap: 'wrap',
-                            marginBottom: '8px',
-                          }}
-                        >
-                          <span style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--ink-muted)' }}>
+                      <div className="min-w-0">
+                        <div className="mb-2 flex flex-wrap items-center gap-2">
+                          <span className="text-xs font-bold text-sreang-muted">
                             {order.id}
                           </span>
                           <OrderStatusBadge status={order.status} />
                         </div>
 
-                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginBottom: '8px' }}>
-                          <span className="detail-pill">{order.modelName}</span>
-                          <span className="detail-pill">{order.wrapName}</span>
-                          <span className="detail-pill">
+                        <div className="mb-2 flex flex-wrap gap-2">
+                          <span className="inline-flex items-center rounded-full bg-sreang-green px-3.5 py-1 text-xs font-medium text-white">
+                            {order.modelName}
+                          </span>
+                          <span className="inline-flex items-center rounded-full bg-sreang-green px-3.5 py-1 text-xs font-medium text-white">
+                            {order.wrapName}
+                          </span>
+                          <span className="inline-flex items-center rounded-full bg-sreang-green px-3.5 py-1 text-xs font-medium text-white">
                             {order.pricingMode === 'budget'
                               ? `Budget ${formatRupiah(order.customBudget)}`
                               : order.sizeLabel}
                           </span>
                         </div>
 
-                        <div style={{ fontWeight: 700, fontSize: '1.05rem', color: 'var(--green-primary)' }}>
+                        <div className="text-base font-bold text-sreang-green">
                           {formatRupiah(order.totalPrice)}
                         </div>
 
                         {order.notes && (
-                          <p
-                            style={{
-                              margin: '4px 0 0',
-                              fontSize: '0.8rem',
-                              color: 'var(--ink-muted)',
-                            }}
-                          >
+                          <p className="mt-1 text-xs text-sreang-muted">
                             Catatan: {order.notes}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div
-                      className="cart-item-schedule"
-                      style={{
-                        borderLeft: '1.5px solid #D3E0DA',
-                        paddingLeft: '20px',
-                        display: 'flex',
-                        flexDirection: 'column',
-                        gap: '8px',
-                        minWidth: '185px',
-                      }}
-                    >
-                      <span className="detail-pill">
+                    <div className="flex flex-row flex-wrap gap-2 border-t border-dashed border-[#D3E0DA] pt-3 md:min-w-48 md:flex-col md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sreang-green px-3.5 py-1.5 text-xs font-medium text-white">
                         <Calendar size={13} />
                         {formatDateIndo(order.pickupDate)}
                       </span>
-                      <span className="detail-pill" style={{ width: 'fit-content' }}>
+                      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-sreang-green px-3.5 py-1.5 text-xs font-medium text-white">
                         <Clock size={13} />
                         {order.pickupTime} WIB
                       </span>
@@ -197,13 +136,12 @@ export default function CartPage() {
               })}
             </div>
 
-            <div style={{ textAlign: 'center', marginTop: '36px' }}>
+            <div className="mt-9 text-center">
               <a
                 href={buildAdminWaUrl()}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn-primary"
-                style={{ minWidth: '280px', padding: '14px 32px', fontSize: '1rem' }}
+                className="inline-flex min-w-72 items-center justify-center gap-2 rounded-full bg-sreang-green px-8 py-3.5 text-base font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-sreang-green-dark"
               >
                 <MessageCircle size={18} />
                 Hubungi Admin
@@ -212,33 +150,6 @@ export default function CartPage() {
           </>
         )}
       </div>
-
-      <style>{`
-        .detail-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          background-color: var(--green-primary);
-          color: var(--white);
-          font-size: 0.78rem;
-          font-weight: 500;
-          padding: 5px 14px;
-          border-radius: 9999px;
-        }
-        @media (max-width: 700px) {
-          .cart-item-card {
-            grid-template-columns: 1fr !important;
-          }
-          .cart-item-schedule {
-            border-left: none !important;
-            border-top: 1px dashed #D3E0DA;
-            padding-left: 0 !important;
-            padding-top: 12px;
-            flex-direction: row !important;
-            flex-wrap: wrap;
-          }
-        }
-      `}</style>
     </section>
   );
 }

@@ -82,41 +82,24 @@ export default function AdminHistoryPage() {
   };
 
   return (
-    <section style={{ padding: '42px 0 72px', minHeight: 'calc(100vh - 72px)' }}>
-      <div className="container">
-        <div
-          style={{
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'flex-end',
-            flexWrap: 'wrap',
-            gap: '14px',
-            marginBottom: '26px',
-          }}
-        >
+    <section className="min-h-[calc(100vh-72px)] py-10 pb-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3.5">
           <div>
-            <span
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                fontSize: '0.78rem',
-                fontWeight: 700,
-                color: 'var(--green-primary)',
-                textTransform: 'uppercase',
-                letterSpacing: '0.06em',
-              }}
-            >
+            <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-sreang-green">
               <History size={15} />
               Panel Admin Sreang Florist
             </span>
-            <h1 style={{ margin: '4px 0 0', fontSize: 'clamp(1.5rem, 3vw, 2rem)' }}>
+            <h1 className="mt-1 font-serif text-2xl text-sreang-ink sm:text-3xl">
               Riwayat Pesanan
             </h1>
           </div>
 
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-            <Link to="/admin/orders" className="btn btn-outline">
+          <div className="flex flex-wrap gap-2.5">
+            <Link
+              to="/admin/orders"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-sreang-green px-5 py-2.5 text-sm font-semibold text-sreang-green transition hover:bg-sreang-green hover:text-white"
+            >
               <ArrowLeft size={16} />
               List Pesanan
             </Link>
@@ -124,7 +107,7 @@ export default function AdminHistoryPage() {
               type="button"
               onClick={handleExportCSV}
               disabled={historyOrders.length === 0}
-              className="btn btn-primary"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-sreang-green px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sreang-green-dark disabled:cursor-not-allowed disabled:opacity-50"
             >
               <Download size={16} />
               Export Data (CSV)
@@ -133,41 +116,34 @@ export default function AdminHistoryPage() {
         </div>
 
         {/* Date Filter + Summary */}
-        <div
-          style={{
-            backgroundColor: 'var(--white)',
-            border: '1px solid var(--border-soft)',
-            borderRadius: '16px',
-            padding: '18px 20px',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'flex-end',
-            justifyContent: 'space-between',
-            gap: '16px',
-            marginBottom: '22px',
-          }}
-        >
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'flex-end' }}>
+        <div className="mb-5 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-[#DDE6E1] bg-white px-5 py-4">
+          <div className="flex flex-wrap items-end gap-3">
             <div>
-              <label className="form-label" htmlFor="history-start">
+              <label
+                htmlFor="history-start"
+                className="mb-1.5 block text-xs font-semibold text-sreang-ink"
+              >
                 Dari Tanggal Ambil
               </label>
               <input
                 id="history-start"
                 type="date"
-                className="form-input"
+                className="rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none"
                 value={startDate}
                 onChange={(e) => setStartDate(e.target.value)}
               />
             </div>
             <div>
-              <label className="form-label" htmlFor="history-end">
+              <label
+                htmlFor="history-end"
+                className="mb-1.5 block text-xs font-semibold text-sreang-ink"
+              >
                 Sampai Tanggal Ambil
               </label>
               <input
                 id="history-end"
                 type="date"
-                className="form-input"
+                className="rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none"
                 value={endDate}
                 onChange={(e) => setEndDate(e.target.value)}
               />
@@ -175,12 +151,11 @@ export default function AdminHistoryPage() {
             {(startDate || endDate) && (
               <button
                 type="button"
-                className="btn btn-outline"
                 onClick={() => {
                   setStartDate('');
                   setEndDate('');
                 }}
-                style={{ padding: '10px 16px' }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-sreang-green px-4 py-2 text-xs font-semibold text-sreang-green transition hover:bg-sreang-green hover:text-white"
               >
                 <RotateCcw size={15} />
                 Reset
@@ -188,69 +163,34 @@ export default function AdminHistoryPage() {
             )}
           </div>
 
-          <div
-            style={{
-              backgroundColor: 'var(--mint-soft)',
-              padding: '10px 18px',
-              borderRadius: '12px',
-              border: '1px solid var(--mint-card)',
-            }}
-          >
-            <div style={{ fontSize: '0.75rem', color: 'var(--ink-muted)' }}>
+          <div className="rounded-xl border border-sreang-mint bg-sreang-mint-soft px-4 py-2.5">
+            <div className="text-xs text-sreang-muted">
               Total Pendapatan (Selesai)
             </div>
-            <div style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--green-primary)' }}>
+            <div className="text-lg font-bold text-sreang-green">
               {formatRupiah(totalRevenue)}
             </div>
           </div>
         </div>
 
         {/* History Table */}
-        <div
-          style={{
-            backgroundColor: 'var(--white)',
-            border: '1px solid var(--border-soft)',
-            borderRadius: '18px',
-            overflow: 'hidden',
-            boxShadow: 'var(--shadow-sm)',
-          }}
-        >
-          <div style={{ overflowX: 'auto' }}>
-            <table
-              style={{
-                width: '100%',
-                borderCollapse: 'collapse',
-                minWidth: '800px',
-                textAlign: 'left',
-              }}
-            >
+        <div className="overflow-hidden rounded-2xl border border-[#DDE6E1] bg-white shadow-sm">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[800px] border-collapse text-left">
               <thead>
-                <tr
-                  style={{
-                    backgroundColor: 'var(--green-primary)',
-                    color: 'var(--white)',
-                    fontSize: '0.82rem',
-                  }}
-                >
-                  <th style={{ padding: '14px 16px' }}>ID Pesanan</th>
-                  <th style={{ padding: '14px 16px' }}>Pelanggan</th>
-                  <th style={{ padding: '14px 16px' }}>Detail Rangkaian</th>
-                  <th style={{ padding: '14px 16px' }}>Waktu Ambil</th>
-                  <th style={{ padding: '14px 16px' }}>Total</th>
-                  <th style={{ padding: '14px 16px' }}>Status Akhir</th>
+                <tr className="bg-sreang-green text-xs text-white">
+                  <th className="px-4 py-3.5">ID Pesanan</th>
+                  <th className="px-4 py-3.5">Pelanggan</th>
+                  <th className="px-4 py-3.5">Detail Rangkaian</th>
+                  <th className="px-4 py-3.5">Waktu Ambil</th>
+                  <th className="px-4 py-3.5">Total</th>
+                  <th className="px-4 py-3.5">Status Akhir</th>
                 </tr>
               </thead>
               <tbody>
                 {historyOrders.length === 0 ? (
                   <tr>
-                    <td
-                      colSpan={6}
-                      style={{
-                        padding: '40px 16px',
-                        textAlign: 'center',
-                        color: 'var(--ink-muted)',
-                      }}
-                    >
+                    <td colSpan={6} className="px-4 py-10 text-center text-sm text-sreang-muted">
                       Belum ada riwayat pesanan pada rentang tanggal tersebut.
                     </td>
                   </tr>
@@ -258,40 +198,37 @@ export default function AdminHistoryPage() {
                   historyOrders.map((order) => (
                     <tr
                       key={order.id}
-                      style={{
-                        borderBottom: '1px solid #EEF2F0',
-                        fontSize: '0.86rem',
-                      }}
+                      className="border-b border-[#EEF2F0] text-sm last:border-b-0"
                     >
-                      <td style={{ padding: '14px 16px', fontWeight: 700, color: 'var(--green-primary)' }}>
+                      <td className="px-4 py-3.5 font-bold text-sreang-green">
                         {order.id}
                       </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 600 }}>{order.customerName}</div>
-                        <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                      <td className="px-4 py-3.5">
+                        <div className="font-semibold">{order.customerName}</div>
+                        <div className="text-xs text-sreang-muted">
                           {order.customerPhone}
                         </div>
                       </td>
-                      <td style={{ padding: '14px 16px' }}>
-                        <div style={{ fontWeight: 600 }}>
+                      <td className="px-4 py-3.5">
+                        <div className="font-semibold">
                           {order.modelName} • {order.wrapName}
                         </div>
-                        <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                        <div className="text-xs text-sreang-muted">
                           {order.pricingMode === 'budget'
                             ? `Custom Budget (${formatRupiah(order.customBudget)})`
                             : order.sizeLabel}
                         </div>
                       </td>
-                      <td style={{ padding: '14px 16px', whiteSpace: 'nowrap' }}>
+                      <td className="whitespace-nowrap px-4 py-3.5">
                         <div>{formatDateIndo(order.pickupDate)}</div>
-                        <div style={{ fontSize: '0.76rem', color: 'var(--ink-muted)' }}>
+                        <div className="text-xs text-sreang-muted">
                           {order.pickupTime} WIB
                         </div>
                       </td>
-                      <td style={{ padding: '14px 16px', fontWeight: 700, whiteSpace: 'nowrap' }}>
+                      <td className="whitespace-nowrap px-4 py-3.5 font-bold">
                         {formatRupiah(order.totalPrice)}
                       </td>
-                      <td style={{ padding: '14px 16px' }}>
+                      <td className="px-4 py-3.5">
                         <OrderStatusBadge status={order.status} />
                       </td>
                     </tr>

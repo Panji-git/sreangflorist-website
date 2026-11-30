@@ -3,130 +3,66 @@ import { ADMIN_WHATSAPP, STORE_INFO } from '../data/mockData';
 
 export default function Footer() {
   return (
-    <footer
-      id="kontak"
-      style={{
-        backgroundColor: 'var(--green-primary)',
-        color: 'var(--white)',
-        padding: '64px 0 48px',
-        marginTop: 'auto',
-      }}
-    >
-      <div className="container">
-        <div style={{ maxWidth: '640px' }}>
-          <p
-            style={{
-              color: 'var(--yellow-accent)',
-              fontWeight: 600,
-              fontSize: '1.05rem',
-              margin: '0 0 10px',
-            }}
-          >
+    <footer id="kontak" className="mt-auto bg-sreang-green pb-12 pt-16 text-white">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        <div className="max-w-2xl">
+          <p className="mb-2.5 text-base font-semibold text-sreang-yellow">
             Hubungi Kami
           </p>
-          <h2
-            style={{
-              fontFamily: 'var(--font-serif)',
-              fontStyle: 'italic',
-              fontSize: 'clamp(1.75rem, 3vw, 2.3rem)',
-              fontWeight: 400,
-              margin: '0 0 12px',
-              color: 'var(--white)',
-            }}
-          >
+          <h2 className="mb-3 font-serif text-3xl italic text-white sm:text-4xl">
             {STORE_INFO.tagline}
           </h2>
-          <p
-            style={{
-              color: 'rgba(255, 255, 255, 0.88)',
-              fontSize: '0.96rem',
-              margin: '0 0 28px',
-              lineHeight: 1.65,
-            }}
-          >
+          <p className="mb-7 text-sm leading-relaxed text-white/85 sm:text-base">
             Proses pemesanan praktis dengan sentuhan rangkaian yang manis dan
             berkesan. Sampaikan kebutuhan bunga Anda kepada tim Sreang Florist,
             dan biarkan kami menyiapkan kejutan terbaik untuk Anda.
           </p>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+          <div className="flex flex-col gap-4">
             <a
               href={`https://wa.me/${ADMIN_WHATSAPP}`}
               target="_blank"
               rel="noreferrer"
-              style={{ display: 'flex', alignItems: 'center', gap: '14px' }}
+              className="group flex items-center gap-3.5"
             >
-              <span className="footer-icon-circle">
-                <Headphones size={20} color="#155F49" />
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sreang-yellow transition group-hover:scale-105">
+                <Headphones size={20} className="text-sreang-green" />
               </span>
               <div>
-                <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>
-                  Layanan Online
-                </div>
-                <div style={{ fontSize: '0.86rem', color: 'rgba(255,255,255,0.82)' }}>
+                <div className="text-base font-semibold">Layanan Online</div>
+                <div className="text-sm text-white/80">
                   Melayani konsultasi online melalui WhatsApp ({STORE_INFO.whatsappDisplay})
                 </div>
               </div>
             </a>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <span className="footer-icon-circle">
-                <MapPin size={20} color="#155F49" />
+            <div className="flex items-center gap-3.5">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sreang-yellow">
+                <MapPin size={20} className="text-sreang-green" />
               </span>
               <div>
-                <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>Lokasi</div>
-                <div style={{ fontSize: '0.86rem', color: 'rgba(255,255,255,0.82)' }}>
-                  {STORE_INFO.address}
-                </div>
+                <div className="text-base font-semibold">Lokasi</div>
+                <div className="text-sm text-white/80">{STORE_INFO.address}</div>
               </div>
             </div>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-              <span className="footer-icon-circle">
-                <Store size={20} color="#155F49" />
+            <div className="flex items-center gap-3.5">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sreang-yellow">
+                <Store size={20} className="text-sreang-green" />
               </span>
               <div>
-                <div style={{ fontWeight: 600, fontSize: '0.98rem' }}>
-                  Jam Operasional
-                </div>
-                <div style={{ fontSize: '0.86rem', color: 'rgba(255,255,255,0.82)' }}>
-                  {STORE_INFO.hours}
-                </div>
+                <div className="text-base font-semibold">Jam Operasional</div>
+                <div className="text-sm text-white/80">{STORE_INFO.hours}</div>
               </div>
             </div>
           </div>
         </div>
 
-        <div
-          style={{
-            marginTop: '44px',
-            paddingTop: '20px',
-            borderTop: '1px solid rgba(255, 255, 255, 0.16)',
-            display: 'flex',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-            fontSize: '0.82rem',
-            color: 'rgba(255, 255, 255, 0.72)',
-          }}
-        >
+        <div className="mt-11 flex flex-wrap justify-between gap-3 border-t border-white/15 pt-5 text-xs text-white/70">
           <span>© 2026 Sreang Florist. Seluruh hak cipta dilindungi.</span>
           <span>Made with care in Pamekasan, Madura</span>
         </div>
       </div>
-
-      <style>{`
-        .footer-icon-circle {
-          width: 42px;
-          height: 42px;
-          border-radius: 50%;
-          background-color: var(--yellow-accent);
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-      `}</style>
     </footer>
   );
 }

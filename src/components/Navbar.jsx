@@ -30,69 +30,47 @@ export default function Navbar() {
     navigate('/');
   };
 
+  const navLinkClass = ({ isActive }) =>
+    `relative inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm transition cursor-pointer ${
+      isActive
+        ? 'bg-black/20 font-semibold text-white'
+        : 'font-medium text-white/90 hover:bg-black/15 hover:text-white'
+    }`;
+
+  const navBtnClass =
+    'inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium text-white/90 transition hover:bg-black/15 hover:text-white cursor-pointer text-left';
+
   return (
-    <header
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 50,
-        backgroundColor: 'var(--green-primary)',
-        color: 'var(--white)',
-        boxShadow: '0 4px 16px rgba(15, 71, 54, 0.16)',
-      }}
-    >
-      <div
-        className="container"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          height: '72px',
-          gap: '16px',
-        }}
-      >
+    <header className="sticky top-0 z-50 bg-sreang-green text-white shadow-md shadow-sreang-green-dark/20">
+      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link
           to={isAdmin ? '/admin/orders' : '/'}
           onClick={() => setMenuOpen(false)}
-          style={{ display: 'flex', alignItems: 'center', gap: '10px', flexShrink: 0 }}
+          className="flex shrink-0 items-center"
         >
           <img
             src={logoImg}
             alt="Sreang Florist"
-            style={{ height: '42px', width: 'auto', objectFit: 'contain' }}
+            className="h-10 w-auto object-contain"
           />
         </Link>
 
         {/* Desktop Navigation */}
-        <nav
-          className="nav-desktop"
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
+        <nav className="hidden items-center gap-1.5 lg:flex">
           {isAdmin ? (
             <>
-              <NavLink
-                to="/admin/orders"
-                className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-              >
+              <NavLink to="/admin/orders" className={navLinkClass}>
                 List Pesanan
                 {activeAdminCount > 0 && (
-                  <span className="nav-badge">{activeAdminCount}</span>
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sreang-red px-1.5 text-[11px] font-bold text-white">
+                    {activeAdminCount}
+                  </span>
                 )}
               </NavLink>
-              <NavLink
-                to="/admin/history"
-                className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-              >
+              <NavLink to="/admin/history" className={navLinkClass}>
                 Riwayat Pesanan
               </NavLink>
-              <NavLink
-                to="/"
-                className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-              >
+              <NavLink to="/" className={navLinkClass}>
                 Katalog Publik
               </NavLink>
             </>
@@ -100,37 +78,36 @@ export default function Navbar() {
             <>
               <button
                 type="button"
-                className="nav-pill"
+                className={navBtnClass}
                 onClick={() => handleSectionClick('beranda')}
               >
                 Beranda
               </button>
               <button
                 type="button"
-                className="nav-pill"
+                className={navBtnClass}
                 onClick={() => handleSectionClick('katalog')}
               >
                 Katalog
               </button>
-              <NavLink
-                to="/keranjang"
-                className={({ isActive }) => `nav-pill ${isActive ? 'active' : ''}`}
-              >
+              <NavLink to="/keranjang" className={navLinkClass}>
                 Keranjang
                 {activeCartCount > 0 && (
-                  <span className="nav-badge">{activeCartCount}</span>
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sreang-red px-1.5 text-[11px] font-bold text-white">
+                    {activeCartCount}
+                  </span>
                 )}
               </NavLink>
               <button
                 type="button"
-                className="nav-pill"
+                className={navBtnClass}
                 onClick={() => handleSectionClick('keunggulan')}
               >
                 Keunggulan
               </button>
               <button
                 type="button"
-                className="nav-pill"
+                className={navBtnClass}
                 onClick={() => handleSectionClick('kontak')}
               >
                 Kontak
@@ -140,50 +117,16 @@ export default function Navbar() {
         </nav>
 
         {/* Desktop Auth Actions */}
-        <div
-          className="nav-desktop"
-          style={{ display: 'flex', alignItems: 'center', gap: '10px' }}
-        >
+        <div className="hidden items-center gap-2.5 lg:flex">
           {user ? (
             <>
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  backgroundColor: 'rgba(255,255,255,0.12)',
-                  padding: '5px 12px 5px 6px',
-                  borderRadius: '9999px',
-                }}
-              >
-                <span
-                  style={{
-                    width: '32px',
-                    height: '32px',
-                    borderRadius: '50%',
-                    backgroundColor: 'var(--white)',
-                    color: 'var(--green-primary)',
-                    display: 'grid',
-                    placeItems: 'center',
-                    fontSize: '0.78rem',
-                    fontWeight: 700,
-                  }}
-                >
+              <div className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3.5">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-bold text-sreang-green">
                   {user.initials}
                 </span>
-                <div style={{ lineHeight: 1.15 }}>
-                  <div style={{ fontSize: '0.8rem', fontWeight: 600 }}>
-                    {user.username}
-                  </div>
-                  <div
-                    style={{
-                      fontSize: '0.68rem',
-                      color: 'var(--yellow-accent)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '3px',
-                    }}
-                  >
+                <div className="leading-tight">
+                  <div className="text-xs font-semibold">{user.username}</div>
+                  <div className="flex items-center gap-1 text-[11px] text-sreang-yellow">
                     {isAdmin && <ShieldCheck size={11} />}
                     {isAdmin ? 'Admin' : 'Customer'}
                   </div>
@@ -192,20 +135,7 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={handleLogout}
-                title="Keluar"
-                style={{
-                  background: 'rgba(255,255,255,0.14)',
-                  border: 'none',
-                  color: 'var(--white)',
-                  borderRadius: '9999px',
-                  padding: '8px 12px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '6px',
-                  cursor: 'pointer',
-                  fontSize: '0.82rem',
-                  fontWeight: 600,
-                }}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
               >
                 <LogOut size={15} />
                 Keluar
@@ -215,25 +145,13 @@ export default function Navbar() {
             <>
               <Link
                 to="/login"
-                style={{
-                  color: 'var(--white)',
-                  fontSize: '0.88rem',
-                  fontWeight: 600,
-                  padding: '8px 14px',
-                }}
+                className="px-3.5 py-2 text-sm font-semibold text-white transition hover:text-sreang-yellow"
               >
                 Masuk
               </Link>
               <Link
                 to="/register"
-                style={{
-                  backgroundColor: 'var(--white)',
-                  color: 'var(--green-primary)',
-                  fontSize: '0.88rem',
-                  fontWeight: 700,
-                  padding: '8px 22px',
-                  borderRadius: '9999px',
-                }}
+                className="rounded-full bg-white px-5 py-2 text-sm font-bold text-sreang-green transition hover:bg-sreang-yellow hover:text-sreang-ink"
               >
                 Daftar
               </Link>
@@ -244,18 +162,9 @@ export default function Navbar() {
         {/* Mobile Menu Button */}
         <button
           type="button"
-          className="nav-mobile-btn"
           onClick={() => setMenuOpen((prev) => !prev)}
           aria-label="Toggle Menu"
-          style={{
-            background: 'rgba(255,255,255,0.14)',
-            border: 'none',
-            color: 'var(--white)',
-            borderRadius: '10px',
-            padding: '8px',
-            cursor: 'pointer',
-            display: 'none',
-          }}
+          className="inline-flex cursor-pointer rounded-xl bg-white/15 p-2 text-white lg:hidden"
         >
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
@@ -263,59 +172,46 @@ export default function Navbar() {
 
       {/* Mobile Dropdown */}
       {menuOpen && (
-        <div
-          className="nav-mobile-drawer"
-          style={{
-            backgroundColor: 'var(--green-dark)',
-            padding: '14px 20px 20px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-          }}
-        >
+        <div className="flex flex-col gap-1.5 bg-sreang-green-dark px-5 pb-5 pt-3 lg:hidden">
           {isAdmin ? (
             <>
-              <Link to="/admin/orders" className="nav-pill" onClick={() => setMenuOpen(false)}>
+              <Link to="/admin/orders" className={navBtnClass} onClick={() => setMenuOpen(false)}>
                 List Pesanan ({activeAdminCount})
               </Link>
-              <Link to="/admin/history" className="nav-pill" onClick={() => setMenuOpen(false)}>
+              <Link to="/admin/history" className={navBtnClass} onClick={() => setMenuOpen(false)}>
                 Riwayat Pesanan
               </Link>
-              <Link to="/" className="nav-pill" onClick={() => setMenuOpen(false)}>
+              <Link to="/" className={navBtnClass} onClick={() => setMenuOpen(false)}>
                 Katalog Publik
               </Link>
             </>
           ) : (
             <>
-              <button type="button" className="nav-pill" onClick={() => handleSectionClick('beranda')}>
+              <button type="button" className={navBtnClass} onClick={() => handleSectionClick('beranda')}>
                 Beranda
               </button>
-              <button type="button" className="nav-pill" onClick={() => handleSectionClick('katalog')}>
+              <button type="button" className={navBtnClass} onClick={() => handleSectionClick('katalog')}>
                 Katalog
               </button>
-              <Link to="/keranjang" className="nav-pill" onClick={() => setMenuOpen(false)}>
+              <Link to="/keranjang" className={navBtnClass} onClick={() => setMenuOpen(false)}>
                 Keranjang ({activeCartCount})
               </Link>
-              <button type="button" className="nav-pill" onClick={() => handleSectionClick('keunggulan')}>
+              <button type="button" className={navBtnClass} onClick={() => handleSectionClick('keunggulan')}>
                 Keunggulan
               </button>
-              <button type="button" className="nav-pill" onClick={() => handleSectionClick('kontak')}>
+              <button type="button" className={navBtnClass} onClick={() => handleSectionClick('kontak')}>
                 Kontak
               </button>
             </>
           )}
 
-          <div
-            style={{
-              borderTop: '1px solid rgba(255,255,255,0.15)',
-              paddingTop: '12px',
-              marginTop: '6px',
-              display: 'flex',
-              gap: '10px',
-            }}
-          >
+          <div className="mt-2 flex gap-2.5 border-t border-white/15 pt-3">
             {user ? (
-              <button type="button" onClick={handleLogout} className="btn btn-yellow" style={{ width: '100%' }}>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="w-full cursor-pointer rounded-full bg-sreang-yellow px-4 py-2.5 text-sm font-semibold text-sreang-ink"
+              >
                 Keluar ({user.username})
               </button>
             ) : (
@@ -323,20 +219,14 @@ export default function Navbar() {
                 <Link
                   to="/login"
                   onClick={() => setMenuOpen(false)}
-                  className="btn"
-                  style={{
-                    flex: 1,
-                    borderColor: 'rgba(255,255,255,0.5)',
-                    color: 'var(--white)',
-                  }}
+                  className="flex-1 rounded-full border border-white/50 px-4 py-2.5 text-center text-sm font-semibold text-white"
                 >
                   Masuk
                 </Link>
                 <Link
                   to="/register"
                   onClick={() => setMenuOpen(false)}
-                  className="btn btn-yellow"
-                  style={{ flex: 1 }}
+                  className="flex-1 rounded-full bg-sreang-yellow px-4 py-2.5 text-center text-sm font-semibold text-sreang-ink"
                 >
                   Daftar
                 </Link>
@@ -345,52 +235,6 @@ export default function Navbar() {
           </div>
         </div>
       )}
-
-      <style>{`
-        .nav-pill {
-          position: relative;
-          background: transparent;
-          border: none;
-          color: rgba(255, 255, 255, 0.9);
-          font-size: 0.9rem;
-          font-weight: 500;
-          padding: 8px 16px;
-          border-radius: 9999px;
-          cursor: pointer;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          transition: background-color 0.2s, color 0.2s;
-          text-align: left;
-        }
-        .nav-pill:hover,
-        .nav-pill.active {
-          background-color: rgba(0, 0, 0, 0.18);
-          color: #ffffff;
-          font-weight: 600;
-        }
-        .nav-badge {
-          background-color: var(--red-berry);
-          color: #ffffff;
-          font-size: 0.7rem;
-          font-weight: 700;
-          min-width: 19px;
-          height: 19px;
-          border-radius: 9999px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          padding: 0 5px;
-        }
-        @media (max-width: 900px) {
-          .nav-desktop {
-            display: none !important;
-          }
-          .nav-mobile-btn {
-            display: inline-flex !important;
-          }
-        }
-      `}</style>
     </header>
   );
 }
