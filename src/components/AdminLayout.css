@@ -299,6 +299,21 @@
   transition: margin-left 0.2s ease;
 }
 
+@keyframes adminSlideIn {
+  from {
+    opacity: 0.92;
+    transform: translateX(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.admin-content-enter {
+  animation: adminSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 .admin-shell.is-collapsed .admin-main {
   margin-left: var(--sb-w-min);
 }
@@ -462,5 +477,9 @@
   .sb-link,
   .sb-toggle {
     transition: none;
+  }
+
+  .admin-content-enter {
+    animation: none;
   }
 }

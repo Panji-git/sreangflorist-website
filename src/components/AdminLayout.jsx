@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   Globe,
@@ -27,6 +27,7 @@ function loadCollapsed() {
 export default function AdminLayout() {
   const { user, activeAdminCount, logout } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [collapsed, setCollapsed] = useState(loadCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -238,7 +239,9 @@ export default function AdminLayout() {
           </span>
         </div>
 
-        <Outlet />
+        <div key={location.pathname} className="admin-content-enter">
+          <Outlet />
+        </div>
       </main>
     </div>
   );
