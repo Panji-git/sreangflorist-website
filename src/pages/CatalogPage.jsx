@@ -151,7 +151,11 @@ export default function CatalogPage() {
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF8F1]/85 via-[#FAF8F1]/65 to-[#FAF8F1]/30"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF8F1]/85 via-[#FAF8F1]/45 to-transparent"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-sreang-cream via-sreang-cream/65 to-transparent"
         />
 
         <div className="relative mx-auto max-w-3xl">
