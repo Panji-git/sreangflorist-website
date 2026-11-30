@@ -13,13 +13,13 @@ import {
 import { useApp } from '../context/useApp';
 import {
   ACTIVE_ORDER_STATUSES,
-  ADMIN_WHATSAPP,
   BOUQUET_MODELS,
-  STORE_INFO,
   WRAP_OPTIONS,
   formatRupiah,
+  parseDigits,
 } from '../data/mockData';
 import OrderStatusBadge from '../components/OrderStatusBadge';
+import RupiahInput from '../components/RupiahInput';
 
 const WEEKLY_SALES = [
   { day: 'Sen', amount: 320000, orders: 4 },
@@ -409,8 +409,10 @@ export function AdminProductsPage() {
     wraps,
     updateModelImage,
     updateModelPrice,
+    toggleModelAvailable,
     updateWrapImage,
     updateWrapPrice,
+    toggleWrapAvailable,
   } = useApp();
 
   const handleFileChange = (callback) => (e) => {
@@ -441,7 +443,8 @@ export function AdminProductsPage() {
                 <th className="px-4 py-3">Nama Model</th>
                 <th className="px-4 py-3">Kategori</th>
                 <th className="px-4 py-3">Harga Dasar</th>
-                <th className="px-4 py-3">Foto Produk</th>
+                <th className="px-4 py-3">Foto / URL Gambar</th>
+                <th className="px-4 py-3">Status</th>
               </tr>
             </thead>
             <tbody>
@@ -467,31 +470,53 @@ export function AdminProductsPage() {
                   <td className="px-4 py-3.5">
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs text-[var(--ink-muted)]">Rp</span>
-                      <input
-                        type="number"
-                        min={0}
-                        step={5000}
+                      <RupiahInput
                         aria-label={`Harga dasar ${model.name}`}
                         className="w-28 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-sm font-bold text-[var(--sb-highlight)] focus:border-[#f2c230] focus:outline-none"
                         value={model.basePrice}
-                        onChange={(e) =>
-                          updateModelPrice(model.id, e.target.value)
+                        onValueChange={(num) =>
+                          updateModelPrice(model.id, num)
                         }
                       />
                     </div>
                   </td>
                   <td className="px-4 py-3.5">
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--page)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]">
-                      <span>{model.imageUrl ? 'Ganti Foto' : 'Upload Foto'}</span>
+                    <div className="flex flex-wrap items-center gap-2">
                       <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        onChange={handleFileChange((url) =>
-                          updateModelImage(model.id, url)
-                        )}
+                        type="url"
+                        placeholder="https://... (URL Supabase Storage)"
+                        aria-label={`URL gambar ${model.name}`}
+                        className="w-44 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-xs text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                        value={model.imageUrl}
+                        onChange={(e) =>
+                          updateModelImage(model.id, e.target.value)
+                        }
                       />
-                    </label>
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--page)] px-3 py-1 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]">
+                        <span>{model.imageUrl ? 'Ganti' : 'Upload'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={handleFileChange((url) =>
+                            updateModelImage(model.id, url)
+                          )}
+                        />
+                      </label>
+                    </div>
+                  </td>
+                  <td className="px-4 py-3.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleModelAvailable(model.id)}
+                      className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
+                        model.isAvailable !== false
+                          ? 'bg-emerald-500/20 text-[#86c8b0]'
+                          : 'bg-slate-500/20 text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      {model.isAvailable !== false ? 'Tersedia' : 'Nonaktif'}
+                    </button>
                   </td>
                 </tr>
               ))}
@@ -526,27 +551,47 @@ export function AdminProductsPage() {
                 <div className="mt-1 text-xs text-[var(--ink-muted)]">{wrap.note}</div>
                 <div className="mt-2 flex items-center gap-1.5">
                   <span className="text-xs text-[var(--ink-muted)]">+ Rp</span>
-                  <input
-                    type="number"
-                    min={0}
-                    step={1000}
+                  <RupiahInput
                     aria-label={`Tambahan harga ${wrap.name}`}
                     className="w-24 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2 py-1 text-sm font-bold text-[var(--sb-highlight)] focus:border-[#f2c230] focus:outline-none"
                     value={wrap.priceDelta}
-                    onChange={(e) => updateWrapPrice(wrap.id, e.target.value)}
+                    onValueChange={(num) => updateWrapPrice(wrap.id, num)}
                   />
                 </div>
               </div>
 
-              <label className="mt-3 inline-flex w-fit cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]">
-                <span>{wrap.imageUrl ? 'Ganti Foto' : 'Upload Foto'}</span>
+              <div className="mt-3 flex flex-col gap-2">
                 <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={handleFileChange((url) => updateWrapImage(wrap.id, url))}
+                  type="url"
+                  placeholder="https://... (URL gambar wrap)"
+                  aria-label={`URL gambar ${wrap.name}`}
+                  className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  value={wrap.imageUrl}
+                  onChange={(e) => updateWrapImage(wrap.id, e.target.value)}
                 />
-              </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]">
+                    <span>{wrap.imageUrl ? 'Ganti' : 'Upload'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr-only"
+                      onChange={handleFileChange((url) => updateWrapImage(wrap.id, url))}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => toggleWrapAvailable(wrap.id)}
+                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold ${
+                      wrap.isAvailable !== false
+                        ? 'bg-emerald-500/20 text-[#86c8b0]'
+                        : 'bg-slate-500/20 text-[var(--ink-muted)]'
+                    }`}
+                  >
+                    {wrap.isAvailable !== false ? 'Tersedia' : 'Nonaktif'}
+                  </button>
+                </div>
+              </div>
             </div>
           ))}
         </div>
@@ -735,12 +780,12 @@ export function AdminCustomersPage() {
       {/* Modal Edit Data User */}
       {editingUser && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-labelledby="edit-user-title"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h2
                 id="edit-user-title"
@@ -1016,11 +1061,11 @@ export function AdminPromoPage() {
 
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
         >
-          <div className="w-full max-w-md rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-bold text-[var(--ink)]">
                 {editingPromo ? 'Edit Promo' : 'Tambah Promo Baru'}
@@ -1100,20 +1145,33 @@ export function AdminPromoPage() {
 
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
-                    Nilai Potongan
+                    Nilai Potongan {promoForm.discountType === 'nominal' ? '(Rp)' : '(%)'}
                   </label>
-                  <input
-                    type="number"
-                    min={0}
-                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
-                    value={promoForm.discountValue}
-                    onChange={(e) =>
-                      setPromoForm((p) => ({
-                        ...p,
-                        discountValue: e.target.value,
-                      }))
-                    }
-                  />
+                  {promoForm.discountType === 'nominal' ? (
+                    <RupiahInput
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                      value={promoForm.discountValue}
+                      onValueChange={(num) =>
+                        setPromoForm((p) => ({
+                          ...p,
+                          discountValue: String(num),
+                        }))
+                      }
+                    />
+                  ) : (
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                      value={promoForm.discountValue}
+                      onChange={(e) =>
+                        setPromoForm((p) => ({
+                          ...p,
+                          discountValue: parseDigits(e.target.value),
+                        }))
+                      }
+                    />
+                  )}
                 </div>
               </div>
 
@@ -1121,14 +1179,11 @@ export function AdminPromoPage() {
                 <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
                   Minimal Order (Rp)
                 </label>
-                <input
-                  type="number"
-                  min={0}
-                  step={5000}
+                <RupiahInput
                   className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
                   value={promoForm.minOrder}
-                  onChange={(e) =>
-                    setPromoForm((p) => ({ ...p, minOrder: e.target.value }))
+                  onValueChange={(num) =>
+                    setPromoForm((p) => ({ ...p, minOrder: String(num) }))
                   }
                 />
               </div>
@@ -1157,54 +1212,164 @@ export function AdminPromoPage() {
 }
 
 export function AdminSettingsPage() {
+  const { storeSettings, updateStoreSettings } = useApp();
+  const [form, setForm] = useState(storeSettings);
+  const [saved, setSaved] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    updateStoreSettings({
+      ...form,
+      instagramUrl: `https://www.instagram.com/${form.instagramHandle.replace(/^@/, '')}/`,
+      tiktokUrl: `https://www.tiktok.com/@${form.tiktokHandle.replace(/^@/, '')}`,
+    });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
+  };
+
   return (
     <section className="py-2">
       <div className="mb-7">
         <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
-          Pengaturan
+          Pengaturan Toko
         </h1>
         <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Informasi toko dan kontak WhatsApp admin
+          Perubahan di sini langsung memperbarui Footer, Kontak, dan link WhatsApp pesanan
         </p>
       </div>
 
-      <div className="admin-panel max-w-2xl space-y-4 text-sm">
-        <div className="border-b border-[var(--line)] pb-3">
-          <div className="text-xs text-[var(--ink-muted)]">Nama Toko</div>
-          <div className="mt-0.5 font-semibold text-[var(--ink)]">
-            {STORE_INFO.name}
+      <form onSubmit={handleSubmit} className="admin-panel max-w-2xl space-y-4 text-sm">
+        {saved && (
+          <div className="rounded-xl bg-emerald-500/20 px-4 py-2.5 text-xs font-semibold text-[#86c8b0]">
+            Pengaturan toko berhasil diperbarui dan diterapkan ke tampilan website.
           </div>
-        </div>
-        <div className="border-b border-[var(--line)] pb-3">
-          <div className="text-xs text-[var(--ink-muted)]">Alamat Toko</div>
-          <div className="mt-0.5 font-semibold text-[var(--ink)]">
-            {STORE_INFO.address}
-          </div>
-        </div>
-        <div className="border-b border-[var(--line)] pb-3">
-          <div className="text-xs text-[var(--ink-muted)]">Jam Operasional</div>
-          <div className="mt-0.5 font-semibold text-[var(--ink)]">
-            {STORE_INFO.hours}
-          </div>
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+        )}
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
-            <div className="text-xs text-[var(--ink-muted)]">WhatsApp Admin</div>
-            <div className="mt-0.5 font-semibold text-[var(--sb-highlight)]">
-              {STORE_INFO.whatsappDisplay}
-            </div>
+            <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+              Nama Toko
+            </label>
+            <input
+              type="text"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+              value={form.name}
+              onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+            />
           </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+              Tagline Footer
+            </label>
+            <input
+              type="text"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+              value={form.tagline}
+              onChange={(e) => setForm((p) => ({ ...p, tagline: e.target.value }))}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+            Alamat Toko
+          </label>
+          <input
+            type="text"
+            className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+            value={form.address}
+            onChange={(e) => setForm((p) => ({ ...p, address: e.target.value }))}
+          />
+        </div>
+
+        <div>
+          <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+            Jam Operasional
+          </label>
+          <input
+            type="text"
+            className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+            value={form.hours}
+            onChange={(e) => setForm((p) => ({ ...p, hours: e.target.value }))}
+          />
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+              No. WhatsApp Link (format 628...)
+            </label>
+            <input
+              type="text"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+              value={form.whatsappNumber}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, whatsappNumber: e.target.value }))
+              }
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+              Tampilan No. WhatsApp
+            </label>
+            <input
+              type="text"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+              value={form.whatsappDisplay}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, whatsappDisplay: e.target.value }))
+              }
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+              Handle Instagram
+            </label>
+            <input
+              type="text"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+              value={form.instagramHandle}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, instagramHandle: e.target.value }))
+              }
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+              Handle TikTok
+            </label>
+            <input
+              type="text"
+              className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+              value={form.tiktokHandle}
+              onChange={(e) =>
+                setForm((p) => ({ ...p, tiktokHandle: e.target.value }))
+              }
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <a
-            href={`https://wa.me/${ADMIN_WHATSAPP}`}
+            href={`https://wa.me/${form.whatsappNumber}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 rounded-full bg-[#f2c230] px-4 py-2 text-xs font-semibold text-[#1f3d32]"
+            className="inline-flex items-center gap-2 rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--ink)] hover:border-[#f2c230]"
           >
             <MessageCircle size={15} />
             Uji Link WhatsApp
           </a>
+          <button
+            type="submit"
+            className="cursor-pointer rounded-full bg-[#f2c230] px-6 py-2.5 text-xs font-semibold text-[#1f3d32] transition hover:brightness-95"
+          >
+            Simpan Pengaturan
+          </button>
         </div>
-      </div>
+      </form>
     </section>
   );
 }

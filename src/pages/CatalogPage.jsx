@@ -2,28 +2,41 @@ import { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Check, MessageCircle, Calendar } from 'lucide-react';
 import {
-  ADMIN_WHATSAPP,
   SIZE_OPTIONS,
   formatRupiah,
   formatDateIndo,
 } from '../data/mockData';
 import { useApp } from '../context/useApp';
 import BouquetIllustration from '../components/BouquetIllustration';
+import RupiahInput from '../components/RupiahInput';
 
 export default function CatalogPage() {
-  const { addOrder, user, models, wraps, promos } = useApp();
+  const { addOrder, user, models, wraps, promos, storeSettings } = useApp();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const availableModels = useMemo(
+    () => models.filter((m) => m.isAvailable !== false),
+    [models]
+  );
+  const availableWraps = useMemo(
+    () => wraps.filter((w) => w.isAvailable !== false),
+    [wraps]
+  );
 
   const activeTab = searchParams.get('tab') === 'kustom' ? 'kustom' : 'buket';
   const setActiveTab = (tab) => {
     setSearchParams(tab === 'kustom' ? { tab: 'kustom' } : {}, { replace: true });
   };
 
-  const [selectedModelId, setSelectedModelId] = useState(models[0]?.id || 'cone-style');
-  const [selectedWrapId, setSelectedWrapId] = useState(wraps[0]?.id || 'cellophane-transparan');
+  const [selectedModelId, setSelectedModelId] = useState(
+    availableModels[0]?.id || 'cone-style'
+  );
+  const [selectedWrapId, setSelectedWrapId] = useState(
+    availableWraps[0]?.id || 'cellophane-transparan'
+  );
   const [pricingMode, setPricingMode] = useState('standard'); // 'standard' | 'budget'
   const [selectedSizeId, setSelectedSizeId] = useState('M');
-  const [customBudget, setCustomBudget] = useState('50000');
+  const [customBudget, setCustomBudget] = useState(50000);
   const [pickupDate, setPickupDate] = useState('2026-12-05');
   const [pickupTime, setPickupTime] = useState('10:00');
   const [notes, setNotes] = useState('');
@@ -34,13 +47,19 @@ export default function CatalogPage() {
   const [lastCreatedOrder, setLastCreatedOrder] = useState(null);
 
   const selectedModel = useMemo(
-    () => models.find((m) => m.id === selectedModelId) || models[0],
-    [models, selectedModelId]
+    () =>
+      availableModels.find((m) => m.id === selectedModelId) ||
+      availableModels[0] ||
+      models[0],
+    [availableModels, models, selectedModelId]
   );
 
   const selectedWrap = useMemo(
-    () => wraps.find((w) => w.id === selectedWrapId) || wraps[0],
-    [wraps, selectedWrapId]
+    () =>
+      availableWraps.find((w) => w.id === selectedWrapId) ||
+      availableWraps[0] ||
+      wraps[0],
+    [availableWraps, wraps, selectedWrapId]
   );
 
   const selectedSize = useMemo(
@@ -142,7 +161,7 @@ export default function CatalogPage() {
       .filter(Boolean)
       .join('\n');
 
-    return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(message)}`;
+    return `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(message)}`;
   };
 
   const handleOrderSubmit = (e) => {
@@ -221,7 +240,7 @@ export default function CatalogPage() {
                   {activeTab === 'buket' && (
                     <div>
                       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {models.map((model) => {
+                        {availableModels.map((model) => {
                           const isSelected = model.id === selectedModelId;
                           return (
                   <div
@@ -306,7 +325,7 @@ export default function CatalogPage() {
                 1. Pilih Model Buket
               </h2>
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-                {models.map((model) => {
+                {availableModels.map((model) => {
                   const active = model.id === selectedModelId;
                   return (
                     <button
@@ -351,7 +370,7 @@ export default function CatalogPage() {
                 2. Pilih Jenis Wrap
               </h2>
               <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-                {wraps.map((wrap) => {
+                {availableWraps.map((wrap) => {
                   const active = wrap.id === selectedWrapId;
                   return (
                     <button
@@ -472,14 +491,11 @@ export default function CatalogPage() {
                   </label>
                   <div className="flex items-center gap-2.5">
                     <span className="font-bold text-sreang-green">Rp</span>
-                    <input
+                    <RupiahInput
                       id="custom-budget-input"
-                      type="number"
-                      min={30000}
-                      step={5000}
                       className="w-full rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none focus:ring-2 focus:ring-sreang-green/20"
                       value={customBudget}
-                      onChange={(e) => setCustomBudget(e.target.value)}
+                      onValueChange={(num) => setCustomBudget(num)}
                     />
                   </div>
                   <p className="mt-2 text-xs text-sreang-muted">

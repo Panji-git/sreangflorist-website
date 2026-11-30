@@ -1,16 +1,24 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, ShoppingBag, Calendar, Clock } from 'lucide-react';
+import { MessageCircle, ShoppingBag, Calendar, Clock, Search } from 'lucide-react';
 import { useApp } from '../context/useApp';
-import {
-  ADMIN_WHATSAPP,
-  formatRupiah,
-  formatDateIndo,
-} from '../data/mockData';
+import { formatRupiah, formatDateIndo } from '../data/mockData';
 import BouquetIllustration from '../components/BouquetIllustration';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 
 export default function CartPage() {
-  const { customerOrders, user, models, wraps } = useApp();
+  const { customerOrders, user, models, wraps, storeSettings, findOrderByResi } =
+    useApp();
+
+  const [resiQuery, setResiQuery] = useState('');
+  const [trackedOrder, setTrackedOrder] = useState(null);
+  const [resiSearched, setResiSearched] = useState(false);
+
+  const handleTrackResi = (e) => {
+    e.preventDefault();
+    setResiSearched(true);
+    setTrackedOrder(findOrderByResi(resiQuery));
+  };
 
   const buildAdminWaUrl = () => {
     const summary = customerOrders
@@ -21,9 +29,10 @@ export default function CartPage() {
       )
       .join('\n');
 
-    const text = `Halo Admin Sreang Florist, saya ${user?.username || 'Pelanggan'
-      } ingin menanyakan pesanan saya:\n\n${summary}`;
-    return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(text)}`;
+    const text = `Halo Admin ${storeSettings.name}, saya ${
+      user?.username || 'Pelanggan'
+    } ingin menanyakan pesanan saya:\n\n${summary}`;
+    return `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(text)}`;
   };
 
   return (
@@ -45,6 +54,66 @@ export default function CartPage() {
             + Tambah Pesanan
           </Link>
         </div>
+
+        {/* Lacak Resi Dinamis (srg{id}) */}
+        <form
+          onSubmit={handleTrackResi}
+          className="mb-6 rounded-2xl border border-[#DDE6E1] bg-white p-4 shadow-sm"
+        >
+          <label
+            htmlFor="resi-search"
+            className="mb-2 block text-xs font-semibold text-sreang-green"
+          >
+            Lacak Status Pesanan dengan Nomor Resi (contoh: ORD-2026-001 atau srg7)
+          </label>
+          <div className="flex flex-wrap gap-2.5">
+            <div className="relative min-w-48 flex-1">
+              <Search
+                size={16}
+                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+              />
+              <input
+                id="resi-search"
+                type="text"
+                className="w-full rounded-xl border border-[#D6E0DB] bg-white py-2.5 pl-10 pr-3.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none"
+                placeholder="Masukkan nomor resi..."
+                value={resiQuery}
+                onChange={(e) => {
+                  setResiQuery(e.target.value);
+                  if (!e.target.value.trim()) {
+                    setResiSearched(false);
+                    setTrackedOrder(null);
+                  }
+                }}
+              />
+            </div>
+            <button
+              type="submit"
+              className="cursor-pointer rounded-xl bg-sreang-green px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sreang-green-dark"
+            >
+              Lacak Resi
+            </button>
+          </div>
+
+          {resiSearched && (
+            <div className="mt-3 border-t border-dashed border-[#DDE6E1] pt-3">
+              {trackedOrder ? (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                  <div>
+                    <strong className="text-sreang-green">{trackedOrder.id}</strong>{' '}
+                    — {trackedOrder.modelName} ({trackedOrder.wrapName}) •{' '}
+                    <strong>{formatRupiah(trackedOrder.totalPrice)}</strong>
+                  </div>
+                  <OrderStatusBadge status={trackedOrder.status} />
+                </div>
+              ) : (
+                <p className="text-xs font-medium text-rose-600">
+                  Resi &ldquo;{resiQuery}&rdquo; tidak ditemukan.
+                </p>
+              )}
+            </div>
+          )}
+        </form>
 
         {customerOrders.length === 0 ? (
           <div className="rounded-2xl border border-[#DDE6E1] bg-white px-6 py-14 text-center">

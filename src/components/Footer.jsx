@@ -6,7 +6,7 @@ import {
   MapPin,
   MessageCircle,
 } from 'lucide-react';
-import { ADMIN_WHATSAPP, STORE_INFO } from '../data/mockData';
+import { useApp } from '../context/useApp';
 import photo1 from '../assets/images/1.jpeg';
 import photo2 from '../assets/images/2.jpeg';
 import photo3 from '../assets/images/3.jpeg';
@@ -74,15 +74,17 @@ function PolaroidCard({ src, alt, caption, modifierClass }) {
   );
 }
 
-const WHATSAPP_PREFILL_URL = `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(
-  'Halo Sreang Florist, saya ingin berkonsultasi dan memesan rangkaian bunga.'
-)}`;
-
-const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  STORE_INFO.address
-)}`;
-
 export default function Footer({ photoSrc = photo1 }) {
+  const { storeSettings } = useApp();
+
+  const whatsappUrl = `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(
+    'Halo Sreang Florist, saya ingin berkonsultasi dan memesan rangkaian bunga.'
+  )}`;
+
+  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+    storeSettings.address
+  )}`;
+
   return (
     <footer id="kontak" className="footer">
       <div className="footer__container">
@@ -91,13 +93,13 @@ export default function Footer({ photoSrc = photo1 }) {
             {/* Intro */}
             <header className="footer__intro">
               <p className="footer__eyebrow">Hubungi Kami</p>
-              <h2 className="footer__tagline">{STORE_INFO.tagline}</h2>
+              <h2 className="footer__tagline">{storeSettings.tagline}</h2>
               <p className="footer__description">
-                Sampaikan kebutuhan bunga Anda kepada tim Sreang Florist, dan
+                Sampaikan kebutuhan bunga Anda kepada tim {storeSettings.name}, dan
                 biarkan kami menyiapkan rangkaian terbaik untuk Anda.
               </p>
               <a
-                href={WHATSAPP_PREFILL_URL}
+                href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="footer__cta"
@@ -115,9 +117,9 @@ export default function Footer({ photoSrc = photo1 }) {
                 </span>
                 <div className="footer__info-body">
                   <h3 className="footer__info-title">Lokasi</h3>
-                  <p className="footer__info-text">{STORE_INFO.address}</p>
+                  <p className="footer__info-text">{storeSettings.address}</p>
                   <a
-                    href={GOOGLE_MAPS_URL}
+                    href={googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="footer__maps-link"
@@ -133,9 +135,7 @@ export default function Footer({ photoSrc = photo1 }) {
                 </span>
                 <div className="footer__info-body">
                   <h3 className="footer__info-title">Jam operasional</h3>
-                  <p className="footer__info-text">
-                    Setiap hari, 08.00 – 21.00 WIB
-                  </p>
+                  <p className="footer__info-text">{storeSettings.hours}</p>
                 </div>
               </li>
 
@@ -146,7 +146,8 @@ export default function Footer({ photoSrc = photo1 }) {
                 <div className="footer__info-body">
                   <h3 className="footer__info-title">Layanan online</h3>
                   <p className="footer__info-text">
-                    Konsultasi dan pemesanan lewat WhatsApp 0877-7828-5383
+                    Konsultasi dan pemesanan lewat WhatsApp{' '}
+                    {storeSettings.whatsappDisplay}
                   </p>
                 </div>
               </li>
@@ -157,7 +158,7 @@ export default function Footer({ photoSrc = photo1 }) {
               <p className="footer__social-title">Ikuti kami</p>
               <div className="footer__social-list">
                 <a
-                  href={STORE_INFO.instagramUrl}
+                  href={storeSettings.instagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="footer__social-pill"
@@ -168,13 +169,13 @@ export default function Footer({ photoSrc = photo1 }) {
                   <span className="footer__social-meta">
                     <span className="footer__social-platform">Instagram</span>
                     <span className="footer__social-handle">
-                      {STORE_INFO.instagramHandle}
+                      {storeSettings.instagramHandle}
                     </span>
                   </span>
                 </a>
 
                 <a
-                  href={STORE_INFO.tiktokUrl}
+                  href={storeSettings.tiktokUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="footer__social-pill"
@@ -185,7 +186,7 @@ export default function Footer({ photoSrc = photo1 }) {
                   <span className="footer__social-meta">
                     <span className="footer__social-platform">TikTok</span>
                     <span className="footer__social-handle">
-                      {STORE_INFO.tiktokHandle}
+                      {storeSettings.tiktokHandle}
                     </span>
                   </span>
                 </a>

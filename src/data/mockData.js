@@ -337,6 +337,17 @@ export function formatRupiah(amount) {
   }).format(Number(amount) || 0);
 }
 
+export function formatThousandID(value) {
+  if (value === '' || value === null || value === undefined) return '';
+  const digits = String(value).replace(/\D/g, '');
+  if (!digits) return '';
+  return new Intl.NumberFormat('id-ID').format(Number(digits));
+}
+
+export function parseDigits(value) {
+  return String(value ?? '').replace(/\D/g, '');
+}
+
 export function formatDateIndo(dateStr) {
   if (!dateStr) return '-';
   const date = new Date(`${dateStr}T00:00:00`);

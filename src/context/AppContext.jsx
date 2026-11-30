@@ -2,11 +2,13 @@ import { useState, useMemo, useEffect } from 'react';
 import { flushSync } from 'react-dom';
 import { AppContext } from './useApp';
 import {
+  ADMIN_WHATSAPP,
   INITIAL_ORDERS,
   INITIAL_PROMOS,
   MOCK_USERS,
   ACTIVE_ORDER_STATUSES,
   BOUQUET_MODELS,
+  STORE_INFO,
   WRAP_OPTIONS,
 } from '../data/mockData';
 
@@ -28,10 +30,41 @@ export function AppProvider({ children }) {
   const [users, setUsers] = useState(MOCK_USERS);
   const [user, setUser] = useState(null);
   const [orders, setOrders] = useState(INITIAL_ORDERS);
-  const [models, setModels] = useState(BOUQUET_MODELS);
-  const [wraps, setWraps] = useState(WRAP_OPTIONS);
+  const [models, setModels] = useState(
+    BOUQUET_MODELS.map((m) => ({ ...m, isAvailable: m.isAvailable ?? true }))
+  );
+  const [wraps, setWraps] = useState(
+    WRAP_OPTIONS.map((w) => ({ ...w, isAvailable: w.isAvailable ?? true }))
+  );
   const [promos, setPromos] = useState(INITIAL_PROMOS);
+  const [storeSettings, setStoreSettings] = useState({
+    ...STORE_INFO,
+    whatsappNumber: ADMIN_WHATSAPP,
+  });
   const [theme, setTheme] = useState(loadTheme);
+
+  const updateStoreSettings = (updates) => {
+    setStoreSettings((prev) => ({
+      ...prev,
+      ...updates,
+    }));
+  };
+
+  const toggleModelAvailable = (modelId) => {
+    setModels((prev) =>
+      prev.map((m) =>
+        m.id === modelId ? { ...m, isAvailable: !m.isAvailable } : m
+      )
+    );
+  };
+
+  const toggleWrapAvailable = (wrapId) => {
+    setWraps((prev) =>
+      prev.map((w) =>
+        w.id === wrapId ? { ...w, isAvailable: !w.isAvailable } : w
+      )
+    );
+  };
 
   const updateModelImage = (modelId, imageUrl) => {
     setModels((prev) =>
@@ -306,6 +339,12 @@ export function AppProvider({ children }) {
     [orders]
   );
 
+  const findOrderByResi = (resiCode) => {
+    const q = resiCode.trim().toLowerCase();
+    if (!q) return null;
+    return orders.find((o) => o.id.toLowerCase() === q) || null;
+  };
+
   const value = {
     user,
     users,
@@ -313,6 +352,7 @@ export function AppProvider({ children }) {
     models,
     wraps,
     promos,
+    storeSettings,
     customerOrders,
     activeCartCount,
     activeAdminCount,
@@ -326,11 +366,15 @@ export function AppProvider({ children }) {
     deleteUser,
     updateModelImage,
     updateModelPrice,
+    toggleModelAvailable,
     updateWrapImage,
     updateWrapPrice,
+    toggleWrapAvailable,
     addPromo,
     updatePromo,
     deletePromo,
+    updateStoreSettings,
+    findOrderByResi,
     addOrder,
     updateOrderStatus,
   };
