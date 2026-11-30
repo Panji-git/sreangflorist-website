@@ -7,6 +7,9 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { ADMIN_WHATSAPP, STORE_INFO } from '../data/mockData';
+import photo1 from '../assets/images/1.jpeg';
+import photo2 from '../assets/images/2.jpeg';
+import photo3 from '../assets/images/3.jpeg';
 import './Footer.css';
 
 function InstagramIcon() {
@@ -64,7 +67,9 @@ function PolaroidCard({ src, alt, caption, modifierClass }) {
           />
         )}
       </div>
-      <figcaption className="footer__polaroid-caption">{caption}</figcaption>
+      {caption && (
+        <figcaption className="footer__polaroid-caption">{caption}</figcaption>
+      )}
     </figure>
   );
 }
@@ -77,7 +82,7 @@ const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encod
   STORE_INFO.address
 )}`;
 
-export default function Footer({ photoSrc = '/foto-jualan.jpg' }) {
+export default function Footer({ photoSrc = photo1 }) {
   return (
     <footer id="kontak" className="footer">
       <div className="footer__container">
@@ -192,21 +197,20 @@ export default function Footer({ photoSrc = '/foto-jualan.jpg' }) {
           <div className="footer__photo">
             <div className="footer__polaroid-stack">
               <PolaroidCard
-                src={photoSrc}
+                src={photo3}
                 alt="Koleksi bunga segar pilihan di toko Sreang Florist"
                 caption="Bunga segar pilihan"
                 modifierClass="footer__polaroid--back-left"
               />
               <PolaroidCard
-                src={photoSrc}
+                src={photo2}
                 alt="Proses merangkai buket bunga di Sreang Florist"
                 caption="Dirangkai dengan hati"
                 modifierClass="footer__polaroid--back-right"
               />
               <PolaroidCard
                 src={photoSrc}
-                alt="Pemilik Sreang Florist melayani pelanggan dan merangkai bunga segar di toko"
-                caption="Langsung dilayani oleh pemilik"
+                alt="Pemilik Sreang Florist melayani pelanggan dan merangkai bunga segar"
                 modifierClass="footer__polaroid--front"
               />
             </div>
