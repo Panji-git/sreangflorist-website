@@ -13,11 +13,13 @@ export default function AuthLayout({ title, subtitle, children }) {
     >
       <div className="w-full max-w-[430px] rounded-3xl bg-sreang-green px-7 py-8 text-white shadow-2xl shadow-sreang-green-dark/25">
         <div className="mb-6 text-center">
-          <img
-            src={logoImg}
-            alt="Sreang Florist"
-            className="mx-auto mb-3 h-12 w-auto"
-          />
+          <div className="mx-auto mb-3 flex h-16 w-44 items-center justify-center overflow-hidden">
+            <img
+              src={logoImg}
+              alt="Sreang Florist"
+              className="h-44 w-44 max-w-none object-cover"
+            />
+          </div>
           {title && (
             <h1 className="mb-1 font-serif text-2xl font-normal text-white">
               {title}

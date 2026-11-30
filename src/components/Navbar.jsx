@@ -45,12 +45,12 @@ export default function Navbar() {
         <Link
           to={isAdmin ? '/admin/orders' : '/'}
           onClick={() => setMenuOpen(false)}
-          className="flex h-14 shrink-0 items-center overflow-hidden justify-self-start"
+          className="flex h-16 w-40 shrink-0 items-center justify-center overflow-hidden justify-self-start"
         >
           <img
             src={logoImg}
             alt="Sreang Florist"
-            className="h-24 w-auto max-w-none object-contain"
+            className="h-44 w-44 max-w-none object-cover"
           />
         </Link>
 
