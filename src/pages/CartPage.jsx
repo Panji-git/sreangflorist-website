@@ -23,9 +23,8 @@ export default function CartPage() {
       )
       .join('\n');
 
-    const text = `Halo Admin Sreang Florist, saya ${
-      user?.username || 'Pelanggan'
-    } ingin menanyakan pesanan saya:\n\n${summary}`;
+    const text = `Halo Admin Sreang Florist, saya ${user?.username || 'Pelanggan'
+      } ingin menanyakan pesanan saya:\n\n${summary}`;
     return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(text)}`;
   };
 
@@ -42,7 +41,7 @@ export default function CartPage() {
             </p>
           </div>
           <Link
-            to="/#katalog"
+            to="/katalog"
             className="rounded-full border-2 border-sreang-green px-4 py-2 text-xs font-semibold text-sreang-green transition hover:bg-sreang-green hover:text-white"
           >
             + Tambah Pesanan
@@ -57,7 +56,7 @@ export default function CartPage() {
               Yuk pilih model buket favoritmu dan sesuaikan dengan keinginanmu!
             </p>
             <Link
-              to="/#katalog"
+              to="/katalog"
               className="inline-flex rounded-full bg-sreang-green px-6 py-2.5 text-sm font-semibold text-white transition hover:bg-sreang-green-dark"
             >
               Jelajahi Katalog

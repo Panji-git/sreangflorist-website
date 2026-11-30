@@ -31,10 +31,9 @@ export default function Navbar() {
   };
 
   const navLinkClass = ({ isActive }) =>
-    `relative inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm transition cursor-pointer ${
-      isActive
-        ? 'bg-black/20 font-semibold text-white'
-        : 'font-medium text-white/90 hover:bg-black/15 hover:text-white'
+    `relative inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm transition cursor-pointer ${isActive
+      ? 'bg-black/20 font-semibold text-white'
+      : 'font-medium text-white/90 hover:bg-black/15 hover:text-white'
     }`;
 
   const navBtnClass =
@@ -76,165 +75,160 @@ export default function Navbar() {
             </>
           ) : (
             <>
-              <button
-                type="button"
-                className={navBtnClass}
-                onClick={() => handleSectionClick('beranda')}
-              >
-                Beranda
-              </button>
-              <button
-                type="button"
-                className={navBtnClass}
-                onClick={() => handleSectionClick('katalog')}
-              >
-                Katalog
-              </button>
-              <NavLink to="/keranjang" className={navLinkClass}>
-                Keranjang
-                {activeCartCount > 0 && (
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sreang-red px-1.5 text-[11px] font-bold text-white">
-                    {activeCartCount}
-                  </span>
-                )}
+                <NavLink to="/" end className={navLinkClass}>
+                  Beranda
               </NavLink>
-              <button
-                type="button"
-                className={navBtnClass}
-                onClick={() => handleSectionClick('keunggulan')}
-              >
-                Keunggulan
-              </button>
-              <button
-                type="button"
-                className={navBtnClass}
-                onClick={() => handleSectionClick('kontak')}
-              >
-                Kontak
-              </button>
-            </>
+              <NavLink to="/katalog" className={navLinkClass}>
+                Katalog
+            </NavLink>
+          <NavLink to="/keranjang" className={navLinkClass}>
+            Keranjang
+            {activeCartCount > 0 && (
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sreang-red px-1.5 text-[11px] font-bold text-white">
+                {activeCartCount}
+              </span>
+            )}
+          </NavLink>
+          <button
+            type="button"
+            className={navBtnClass}
+            onClick={() => handleSectionClick('keunggulan')}
+          >
+            Keunggulan
+          </button>
+          <button
+            type="button"
+            className={navBtnClass}
+            onClick={() => handleSectionClick('kontak')}
+          >
+            Kontak
+          </button>
+        </>
           )}
-        </nav>
+      </nav>
 
-        {/* Desktop Auth Actions */}
-        <div className="hidden items-center gap-2.5 lg:flex">
-          {user ? (
-            <>
-              <div className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3.5">
-                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-bold text-sreang-green">
-                  {user.initials}
-                </span>
-                <div className="leading-tight">
-                  <div className="text-xs font-semibold">{user.username}</div>
-                  <div className="flex items-center gap-1 text-[11px] text-sreang-yellow">
-                    {isAdmin && <ShieldCheck size={11} />}
-                    {isAdmin ? 'Admin' : 'Customer'}
-                  </div>
+      {/* Desktop Auth Actions */}
+      <div className="hidden items-center gap-2.5 lg:flex">
+        {user ? (
+          <>
+            <div className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3.5">
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-bold text-sreang-green">
+                {user.initials}
+              </span>
+              <div className="leading-tight">
+                <div className="text-xs font-semibold">{user.username}</div>
+                <div className="flex items-center gap-1 text-[11px] text-sreang-yellow">
+                  {isAdmin && <ShieldCheck size={11} />}
+                  {isAdmin ? 'Admin' : 'Customer'}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
-              >
-                <LogOut size={15} />
-                Keluar
-              </button>
-            </>
-          ) : (
-            <>
-              <Link
-                to="/login"
-                className="px-3.5 py-2 text-sm font-semibold text-white transition hover:text-sreang-yellow"
-              >
-                Masuk
-              </Link>
-              <Link
-                to="/register"
-                className="rounded-full bg-white px-5 py-2 text-sm font-bold text-sreang-green transition hover:bg-sreang-yellow hover:text-sreang-ink"
-              >
-                Daftar
-              </Link>
-            </>
-          )}
-        </div>
-
-        {/* Mobile Menu Button */}
-        <button
-          type="button"
-          onClick={() => setMenuOpen((prev) => !prev)}
-          aria-label="Toggle Menu"
-          className="inline-flex cursor-pointer rounded-xl bg-white/15 p-2 text-white lg:hidden"
-        >
-          {menuOpen ? <X size={22} /> : <Menu size={22} />}
-        </button>
+            </div>
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
+            >
+              <LogOut size={15} />
+              Keluar
+            </button>
+          </>
+        ) : (
+          <>
+            <Link
+              to="/login"
+              className="px-3.5 py-2 text-sm font-semibold text-white transition hover:text-sreang-yellow"
+            >
+              Masuk
+            </Link>
+            <Link
+              to="/register"
+              className="rounded-full bg-white px-5 py-2 text-sm font-bold text-sreang-green transition hover:bg-sreang-yellow hover:text-sreang-ink"
+            >
+              Daftar
+            </Link>
+          </>
+        )}
       </div>
 
-      {/* Mobile Dropdown */}
-      {menuOpen && (
-        <div className="flex flex-col gap-1.5 bg-sreang-green-dark px-5 pb-5 pt-3 lg:hidden">
-          {isAdmin ? (
-            <>
-              <Link to="/admin/orders" className={navBtnClass} onClick={() => setMenuOpen(false)}>
-                List Pesanan ({activeAdminCount})
-              </Link>
-              <Link to="/admin/history" className={navBtnClass} onClick={() => setMenuOpen(false)}>
-                Riwayat Pesanan
-              </Link>
-              <Link to="/" className={navBtnClass} onClick={() => setMenuOpen(false)}>
-                Katalog Publik
-              </Link>
-            </>
-          ) : (
-            <>
-              <button type="button" className={navBtnClass} onClick={() => handleSectionClick('beranda')}>
-                Beranda
-              </button>
-              <button type="button" className={navBtnClass} onClick={() => handleSectionClick('katalog')}>
-                Katalog
-              </button>
-              <Link to="/keranjang" className={navBtnClass} onClick={() => setMenuOpen(false)}>
-                Keranjang ({activeCartCount})
-              </Link>
-              <button type="button" className={navBtnClass} onClick={() => handleSectionClick('keunggulan')}>
-                Keunggulan
-              </button>
-              <button type="button" className={navBtnClass} onClick={() => handleSectionClick('kontak')}>
-                Kontak
-              </button>
-            </>
-          )}
+      {/* Mobile Menu Button */}
+      <button
+        type="button"
+        onClick={() => setMenuOpen((prev) => !prev)}
+        aria-label="Toggle Menu"
+        className="inline-flex cursor-pointer rounded-xl bg-white/15 p-2 text-white lg:hidden"
+      >
+        {menuOpen ? <X size={22} /> : <Menu size={22} />}
+      </button>
+    </div>
 
-          <div className="mt-2 flex gap-2.5 border-t border-white/15 pt-3">
-            {user ? (
-              <button
-                type="button"
-                onClick={handleLogout}
-                className="w-full cursor-pointer rounded-full bg-sreang-yellow px-4 py-2.5 text-sm font-semibold text-sreang-ink"
-              >
-                Keluar ({user.username})
-              </button>
-            ) : (
-              <>
-                <Link
-                  to="/login"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex-1 rounded-full border border-white/50 px-4 py-2.5 text-center text-sm font-semibold text-white"
-                >
-                  Masuk
-                </Link>
-                <Link
-                  to="/register"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex-1 rounded-full bg-sreang-yellow px-4 py-2.5 text-center text-sm font-semibold text-sreang-ink"
-                >
-                  Daftar
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      )}
-    </header>
+      {/* Mobile Dropdown */ }
+  {
+    menuOpen && (
+      <div className="flex flex-col gap-1.5 bg-sreang-green-dark px-5 pb-5 pt-3 lg:hidden">
+        {isAdmin ? (
+          <>
+            <Link to="/admin/orders" className={navBtnClass} onClick={() => setMenuOpen(false)}>
+              List Pesanan ({activeAdminCount})
+            </Link>
+            <Link to="/admin/history" className={navBtnClass} onClick={() => setMenuOpen(false)}>
+              Riwayat Pesanan
+            </Link>
+            <Link to="/" className={navBtnClass} onClick={() => setMenuOpen(false)}>
+              Katalog Publik
+            </Link>
+          </>
+        ) : (
+          <>
+              <Link to="/" className={navBtnClass} onClick={() => setMenuOpen(false)}>
+                Beranda
+            </Link>
+            <Link to="/katalog" className={navBtnClass} onClick={() => setMenuOpen(false)}>
+              Katalog
+          </Link>
+        <Link to="/keranjang" className={navBtnClass} onClick={() => setMenuOpen(false)}>
+          Keranjang ({activeCartCount})
+        </Link>
+        <button type="button" className={navBtnClass} onClick={() => handleSectionClick('keunggulan')}>
+          Keunggulan
+        </button>
+        <button type="button" className={navBtnClass} onClick={() => handleSectionClick('kontak')}>
+          Kontak
+        </button>
+      </>
+    )
+  }
+
+  <div className="mt-2 flex gap-2.5 border-t border-white/15 pt-3">
+    {user ? (
+      <button
+        type="button"
+        onClick={handleLogout}
+        className="w-full cursor-pointer rounded-full bg-sreang-yellow px-4 py-2.5 text-sm font-semibold text-sreang-ink"
+      >
+        Keluar ({user.username})
+      </button>
+    ) : (
+      <>
+        <Link
+          to="/login"
+          onClick={() => setMenuOpen(false)}
+          className="flex-1 rounded-full border border-white/50 px-4 py-2.5 text-center text-sm font-semibold text-white"
+        >
+          Masuk
+        </Link>
+        <Link
+          to="/register"
+          onClick={() => setMenuOpen(false)}
+          className="flex-1 rounded-full bg-sreang-yellow px-4 py-2.5 text-center text-sm font-semibold text-sreang-ink"
+        >
+          Daftar
+        </Link>
+      </>
+    )}
+  </div>
+        </div >
+      )
+}
+    </header >
   );
 }
