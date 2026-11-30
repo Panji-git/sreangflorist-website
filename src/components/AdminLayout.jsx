@@ -1,0 +1,245 @@
+import { useState } from 'react';
+import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  BarChart3,
+  Globe,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Package,
+  PanelLeft,
+  ShoppingBag,
+  SlidersHorizontal,
+  Tag,
+  Users,
+} from 'lucide-react';
+import { useApp } from '../context/useApp';
+import './AdminLayout.css';
+
+function loadCollapsed() {
+  try {
+    return localStorage.getItem('sb-collapsed') === '1';
+  } catch {
+    return false;
+  }
+}
+
+export default function AdminLayout() {
+  const { user, activeAdminCount, logout } = useApp();
+  const navigate = useNavigate();
+
+  const [collapsed, setCollapsed] = useState(loadCollapsed);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  const toggleCollapse = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('sb-collapsed', next ? '1' : '0');
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
+
+  const handleLogout = () => {
+    logout();
+    setMobileOpen(false);
+    navigate('/');
+  };
+
+  const shellClass = [
+    'admin-shell',
+    collapsed ? 'is-collapsed' : '',
+    mobileOpen ? 'is-open' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const linkClass = ({ isActive }) => `sb-link ${isActive ? 'active' : ''}`;
+
+  return (
+    <div className={shellClass}>
+      <aside className="admin-sidebar" aria-label="Menu admin">
+        {/* 1. Brand */}
+        <div className="sb-brand">
+          <span className="sb-logo" aria-hidden="true">
+            S
+          </span>
+          <span className="sb-name">
+            <strong>Sreang</strong>
+            <em>Florist admin</em>
+          </span>
+          <button
+            type="button"
+            className="sb-toggle"
+            onClick={toggleCollapse}
+            aria-label={collapsed ? 'Perluas sidebar' : 'Ringkas sidebar'}
+            title={collapsed ? 'Perluas sidebar' : 'Ringkas sidebar'}
+          >
+            <PanelLeft size={20} className="sb-icon" />
+          </button>
+        </div>
+
+        {/* 2. Navigasi (dikelompokkan) */}
+        <nav className="sb-nav">
+          <div className="sb-group">
+            <h2>Utama</h2>
+            <ul>
+              <li>
+                <NavLink
+                  to="/admin/dashboard"
+                  onClick={() => setMobileOpen(false)}
+                  title="Dashboard"
+                  className={linkClass}
+                >
+                  <LayoutDashboard size={20} className="sb-icon" />
+                  <span className="sb-label">Dashboard</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/admin/orders"
+                  onClick={() => setMobileOpen(false)}
+                  title="Pesanan"
+                  className={linkClass}
+                >
+                  <ShoppingBag size={20} className="sb-icon" />
+                  <span className="sb-label">Pesanan</span>
+                  {activeAdminCount > 0 && (
+                    <span className="sb-badge">{activeAdminCount}</span>
+                  )}
+                </NavLink>
+              </li>
+            </ul>
+          </div>
+
+          <div className="sb-group">
+            <h2>Toko</h2>
+            <ul>
+              <li>
+                <NavLink
+                  to="/admin/produk"
+                  onClick={() => setMobileOpen(false)}
+                  title="Produk"
+                  className={linkClass}
+                >
+                  <Package size={20} className="sb-icon" />
+                  <span className="sb-label">Produk</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/admin/pelanggan"
+                  onClick={() => setMobileOpen(false)}
+                  title="Pelanggan"
+                  className={linkClass}
+                >
+                  <Users size={20} className="sb-icon" />
+                  <span className="sb-label">Pelanggan</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/admin/promo"
+                  onClick={() => setMobileOpen(false)}
+                  title="Promo"
+                  className={linkClass}
+                >
+                  <Tag size={20} className="sb-icon" />
+                  <span className="sb-label">Promo</span>
+                </NavLink>
+              </li>
+            </ul>
+          </div>
+
+          <div className="sb-group">
+            <h2>Lainnya</h2>
+            <ul>
+              <li>
+                <NavLink
+                  to="/admin/history"
+                  onClick={() => setMobileOpen(false)}
+                  title="Laporan"
+                  className={linkClass}
+                >
+                  <BarChart3 size={20} className="sb-icon" />
+                  <span className="sb-label">Laporan</span>
+                </NavLink>
+              </li>
+              <li>
+                <NavLink
+                  to="/admin/pengaturan"
+                  onClick={() => setMobileOpen(false)}
+                  title="Pengaturan"
+                  className={linkClass}
+                >
+                  <SlidersHorizontal size={20} className="sb-icon" />
+                  <span className="sb-label">Pengaturan</span>
+                </NavLink>
+              </li>
+            </ul>
+          </div>
+        </nav>
+
+        {/* 3. Bagian bawah */}
+        <div className="sb-foot">
+          <Link
+            to="/"
+            onClick={() => setMobileOpen(false)}
+            className="sb-link"
+            title="Lihat website"
+          >
+            <Globe size={20} className="sb-icon" />
+            <span className="sb-label">Lihat website</span>
+          </Link>
+
+          <div className="sb-profile">
+            <span className="sb-avatar" aria-hidden="true">
+              {user?.initials || 'A'}
+            </span>
+            <span className="sb-who">
+              <strong>{user?.username || 'Admin Sreang'}</strong>
+              <span>Pemilik toko</span>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="sb-link sb-logout"
+            title="Keluar"
+          >
+            <LogOut size={20} className="sb-icon" />
+            <span className="sb-label">Keluar</span>
+          </button>
+        </div>
+      </aside>
+
+      <div
+        className="admin-scrim"
+        onClick={() => setMobileOpen(false)}
+        aria-hidden="true"
+      />
+
+      <main className="admin-main">
+        <div className="admin-mobile-bar">
+          <button
+            type="button"
+            className="admin-menu-btn"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Buka menu"
+          >
+            <Menu size={20} />
+          </button>
+          <span className="text-sm font-bold text-[#eef5f1]">
+            Sreang Florist Admin
+          </span>
+        </div>
+
+        <Outlet />
+      </main>
+    </div>
+  );
+}
