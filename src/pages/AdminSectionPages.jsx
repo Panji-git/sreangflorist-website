@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, MessageCircle } from 'lucide-react';
+import { ArrowRight, MessageCircle, TrendingUp } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
   ACTIVE_ORDER_STATUSES,
@@ -11,6 +11,24 @@ import {
   formatRupiah,
 } from '../data/mockData';
 import OrderStatusBadge from '../components/OrderStatusBadge';
+
+const WEEKLY_SALES = [
+  { day: 'Sen', amount: 320000, orders: 4 },
+  { day: 'Sel', amount: 450000, orders: 5 },
+  { day: 'Rab', amount: 280000, orders: 3 },
+  { day: 'Kam', amount: 520000, orders: 6 },
+  { day: 'Jum', amount: 610000, orders: 7 },
+  { day: 'Sab', amount: 890000, orders: 10 },
+  { day: 'Min', amount: 740000, orders: 8 },
+];
+
+const STATUS_CHART_COLORS = {
+  'Menunggu Konfirmasi': '#f2c230',
+  Diproses: '#60a5fa',
+  'Siap Diambil': '#86c8b0',
+  Selesai: '#34d399',
+  Dibatalkan: '#f87171',
+};
 
 export function AdminDashboardPage() {
   const { orders } = useApp();
@@ -23,12 +41,86 @@ export function AdminDashboardPage() {
   const totalRevenue = useMemo(
     () =>
       orders
-        .filter((o) => o.status === 'Selesai')
+        .filter((o) => o.status !== 'Dibatalkan')
         .reduce((acc, item) => acc + Number(item.totalPrice || 0), 0),
     [orders]
   );
 
+  const averageOrderValue = useMemo(() => {
+    const valid = orders.filter((o) => o.status !== 'Dibatalkan');
+    if (valid.length === 0) return 0;
+    return Math.round(totalRevenue / valid.length);
+  }, [orders, totalRevenue]);
+
+  const weeklyTotal = useMemo(
+    () => WEEKLY_SALES.reduce((sum, d) => sum + d.amount, 0),
+    []
+  );
+
+  const maxWeeklyAmount = useMemo(
+    () => Math.max(...WEEKLY_SALES.map((d) => d.amount)),
+    []
+  );
+
+  const topModels = useMemo(() => {
+    const counts = new Map();
+    orders.forEach((o) => {
+      counts.set(o.modelName, (counts.get(o.modelName) || 0) + 1);
+    });
+    const list = BOUQUET_MODELS.map((m) => ({
+      name: m.name,
+      count: counts.get(m.name) || 0,
+    })).sort((a, b) => b.count - a.count);
+    const maxCount = Math.max(1, ...list.map((i) => i.count));
+    return list.slice(0, 5).map((item) => ({
+      ...item,
+      pct: Math.round((item.count / maxCount) * 100),
+    }));
+  }, [orders]);
+
+  const statusBreakdown = useMemo(() => {
+    const total = Math.max(1, orders.length);
+    const counts = new Map();
+    orders.forEach((o) => {
+      counts.set(o.status, (counts.get(o.status) || 0) + 1);
+    });
+    return Array.from(counts.entries()).map(([status, count]) => ({
+      status,
+      count,
+      pct: Math.round((count / total) * 100),
+      color: STATUS_CHART_COLORS[status] || '#86c8b0',
+    }));
+  }, [orders]);
+
+  const pricingSplit = useMemo(() => {
+    const standard = orders.filter((o) => o.pricingMode !== 'budget').length;
+    const budget = orders.filter((o) => o.pricingMode === 'budget').length;
+    const total = Math.max(1, standard + budget);
+    return {
+      standard,
+      budget,
+      standardPct: Math.round((standard / total) * 100),
+      budgetPct: Math.round((budget / total) * 100),
+    };
+  }, [orders]);
+
   const recentOrders = useMemo(() => orders.slice(0, 5), [orders]);
+
+  const donutSegments = useMemo(() => {
+    const radius = 44;
+    const circumference = 2 * Math.PI * radius;
+    let offset = 0;
+    return statusBreakdown.map((item) => {
+      const length = (item.pct / 100) * circumference;
+      const seg = {
+        ...item,
+        dashArray: `${length} ${circumference - length}`,
+        dashOffset: -offset,
+      };
+      offset += length;
+      return seg;
+    });
+  }, [statusBreakdown]);
 
   return (
     <section className="py-2">
@@ -37,7 +129,9 @@ export function AdminDashboardPage() {
           <h1 className="text-2xl font-bold text-[#eef5f1] sm:text-3xl">
             Dashboard
           </h1>
-          <p className="mt-1 text-sm text-[#a9b8b1]">Ringkasan toko hari ini</p>
+          <p className="mt-1 text-sm text-[#a9b8b1]">
+            Ringkasan penjualan, grafik performa, dan statistik pesanan
+          </p>
         </div>
         <Link
           to="/admin/orders"
@@ -48,21 +142,231 @@ export function AdminDashboardPage() {
         </Link>
       </div>
 
+      {/* 3 KPI Cards */}
       <div className="admin-cards">
         <div className="admin-card admin-card--mint">
           <span>Pesanan aktif</span>
           <strong>{activeCount}</strong>
         </div>
         <div className="admin-card">
-          <span>Pendapatan</span>
+          <span>Total pendapatan</span>
           <strong>{formatRupiah(totalRevenue)}</strong>
         </div>
         <div className="admin-card">
-          <span>Produk aktif</span>
-          <strong>{BOUQUET_MODELS.length}</strong>
+          <span>Rata-rata per pesanan</span>
+          <strong>{formatRupiah(averageOrderValue)}</strong>
         </div>
       </div>
 
+      {/* Row 1 Charts: Penjualan Mingguan + Status Pesanan */}
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-[1.45fr_1fr]">
+        {/* Bar Chart Penjualan Mingguan */}
+        <div className="admin-panel">
+          <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[#eef5f1]">
+                Grafik Penjualan 7 Hari Terakhir
+              </h2>
+              <p className="mt-0.5 text-xs text-[#a9b8b1]">
+                Total minggu ini:{' '}
+                <strong className="text-[#f2c230]">
+                  {formatRupiah(weeklyTotal)}
+                </strong>
+              </p>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#86c8b0]/20 px-3 py-1 text-xs font-semibold text-[#86c8b0]">
+              <TrendingUp size={13} />
+              +18% vs minggu lalu
+            </span>
+          </div>
+
+          <div className="grid h-48 grid-cols-7 items-end gap-2.5 pt-4">
+            {WEEKLY_SALES.map((item) => {
+              const heightPct = Math.max(
+                14,
+                Math.round((item.amount / maxWeeklyAmount) * 100)
+              );
+              const isPeak = item.amount === maxWeeklyAmount;
+              return (
+                <div
+                  key={item.day}
+                  className="group flex h-full flex-col items-center justify-end gap-2"
+                >
+                  <span className="text-[10px] font-semibold text-[#a9b8b1] opacity-0 transition group-hover:opacity-100">
+                    {Math.round(item.amount / 1000)}rb
+                  </span>
+                  <div className="flex w-full flex-1 items-end">
+                    <div
+                      title={`${item.day}: ${formatRupiah(item.amount)} (${item.orders} pesanan)`}
+                      className={`w-full rounded-t-xl transition-all duration-300 ${
+                        isPeak
+                          ? 'bg-[#f2c230]'
+                          : 'bg-[#86c8b0]/85 group-hover:bg-[#86c8b0]'
+                      }`}
+                      style={{ height: `${heightPct}%` }}
+                    />
+                  </div>
+                  <span className="text-xs font-medium text-[#a9b8b1]">
+                    {item.day}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Donut Chart Status Pesanan */}
+        <div className="admin-panel flex flex-col justify-between">
+          <div>
+            <h2 className="text-base font-bold text-[#eef5f1]">
+              Distribusi Status Pesanan
+            </h2>
+            <p className="mt-0.5 text-xs text-[#a9b8b1]">
+              Komposisi dari {orders.length} total pesanan
+            </p>
+          </div>
+
+          <div className="my-4 flex flex-wrap items-center justify-center gap-6">
+            <div className="relative h-32 w-32 shrink-0">
+              <svg viewBox="0 0 112 112" className="h-full w-full -rotate-90">
+                <circle
+                  cx="56"
+                  cy="56"
+                  r="44"
+                  fill="none"
+                  stroke="#2a4339"
+                  strokeWidth="14"
+                />
+                {donutSegments.map((seg) => (
+                  <circle
+                    key={seg.status}
+                    cx="56"
+                    cy="56"
+                    r="44"
+                    fill="none"
+                    stroke={seg.color}
+                    strokeWidth="14"
+                    strokeDasharray={seg.dashArray}
+                    strokeDashoffset={seg.dashOffset}
+                  />
+                ))}
+              </svg>
+              <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="text-xl font-bold text-[#eef5f1]">
+                  {orders.length}
+                </span>
+                <span className="text-[10px] text-[#a9b8b1]">Pesanan</span>
+              </div>
+            </div>
+
+            <ul className="m-0 flex flex-1 list-none flex-col gap-2 p-0 text-xs">
+              {statusBreakdown.map((item) => (
+                <li
+                  key={item.status}
+                  className="flex items-center justify-between gap-2"
+                >
+                  <span className="flex items-center gap-2 text-[#eef5f1]">
+                    <span
+                      className="h-2.5 w-2.5 shrink-0 rounded-full"
+                      style={{ backgroundColor: item.color }}
+                    />
+                    {item.status}
+                  </span>
+                  <span className="font-semibold text-[#a9b8b1]">
+                    {item.count} ({item.pct}%)
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Row 2 Charts: Model Terlaris + Mode Pemesanan */}
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="admin-panel">
+          <h2 className="mb-4 text-base font-bold text-[#eef5f1]">
+            Model Buket Terlaris
+          </h2>
+          <div className="flex flex-col gap-3.5">
+            {topModels.map((model, idx) => (
+              <div key={model.name}>
+                <div className="mb-1.5 flex items-center justify-between text-xs">
+                  <span className="font-semibold text-[#eef5f1]">
+                    {model.name}
+                  </span>
+                  <span className="text-[#a9b8b1]">{model.count} pesanan</span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#12201a]">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${Math.max(8, model.pct)}%`,
+                      backgroundColor: idx === 0 ? '#f2c230' : '#86c8b0',
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="admin-panel flex flex-col justify-between">
+          <div>
+            <h2 className="mb-1 text-base font-bold text-[#eef5f1]">
+              Preferensi Mode Pemesanan
+            </h2>
+            <p className="mb-5 text-xs text-[#a9b8b1]">
+              Perbandingan pesanan Ukuran Standar vs Sesuaikan Budget
+            </p>
+
+            <div className="space-y-4">
+              <div>
+                <div className="mb-1.5 flex justify-between text-xs">
+                  <span className="font-semibold text-[#eef5f1]">
+                    Ukuran Standar (S / M / L / XL)
+                  </span>
+                  <span className="font-bold text-[#86c8b0]">
+                    {pricingSplit.standard} ({pricingSplit.standardPct}%)
+                  </span>
+                </div>
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[#12201a]">
+                  <div
+                    className="h-full rounded-full bg-[#86c8b0]"
+                    style={{ width: `${pricingSplit.standardPct}%` }}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <div className="mb-1.5 flex justify-between text-xs">
+                  <span className="font-semibold text-[#eef5f1]">
+                    Sesuaikan Budget (All-in)
+                  </span>
+                  <span className="font-bold text-[#f2c230]">
+                    {pricingSplit.budget} ({pricingSplit.budgetPct}%)
+                  </span>
+                </div>
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[#12201a]">
+                  <div
+                    className="h-full rounded-full bg-[#f2c230]"
+                    style={{ width: `${pricingSplit.budgetPct}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6 flex items-center justify-between rounded-xl border border-[#2a4339] bg-[#12201a] px-4 py-3 text-xs">
+            <span className="text-[#a9b8b1]">Total varian wrap aktif</span>
+            <strong className="text-sm text-[#eef5f1]">
+              {WRAP_OPTIONS.length} jenis wrap
+            </strong>
+          </div>
+        </div>
+      </div>
+
+      {/* Pesanan Terbaru */}
       <div className="admin-panel">
         <h2 className="mb-3 text-base font-bold text-[#eef5f1]">
           Pesanan terbaru
