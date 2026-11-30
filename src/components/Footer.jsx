@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import {
+  Camera,
   Clock,
   Headphones,
   MapPin,
@@ -38,6 +40,32 @@ function TikTokIcon() {
     >
       <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-2.88 2.5 2.89 2.89 0 0 1-2.89-2.89 2.89 2.89 0 0 1 2.89-2.89c.28 0 .54.04.79.1V9.01a6.27 6.27 0 0 0-.79-.05 6.34 6.34 0 0 0-6.34 6.34 6.34 6.34 0 0 0 6.34 6.34 6.34 6.34 0 0 0 6.34-6.34V8.76a8.18 8.18 0 0 0 4.78 1.52V6.84a4.82 4.82 0 0 1-1.02-.15z" />
     </svg>
+  );
+}
+
+function PolaroidCard({ src, alt, caption, modifierClass }) {
+  const [hasError, setHasError] = useState(false);
+
+  return (
+    <figure className={`footer__polaroid ${modifierClass}`}>
+      <div className="footer__polaroid-frame">
+        {hasError ? (
+          <div className="footer__polaroid-placeholder">
+            <Camera size={24} aria-hidden="true" />
+            <span>Sreang Florist</span>
+          </div>
+        ) : (
+          <img
+            src={src}
+            alt={alt}
+            loading="lazy"
+            className="footer__polaroid-img"
+            onError={() => setHasError(true)}
+          />
+        )}
+      </div>
+      <figcaption className="footer__polaroid-caption">{caption}</figcaption>
+    </figure>
   );
 }
 
@@ -161,17 +189,28 @@ export default function Footer({ photoSrc = '/foto-jualan.jpg' }) {
           </div>
 
           {/* Foto */}
-          <figure className="footer__photo">
-            <img
-              src={photoSrc}
-              alt="Pemilik Sreang Florist melayani pelanggan dan merangkai bunga segar di toko"
-              loading="lazy"
-              className="footer__photo-img"
-            />
-            <figcaption className="footer__photo-caption">
-              Langsung dilayani oleh pemilik Sreang Florist
-            </figcaption>
-          </figure>
+          <div className="footer__photo">
+            <div className="footer__polaroid-stack">
+              <PolaroidCard
+                src={photoSrc}
+                alt="Koleksi bunga segar pilihan di toko Sreang Florist"
+                caption="Bunga segar pilihan"
+                modifierClass="footer__polaroid--back-left"
+              />
+              <PolaroidCard
+                src={photoSrc}
+                alt="Proses merangkai buket bunga di Sreang Florist"
+                caption="Dirangkai dengan hati"
+                modifierClass="footer__polaroid--back-right"
+              />
+              <PolaroidCard
+                src={photoSrc}
+                alt="Pemilik Sreang Florist melayani pelanggan dan merangkai bunga segar di toko"
+                caption="Langsung dilayani oleh pemilik"
+                modifierClass="footer__polaroid--front"
+              />
+            </div>
+          </div>
         </div>
 
         {/* Baris bawah */}
