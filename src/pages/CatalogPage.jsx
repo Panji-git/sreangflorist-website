@@ -19,6 +19,7 @@ import {
 } from '../data/mockData';
 import { useApp } from '../context/useApp';
 import BouquetIllustration from '../components/BouquetIllustration';
+import heroBg from '../assets/refrence/background2.jpg';
 
 export default function CatalogPage() {
   const { addOrder, user } = useApp();
@@ -143,19 +144,14 @@ export default function CatalogPage() {
       {/* HERO SECTION */}
       <section
         id="beranda"
-        className="relative overflow-hidden px-5 pb-24 pt-20 text-center"
+        className="relative overflow-hidden bg-cover bg-center px-5 pb-28 pt-24 text-center"
         style={{
-          background:
-            'linear-gradient(180deg, #F6F4EC 0%, #F8E5EC 55%, #EAD8E0 100%)',
+          backgroundImage: `url(${heroBg})`,
         }}
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-          style={{
-            backgroundImage:
-              'radial-gradient(circle at 18% 82%, rgba(225, 91, 126, 0.22) 0%, transparent 32%), radial-gradient(circle at 82% 76%, rgba(110, 201, 172, 0.25) 0%, transparent 34%), radial-gradient(circle at 50% 92%, rgba(248, 201, 20, 0.16) 0%, transparent 38%)',
-          }}
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#FAF8F1]/85 via-[#FAF8F1]/65 to-[#FAF8F1]/30"
         />
 
         <div className="relative mx-auto max-w-3xl">
@@ -203,22 +199,20 @@ export default function CatalogPage() {
               <button
                 type="button"
                 onClick={() => setActiveTab('buket')}
-                className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
-                  activeTab === 'buket'
+                className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${activeTab === 'buket'
                     ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
                     : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
-                }`}
+                  }`}
               >
                 Buket Bunga
               </button>
               <button
                 type="button"
                 onClick={() => setActiveTab('kustom')}
-                className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
-                  activeTab === 'kustom'
+                className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${activeTab === 'kustom'
                     ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
                     : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
-                }`}
+                  }`}
               >
                 Kustom Buket
               </button>
@@ -242,11 +236,10 @@ export default function CatalogPage() {
                           handleSelectModelFromGrid(model.id);
                         }
                       }}
-                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-5 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
-                        isSelected
+                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-5 text-center transition hover:-translate-y-0.5 hover:shadow-md ${isSelected
                           ? 'border-2 border-sreang-green shadow-md'
                           : 'border border-sreang-yellow shadow-sm'
-                      }`}
+                        }`}
                     >
                       <div className="relative mb-3.5 grid h-36 w-full place-items-center rounded-xl bg-sreang-cream">
                         <BouquetIllustration
@@ -310,11 +303,10 @@ export default function CatalogPage() {
                         type="button"
                         key={model.id}
                         onClick={() => setSelectedModelId(model.id)}
-                        className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
-                          active
+                        className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${active
                             ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
                             : 'border border-sreang-yellow bg-white hover:shadow-sm'
-                        }`}
+                          }`}
                       >
                         <BouquetIllustration
                           petalColor={model.petalColor}
@@ -347,11 +339,10 @@ export default function CatalogPage() {
                         type="button"
                         key={wrap.id}
                         onClick={() => setSelectedWrapId(wrap.id)}
-                        className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
-                          active
+                        className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${active
                             ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
                             : 'border border-sreang-yellow bg-white hover:shadow-sm'
-                        }`}
+                          }`}
                       >
                         <span
                           className="grid h-14 w-14 place-items-center rounded-xl border-2"
@@ -385,22 +376,20 @@ export default function CatalogPage() {
                   <button
                     type="button"
                     onClick={() => setPricingMode('standard')}
-                    className={`cursor-pointer rounded-full border-2 px-5 py-2 text-sm font-semibold transition ${
-                      pricingMode === 'standard'
+                    className={`cursor-pointer rounded-full border-2 px-5 py-2 text-sm font-semibold transition ${pricingMode === 'standard'
                         ? 'border-sreang-green bg-sreang-green text-white'
                         : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
-                    }`}
+                      }`}
                   >
                     Ukuran Standar (S / M / L / XL)
                   </button>
                   <button
                     type="button"
                     onClick={() => setPricingMode('budget')}
-                    className={`cursor-pointer rounded-full border-2 px-5 py-2 text-sm font-semibold transition ${
-                      pricingMode === 'budget'
+                    className={`cursor-pointer rounded-full border-2 px-5 py-2 text-sm font-semibold transition ${pricingMode === 'budget'
                         ? 'border-sreang-green bg-sreang-green text-white'
                         : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
-                    }`}
+                      }`}
                   >
                     Sesuaikan Budget (Min. Rp 30.000)
                   </button>
@@ -415,18 +404,16 @@ export default function CatalogPage() {
                           type="button"
                           key={size.id}
                           onClick={() => setSelectedSizeId(size.id)}
-                          className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
-                            active
+                          className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${active
                               ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
                               : 'border border-sreang-yellow bg-white hover:shadow-sm'
-                          }`}
+                            }`}
                         >
                           <span
-                            className={`grid h-12 w-12 place-items-center rounded-full text-lg font-bold ${
-                              active
+                            className={`grid h-12 w-12 place-items-center rounded-full text-lg font-bold ${active
                                 ? 'bg-sreang-green text-white'
                                 : 'bg-sreang-yellow-soft text-sreang-green'
-                            }`}
+                              }`}
                           >
                             {size.label}
                           </span>
