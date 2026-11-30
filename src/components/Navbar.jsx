@@ -41,21 +41,21 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-50 bg-sreang-green text-white shadow-md shadow-sreang-green-dark/20">
-      <div className="mx-auto flex h-[72px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+      <div className="mx-auto flex h-[76px] max-w-6xl items-center justify-between gap-4 px-4 sm:px-6 lg:grid lg:grid-cols-[1fr_auto_1fr]">
         <Link
           to={isAdmin ? '/admin/orders' : '/'}
           onClick={() => setMenuOpen(false)}
-          className="flex shrink-0 items-center"
+          className="flex h-14 shrink-0 items-center overflow-hidden justify-self-start"
         >
           <img
             src={logoImg}
             alt="Sreang Florist"
-            className="h-10 w-auto object-contain"
+            className="h-24 w-auto max-w-none object-contain"
           />
         </Link>
 
         {/* Desktop Navigation */}
-        <nav className="hidden items-center gap-1.5 lg:flex">
+        <nav className="hidden items-center gap-1.5 justify-self-center lg:flex">
           {isAdmin ? (
             <>
               <NavLink to="/admin/orders" className={navLinkClass}>
@@ -108,7 +108,7 @@ export default function Navbar() {
       </nav>
 
       {/* Desktop Auth Actions */}
-      <div className="hidden items-center gap-2.5 lg:flex">
+      <div className="hidden items-center gap-2.5 justify-self-end lg:flex">
         {user ? (
           <>
             <div className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3.5">
