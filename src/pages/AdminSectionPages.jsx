@@ -20,6 +20,7 @@ import {
 } from '../data/mockData';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 import RupiahInput from '../components/RupiahInput';
+import ConfirmModal from '../components/ConfirmModal';
 
 const WEEKLY_SALES = [
   { day: 'Sen', amount: 320000, orders: 4 },
@@ -603,6 +604,7 @@ export function AdminProductsPage() {
 export function AdminCustomersPage() {
   const { users, orders, user: currentUser, updateUser, deleteUser } = useApp();
   const [editingUser, setEditingUser] = useState(null);
+  const [deletingUser, setDeletingUser] = useState(null);
   const [formState, setFormState] = useState({
     username: '',
     phone: '',
@@ -657,9 +659,13 @@ export function AdminCustomersPage() {
 
   const handleDeleteUser = (target) => {
     if (target.id === currentUser?.id) return;
-    if (window.confirm(`Hapus data user "${target.username}"?`)) {
-      deleteUser(target.id);
-    }
+    setDeletingUser(target);
+  };
+
+  const confirmDeleteUser = () => {
+    if (!deletingUser) return;
+    deleteUser(deletingUser.id);
+    setDeletingUser(null);
   };
 
   return (
@@ -912,6 +918,18 @@ export function AdminCustomersPage() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        open={Boolean(deletingUser)}
+        title="Hapus Data User"
+        message={
+          deletingUser
+            ? `Apakah Anda yakin ingin menghapus user "${deletingUser.username}" (${deletingUser.email})? Tindakan ini tidak dapat dibatalkan.`
+            : ''
+        }
+        confirmLabel="Ya, Hapus User"
+        onConfirm={confirmDeleteUser}
+        onCancel={() => setDeletingUser(null)}
+      />
     </section>
   );
 }
@@ -920,6 +938,7 @@ export function AdminPromoPage() {
   const { promos, addPromo, updatePromo, deletePromo } = useApp();
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPromo, setEditingPromo] = useState(null);
+  const [deletingPromo, setDeletingPromo] = useState(null);
   const [promoForm, setPromoForm] = useState({
     code: '',
     title: '',
@@ -1048,7 +1067,7 @@ export function AdminPromoPage() {
               </button>
               <button
                 type="button"
-                onClick={() => deletePromo(promo.id)}
+                onClick={() => setDeletingPromo(promo)}
                 className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-400/40 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-400 hover:bg-rose-500/20"
               >
                 <Trash2 size={13} />
@@ -1207,6 +1226,40 @@ export function AdminPromoPage() {
           </div>
         </div>
       )}
+      <ConfirmModal
+        open={Boolean(deletingPromo)}
+        title="Hapus Promo"
+        message={
+          deletingPromo
+            ? `Apakah Anda yakin ingin menghapus kode promo "${deletingPromo.code}" (${deletingPromo.title})?`
+            : ''
+        }
+        confirmLabel="Ya, Hapus Promo"
+        onConfirm={() => {
+          if (deletingPromo) {
+            deletePromo(deletingPromo.id);
+            setDeletingPromo(null);
+          }
+        }}
+        onCancel={() => setDeletingPromo(null)}
+      />
+      <ConfirmModal
+        open={Boolean(deletingPromo)}
+        title="Hapus Promo"
+        message={
+          deletingPromo
+            ? `Apakah Anda yakin ingin menghapus kode promo "${deletingPromo.code}" (${deletingPromo.title})?`
+            : ''
+        }
+        confirmLabel="Ya, Hapus Promo"
+        onConfirm={() => {
+          if (deletingPromo) {
+            deletePromo(deletingPromo.id);
+            setDeletingPromo(null);
+          }
+        }}
+        onCancel={() => setDeletingPromo(null)}
+      />
     </section>
   );
 }
