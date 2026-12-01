@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, MessageCircle, Calendar } from 'lucide-react';
+import { Check, MessageCircle, Calendar, Minus, Plus } from 'lucide-react';
 import {
   SIZE_OPTIONS,
   formatRupiah,
@@ -11,7 +11,8 @@ import BouquetIllustration from '../components/BouquetIllustration';
 import RupiahInput from '../components/RupiahInput';
 
 export default function CatalogPage() {
-  const { addOrder, user, models, wraps, promos, storeSettings } = useApp();
+  const { addOrder, user, models, wraps, flowers, promos, storeSettings } =
+    useApp();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const availableModels = useMemo(
@@ -34,6 +35,7 @@ export default function CatalogPage() {
   const [selectedWrapId, setSelectedWrapId] = useState(
     availableWraps[0]?.id || 'cellophane-transparan'
   );
+  const [selectedFlowers, setSelectedFlowers] = useState({});
   const [pricingMode, setPricingMode] = useState('standard'); // 'standard' | 'budget'
   const [selectedSizeId, setSelectedSizeId] = useState('M');
   const [customBudget, setCustomBudget] = useState(50000);
@@ -69,12 +71,83 @@ export default function CatalogPage() {
 
   const parsedBudget = Number(customBudget) || 0;
 
+  const selectedFlowerItems = useMemo(
+    () =>
+      flowers
+        .filter((f) => (selectedFlowers[f.id] || 0) > 0)
+        .map((f) => {
+          const qty = selectedFlowers[f.id];
+          return {
+            ...f,
+            qty,
+            subtotal: qty * f.pricePerStem,
+          };
+        }),
+    [flowers, selectedFlowers]
+  );
+
+  const flowersTotal = useMemo(
+    () => selectedFlowerItems.reduce((sum, item) => sum + item.subtotal, 0),
+    [selectedFlowerItems]
+  );
+
+  const isMixSelected = Boolean(selectedFlowers['mix-bebas']);
+
+  const flowersSummaryText = useMemo(() => {
+    if (isMixSelected || selectedFlowerItems.length === 0) {
+      return 'Mix Bebas (Dipercayakan ke florist)';
+    }
+    return selectedFlowerItems
+      .map((f) => `${f.qty} tangkai ${f.name}`)
+      .join(', ');
+  }, [isMixSelected, selectedFlowerItems]);
+
+  const handleToggleFlower = (flowerId) => {
+    if (flowerId === 'mix-bebas') {
+      setSelectedFlowers((prev) =>
+        prev['mix-bebas'] ? {} : { 'mix-bebas': 1 }
+      );
+      return;
+    }
+
+    if (isMixSelected) return;
+
+    setSelectedFlowers((prev) => {
+      if (prev[flowerId] > 0) return prev;
+      return { ...prev, [flowerId]: 1 };
+    });
+  };
+
+  const handleFlowerQty = (flowerId, delta) => {
+    setSelectedFlowers((prev) => {
+      const nextQty = (prev[flowerId] || 0) + delta;
+      if (nextQty <= 0) {
+        const copy = { ...prev };
+        delete copy[flowerId];
+        return copy;
+      }
+      return { ...prev, [flowerId]: nextQty };
+    });
+  };
+
   const subtotal = useMemo(() => {
     if (pricingMode === 'budget') {
       return parsedBudget;
     }
-    return selectedModel.basePrice + selectedWrap.priceDelta + selectedSize.priceDelta;
-  }, [pricingMode, parsedBudget, selectedModel, selectedWrap, selectedSize]);
+    return (
+      selectedModel.basePrice +
+      selectedWrap.priceDelta +
+      selectedSize.priceDelta +
+      flowersTotal
+    );
+  }, [
+    pricingMode,
+    parsedBudget,
+    selectedModel,
+    selectedWrap,
+    selectedSize,
+    flowersTotal,
+  ]);
 
   const appliedPromo = useMemo(() => {
     if (!appliedPromoCode) return null;
@@ -148,6 +221,7 @@ export default function CatalogPage() {
       `*Pemesan:* ${order.customerName}`,
       `*Model Buket:* ${order.modelName}`,
       `*Jenis Wrap:* ${order.wrapName}`,
+      `*Jenis Bunga:* ${order.flowersSummary || 'Mix Bebas'}`,
       `*Pilihan Harga:* ${pricingText}`,
       `*Waktu Pengambilan:* ${formatDateIndo(order.pickupDate)} pukul ${order.pickupTime} WIB`,
       order.discountAmount > 0
@@ -185,6 +259,8 @@ export default function CatalogPage() {
       modelName: selectedModel.name,
       wrapId: selectedWrap.id,
       wrapName: selectedWrap.name,
+      selectedFlowers: selectedFlowerItems,
+      flowersSummary: flowersSummaryText,
       pricingMode,
       sizeId: pricingMode === 'standard' ? selectedSize.id : null,
       sizeLabel: pricingMode === 'standard' ? `Size ${selectedSize.label}` : 'Custom Budget',
@@ -413,10 +489,129 @@ export default function CatalogPage() {
               </div>
             </div>
 
-            {/* 3. Pilih Mode Harga */}
+            {/* 3. Pilih Jenis Bunga */}
+            <div>
+              <div className="mb-3.5 flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h2 className="text-base font-bold text-sreang-green">
+                    3. Pilih Jenis Bunga
+                  </h2>
+                  {isMixSelected && (
+                    <p className="mt-1 text-xs font-medium text-sreang-green">
+                      Pilihan bunga dipercayakan ke pihak Sreang Florist. Klik ulang{' '}
+                      <strong>Mix Bebas</strong> jika ingin memilih jenis bunga secara manual.
+                    </p>
+                  )}
+                </div>
+                {!isMixSelected && selectedFlowerItems.length > 0 && (
+                  <span className="text-xs font-semibold text-sreang-green">
+                    Total Bunga: {formatRupiah(flowersTotal)}
+                  </span>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
+                {flowers.map((flower) => {
+                  const qty = selectedFlowers[flower.id] || 0;
+                  const isSelected = qty > 0;
+                  const isDisabled = !flower.isMix && isMixSelected;
+                  const itemSubtotal = qty * flower.pricePerStem;
+
+                  return (
+                    <div key={flower.id} className="flex flex-col">
+                      <div
+                        role="button"
+                        tabIndex={isDisabled ? -1 : 0}
+                        aria-disabled={isDisabled}
+                        onClick={() => handleToggleFlower(flower.id)}
+                        onKeyDown={(e) => {
+                          if (!isDisabled && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            handleToggleFlower(flower.id);
+                          }
+                        }}
+                        className={`flex flex-1 flex-col items-center justify-between gap-2 rounded-2xl px-3 py-4 text-center transition ${
+                          isDisabled
+                            ? 'cursor-not-allowed border border-slate-200 bg-slate-100/80 opacity-45'
+                            : isSelected
+                              ? 'cursor-pointer border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
+                              : 'cursor-pointer border border-sreang-yellow bg-white hover:-translate-y-0.5 hover:shadow-sm'
+                        }`}
+                      >
+                        <div className="flex flex-col items-center gap-1.5">
+                          <span
+                            className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 shadow-xs"
+                            style={{ backgroundColor: flower.color }}
+                          >
+                            {isSelected && (
+                              <Check
+                                size={16}
+                                className={
+                                  flower.color === '#F8FAFC' ||
+                                  flower.color === '#F1F5F9' ||
+                                  flower.color === '#FDE047' ||
+                                  flower.color === '#FACC15'
+                                    ? 'text-sreang-green'
+                                    : 'text-white'
+                                }
+                              />
+                            )}
+                          </span>
+                          <span className="text-sm font-semibold text-sreang-ink">
+                            {flower.name}
+                          </span>
+                          <span className="text-xs font-bold text-sreang-green">
+                            {flower.isMix
+                              ? 'Dipercayakan ke florist'
+                              : `${formatRupiah(flower.pricePerStem)} / tangkai`}
+                          </span>
+                        </div>
+
+                        {isSelected && !flower.isMix && (
+                          <div
+                            className="mt-1 flex items-center gap-2.5"
+                            onClick={(e) => e.stopPropagation()}
+                          >
+                            <button
+                              type="button"
+                              aria-label={`Kurangi ${flower.name}`}
+                              onClick={() => handleFlowerQty(flower.id, -1)}
+                              className="grid h-7 w-7 cursor-pointer place-items-center rounded-full border border-sreang-green bg-white text-sreang-green transition hover:bg-sreang-green hover:text-white"
+                            >
+                              <Minus size={14} />
+                            </button>
+                            <span className="min-w-6 text-sm font-bold text-sreang-ink">
+                              {qty}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`Tambah ${flower.name}`}
+                              onClick={() => handleFlowerQty(flower.id, 1)}
+                              className="grid h-7 w-7 cursor-pointer place-items-center rounded-full bg-sreang-green text-white transition hover:bg-sreang-green-dark"
+                            >
+                              <Plus size={14} />
+                            </button>
+                          </div>
+                        )}
+                      </div>
+
+                      {isSelected && (
+                        <p className="mt-1.5 text-center text-[11px] font-semibold text-sreang-green">
+                          {flower.isMix
+                            ? 'Bunga dipilih & dirangkai florist'
+                            : `${qty} tangkai ${flower.name} = ${formatRupiah(itemSubtotal)}`}
+                        </p>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 4. Pilih Mode Harga */}
             <div>
               <h2 className="mb-3.5 text-base font-bold text-sreang-green">
-                3. Pilih Ukuran atau Sesuaikan Budget
+                4. Pilih Ukuran atau Sesuaikan Budget
               </h2>
 
               <div className="mb-4 flex flex-wrap gap-2.5">
@@ -511,7 +706,7 @@ export default function CatalogPage() {
               <div className="rounded-2xl border border-sreang-yellow bg-white p-5">
                 <h2 className="mb-3.5 flex items-center gap-2 text-base font-bold text-sreang-green">
                   <Calendar size={18} />
-                  4. Tentukan Waktu Ambil
+                  5. Tentukan Waktu Ambil
                 </h2>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -551,7 +746,7 @@ export default function CatalogPage() {
 
               <div className="rounded-2xl border border-sreang-yellow bg-white p-5">
                 <h2 className="mb-3.5 text-base font-bold text-sreang-green">
-                  5. Catatan Tambahan (Opsional)
+                  6. Catatan Tambahan (Opsional)
                 </h2>
                 <textarea
                   rows={3}
@@ -567,7 +762,7 @@ export default function CatalogPage() {
             <div className="rounded-2xl border border-sreang-yellow bg-white p-5">
               <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-base font-bold text-sreang-green">
-                  6. Kode Promo / Potongan Harga (Opsional)
+                  7. Kode Promo / Potongan Harga (Opsional)
                 </h2>
                 {promos.some((p) => p.isActive) && (
                   <div className="flex flex-wrap gap-1.5 text-[11px]">

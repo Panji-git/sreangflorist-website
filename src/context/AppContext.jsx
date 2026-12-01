@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { AppContext } from './useApp';
 import {
   ADMIN_WHATSAPP,
+  FLOWER_OPTIONS,
   INITIAL_ORDERS,
   INITIAL_PROMOS,
   MOCK_USERS,
@@ -36,6 +37,7 @@ export function AppProvider({ children }) {
   const [wraps, setWraps] = useState(
     WRAP_OPTIONS.map((w) => ({ ...w, isAvailable: w.isAvailable ?? true }))
   );
+  const [flowers] = useState(FLOWER_OPTIONS);
   const [promos, setPromos] = useState(INITIAL_PROMOS);
   const [storeSettings, setStoreSettings] = useState({
     ...STORE_INFO,
@@ -351,6 +353,7 @@ export function AppProvider({ children }) {
     orders,
     models,
     wraps,
+    flowers,
     promos,
     storeSettings,
     customerOrders,

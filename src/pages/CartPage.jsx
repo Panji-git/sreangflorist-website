@@ -181,6 +181,11 @@ export default function CartPage() {
                               ? `Budget ${formatRupiah(order.customBudget)}`
                               : order.sizeLabel}
                           </span>
+                          {order.flowersSummary && (
+                            <span className="inline-flex items-center rounded-full bg-sreang-mint-soft px-3.5 py-1 text-xs font-medium text-sreang-green">
+                              {order.flowersSummary}
+                            </span>
+                          )}
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">

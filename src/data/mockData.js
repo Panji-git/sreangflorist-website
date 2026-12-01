@@ -120,6 +120,26 @@ export const WRAP_OPTIONS = [
   },
 ];
 
+export const FLOWER_OPTIONS = [
+  { id: 'mix-bebas', name: 'Mix Bebas', pricePerStem: 0, color: '#F4A6B8', isMix: true },
+  { id: 'mawar-merah', name: 'Mawar Merah', pricePerStem: 6000, color: '#BC2040' },
+  { id: 'mawar-putih', name: 'Mawar Putih', pricePerStem: 6000, color: '#F8FAFC' },
+  { id: 'garbera-putih', name: 'Garbera Putih', pricePerStem: 6000, color: '#F1F5F9' },
+  { id: 'garbera-pink', name: 'Garbera Pink', pricePerStem: 6000, color: '#F472B6' },
+  { id: 'garbera-merah', name: 'Garbera Merah', pricePerStem: 6000, color: '#DC2626' },
+  { id: 'bunga-matahari', name: 'Bunga Matahari', pricePerStem: 20000, color: '#FACC15' },
+  { id: 'aster-putih', name: 'Aster Putih', pricePerStem: 5000, color: '#F8FAFC' },
+  { id: 'aster-pink', name: 'Aster Pink', pricePerStem: 5000, color: '#F9A8D4' },
+  { id: 'aster-kuning', name: 'Aster Kuning', pricePerStem: 5000, color: '#FDE047' },
+  { id: 'aster-merah', name: 'Aster Merah', pricePerStem: 5000, color: '#EF4444' },
+  { id: 'aster-biru', name: 'Aster Biru', pricePerStem: 10000, color: '#3B82F6' },
+  { id: 'pom-putih', name: 'Pom Putih', pricePerStem: 5000, color: '#F8FAFC' },
+  { id: 'pom-pink', name: 'Pom Pink', pricePerStem: 5000, color: '#F472B6' },
+  { id: 'pom-hijau', name: 'Pom Hijau', pricePerStem: 5000, color: '#4ADE80' },
+  { id: 'pikok-putih', name: 'Pikok Putih', pricePerStem: 5000, color: '#F1F5F9' },
+  { id: 'pikok-ungu', name: 'Pikok Ungu', pricePerStem: 5000, color: '#A855F7' },
+];
+
 export const SIZE_OPTIONS = [
   {
     id: 'S',
