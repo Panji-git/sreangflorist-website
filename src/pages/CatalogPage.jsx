@@ -99,16 +99,61 @@ export default function CatalogPage() {
   }, [isMixSelected, selectedFlowerItems]);
 
   const arrangementSummary = useMemo(() => {
-    if (pricingMode !== 'standard') return null;
+    const hasManualFlowers = !isMixSelected && selectedFlowerItems.length > 0;
+
+    if (pricingMode === 'budget') {
+      const floristBudget = Math.max(0, parsedBudget - flowersTotal);
+
+      if (parsedBudget < 30000 || parsedBudget > 300000) {
+        return {
+          exceeded: true,
+          floristBudget: 0,
+          modeTag: 'CUSTOM BUDGET',
+          label: 'Nominal budget harus antara Rp 30.000 – Rp 300.000.',
+          text: 'Nominal budget harus antara Rp 30.000 – Rp 300.000.',
+        };
+      }
+
+      if (hasManualFlowers && parsedBudget < flowersTotal) {
+        const msg = `Budget kustom (${formatRupiah(parsedBudget)}) kurang dari total harga bunga (${formatRupiah(flowersTotal)}).`;
+        return {
+          exceeded: true,
+          floristBudget: 0,
+          modeTag: 'CUSTOM BUDGET',
+          label: msg,
+          text: msg,
+        };
+      }
+
+      if (!hasManualFlowers) {
+        return {
+          exceeded: false,
+          floristBudget: parsedBudget,
+          modeTag: 'CUSTOM BUDGET',
+          label: 'Seluruh isi dipercayakan ke florist (sesuai budget)',
+          text: `Seluruh isi dipercayakan ke florist — Senilai ${formatRupiah(parsedBudget)}`,
+        };
+      }
+
+      return {
+        exceeded: false,
+        floristBudget,
+        modeTag: 'CUSTOM BUDGET',
+        label: 'Dipercayakan ke florist (menyesuaikan sisa budget)',
+        text: `Dipercayakan ke florist (sisa budget) — Senilai ${formatRupiah(floristBudget)}`,
+      };
+    }
 
     const { minStems, maxStems, label, priceDelta } = selectedSize;
     const floristBudget = Math.max(0, priceDelta - flowersTotal);
+    const modeTag = `SIZE ${label}`;
 
-    if (isMixSelected || selectedFlowerItems.length === 0) {
+    if (!hasManualFlowers) {
       const rangeText = maxStems ? `${minStems}–${maxStems} tangkai` : `${minStems}+ tangkai`;
       return {
         exceeded: false,
         floristBudget: priceDelta,
+        modeTag,
         label: `Seluruh isi (${rangeText}) dipercayakan ke florist`,
         text: `Seluruh isi (${rangeText}) dipercayakan ke florist — Senilai ${formatRupiah(priceDelta)}`,
       };
@@ -118,6 +163,7 @@ export default function CatalogPage() {
       return {
         exceeded: true,
         floristBudget: 0,
+        modeTag,
         label: `Jumlah tangkai pilihan (${totalSelectedStems} tangkai) melebihi kapasitas Size ${label} (${minStems}–${maxStems} tangkai). Silakan naikkan ukuran atau kurangi tangkai.`,
         text: `Jumlah tangkai pilihan (${totalSelectedStems} tangkai) melebihi kapasitas Size ${label} (${minStems}–${maxStems} tangkai). Silakan naikkan ukuran atau kurangi tangkai.`,
       };
@@ -132,6 +178,7 @@ export default function CatalogPage() {
       return {
         exceeded: false,
         floristBudget,
+        modeTag,
         label: lbl,
         text: `${lbl} — Senilai ${formatRupiah(floristBudget)}`,
       };
@@ -145,11 +192,13 @@ export default function CatalogPage() {
     return {
       exceeded: false,
       floristBudget,
+      modeTag,
       label: lbl,
       text: `${lbl} — Senilai ${formatRupiah(floristBudget)}`,
     };
   }, [
     pricingMode,
+    parsedBudget,
     selectedSize,
     flowersTotal,
     isMixSelected,
@@ -715,94 +764,40 @@ export default function CatalogPage() {
               </div>
 
               {pricingMode === 'standard' ? (
-                <>
-                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-                    {SIZE_OPTIONS.map((size) => {
-                      const active = size.id === selectedSizeId;
-                      return (
-                        <button
-                          type="button"
-                          key={size.id}
-                          onClick={() => setSelectedSizeId(size.id)}
-                          className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
+                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+                  {SIZE_OPTIONS.map((size) => {
+                    const active = size.id === selectedSizeId;
+                    return (
+                      <button
+                        type="button"
+                        key={size.id}
+                        onClick={() => setSelectedSizeId(size.id)}
+                        className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
+                          active
+                            ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
+                            : 'border border-sreang-yellow bg-white hover:shadow-sm'
+                        }`}
+                      >
+                        <span
+                          className={`grid h-12 w-12 place-items-center rounded-full text-lg font-bold ${
                             active
-                              ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
-                              : 'border border-sreang-yellow bg-white hover:shadow-sm'
+                              ? 'bg-sreang-green text-white'
+                              : 'bg-sreang-yellow-soft text-sreang-green'
                           }`}
                         >
-                          <span
-                            className={`grid h-12 w-12 place-items-center rounded-full text-lg font-bold ${
-                              active
-                                ? 'bg-sreang-green text-white'
-                                : 'bg-sreang-yellow-soft text-sreang-green'
-                            }`}
-                          >
-                            {size.label}
-                          </span>
-                          <span className="text-sm font-semibold text-sreang-ink">
-                            Size {size.label}
-                          </span>
-                          <span className="text-xs text-sreang-muted">{size.detail}</span>
-                          <span className="text-xs font-bold text-sreang-green">
-                            {formatRupiah(size.priceDelta)}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {arrangementSummary && (
-                    <div
-                      className={`mt-4 rounded-2xl border p-4 text-sm shadow-sm ${
-                        arrangementSummary.exceeded
-                          ? 'border-rose-300 bg-rose-50 text-rose-800'
-                          : 'border-sreang-green/30 bg-white text-sreang-ink'
-                      }`}
-                    >
-                      <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-slate-200 pb-2 text-xs font-bold uppercase tracking-wider text-sreang-green">
-                        <span>Ringkasan Rangkaian</span>
-                        <span>
-                          Size {selectedSize.label} • Terpilih: {totalSelectedStems} tangkai
+                          {size.label}
                         </span>
-                      </div>
-
-                      {!isMixSelected && selectedFlowerItems.length > 0 && (
-                        <div className="mb-2.5 space-y-1.5 border-b border-dashed border-slate-200 pb-2.5">
-                          <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
-                            {selectedFlowerItems.map((item) => (
-                              <li
-                                key={item.id}
-                                className="flex items-center justify-between gap-2"
-                              >
-                                <span className="text-sreang-ink">
-                                  {item.name} <strong>×{item.qty}</strong>
-                                </span>
-                                <span className="font-semibold text-sreang-green">
-                                  {formatRupiah(item.subtotal)}
-                                </span>
-                              </li>
-                            ))}
-                          </ul>
-                          <div className="flex items-center justify-between pt-1 text-xs font-bold text-sreang-muted">
-                            <span>Total Bunga Dipilih</span>
-                            <span className="text-sreang-green">
-                              {formatRupiah(flowersTotal)}
-                            </span>
-                          </div>
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <p className="m-0 font-semibold">{arrangementSummary.label}</p>
-                        {!arrangementSummary.exceeded && (
-                          <span className="text-sm font-bold text-sreang-green">
-                            {formatRupiah(arrangementSummary.floristBudget)}
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  )}
-                </>
+                        <span className="text-sm font-semibold text-sreang-ink">
+                          Size {size.label}
+                        </span>
+                        <span className="text-xs text-sreang-muted">{size.detail}</span>
+                        <span className="text-xs font-bold text-sreang-green">
+                          {formatRupiah(size.priceDelta)}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               ) : (
                 <div className="max-w-md rounded-2xl border border-sreang-yellow bg-white p-5">
                   <label
@@ -824,6 +819,58 @@ export default function CatalogPage() {
                     Tim florist kami akan menyesuaikan komposisi tangkai & wrap agar
                     optimal sesuai budget Anda ({formatRupiah(parsedBudget)}).
                   </p>
+                </div>
+              )}
+
+              {arrangementSummary && (
+                <div
+                  className={`mt-4 rounded-2xl border p-4 text-sm shadow-sm ${
+                    arrangementSummary.exceeded
+                      ? 'border-rose-300 bg-rose-50 text-rose-800'
+                      : 'border-sreang-green/30 bg-white text-sreang-ink'
+                  }`}
+                >
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-slate-200 pb-2 text-xs font-bold uppercase tracking-wider text-sreang-green">
+                    <span>Ringkasan Rangkaian</span>
+                    <span>
+                      {arrangementSummary.modeTag} • Terpilih: {totalSelectedStems} tangkai
+                    </span>
+                  </div>
+
+                  {!isMixSelected && selectedFlowerItems.length > 0 && (
+                    <div className="mb-2.5 space-y-1.5 border-b border-dashed border-slate-200 pb-2.5">
+                      <ul className="m-0 flex list-none flex-col gap-1 p-0 text-sm">
+                        {selectedFlowerItems.map((item) => (
+                          <li
+                            key={item.id}
+                            className="flex items-center justify-between gap-2"
+                          >
+                            <span className="text-sreang-ink">
+                              {item.name} <strong>×{item.qty}</strong>
+                            </span>
+                            <span className="font-semibold text-sreang-green">
+                              {formatRupiah(item.subtotal)}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      <div className="flex items-center justify-between pt-1 text-xs font-bold text-sreang-muted">
+                        <span>Total Bunga Dipilih</span>
+                        <span className="text-sreang-green">
+                          {formatRupiah(flowersTotal)}
+                        </span>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="m-0 font-semibold">{arrangementSummary.label}</p>
+                    {!arrangementSummary.exceeded && (
+                      <span className="text-sm font-bold text-sreang-green">
+                        {formatRupiah(arrangementSummary.floristBudget)}
+                      </span>
+                    )}
+                  </div>
                 </div>
               )}
 
