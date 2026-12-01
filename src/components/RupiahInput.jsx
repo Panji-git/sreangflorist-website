@@ -1,4 +1,4 @@
-import { formatThousandID, parseDigits } from '../data/mockData';
+import { formatThousandID, parseDigits } from '../shared/utils/formatters';
 
 export default function RupiahInput({
   value,

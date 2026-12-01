@@ -1,5 +1,4 @@
 import { useState, useMemo, useEffect } from 'react';
-import { flushSync } from 'react-dom';
 import { AppContext } from './useApp';
 import {
   ADMIN_WHATSAPP,
@@ -12,12 +11,8 @@ import {
   STORE_INFO,
   WRAP_OPTIONS,
 } from '../data/mockData';
-
-function normalizePhone(value = '') {
-  const digits = value.replace(/\D/g, '');
-  if (digits.startsWith('62')) return `0${digits.slice(2)}`;
-  return digits;
-}
+import { normalizePhone } from '../shared/utils/formatters';
+import { runCircularThemeTransition } from '../shared/utils/themeTransition';
 
 function loadTheme() {
   try {
@@ -150,44 +145,7 @@ export function AppProvider({ children }) {
       }
     };
 
-    const prefersReducedMotion = window.matchMedia(
-      '(prefers-reduced-motion: reduce)'
-    ).matches;
-
-    if (!document.startViewTransition || prefersReducedMotion || !e?.currentTarget) {
-      applyTheme();
-      return;
-    }
-
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = rect.left + rect.width / 2;
-    const y = rect.top + rect.height / 2;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
-    );
-
-    const transition = document.startViewTransition(() => {
-      flushSync(() => {
-        applyTheme();
-      });
-    });
-
-    transition.ready.then(() => {
-      document.documentElement.animate(
-        {
-          clipPath: [
-            `circle(0px at ${x}px ${y}px)`,
-            `circle(${endRadius}px at ${x}px ${y}px)`,
-          ],
-        },
-        {
-          duration: 480,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          pseudoElement: '::view-transition-new(root)',
-        }
-      );
-    });
+    runCircularThemeTransition(e, applyTheme);
   };
 
   const login = ({ identifier, password }) => {
