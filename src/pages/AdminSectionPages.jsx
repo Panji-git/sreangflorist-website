@@ -409,10 +409,8 @@ export function AdminProductsPage() {
     models,
     wraps,
     updateModelImage,
-    updateModelPrice,
     toggleModelAvailable,
     updateWrapImage,
-    updateWrapPrice,
     toggleWrapAvailable,
   } = useApp();
 
@@ -443,7 +441,6 @@ export function AdminProductsPage() {
                 <th className="px-4 py-3">Preview</th>
                 <th className="px-4 py-3">Nama Model</th>
                 <th className="px-4 py-3">Kategori</th>
-                <th className="px-4 py-3">Harga Dasar</th>
                 <th className="px-4 py-3">Foto / URL Gambar</th>
                 <th className="px-4 py-3">Status</th>
               </tr>
@@ -468,19 +465,6 @@ export function AdminProductsPage() {
                     {model.name}
                   </td>
                   <td className="px-4 py-3.5 text-[var(--ink-muted)]">{model.category}</td>
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-[var(--ink-muted)]">Rp</span>
-                      <RupiahInput
-                        aria-label={`Harga dasar ${model.name}`}
-                        className="w-28 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-sm font-bold text-[var(--sb-highlight)] focus:border-[#f2c230] focus:outline-none"
-                        value={model.basePrice}
-                        onValueChange={(num) =>
-                          updateModelPrice(model.id, num)
-                        }
-                      />
-                    </div>
-                  </td>
                   <td className="px-4 py-3.5">
                     <div className="flex flex-wrap items-center gap-2">
                       <input
@@ -550,15 +534,6 @@ export function AdminProductsPage() {
                 </div>
                 <div className="font-semibold text-[var(--ink)]">{wrap.name}</div>
                 <div className="mt-1 text-xs text-[var(--ink-muted)]">{wrap.note}</div>
-                <div className="mt-2 flex items-center gap-1.5">
-                  <span className="text-xs text-[var(--ink-muted)]">+ Rp</span>
-                  <RupiahInput
-                    aria-label={`Tambahan harga ${wrap.name}`}
-                    className="w-24 rounded-lg border border-[var(--line)] bg-[var(--card)] px-2 py-1 text-sm font-bold text-[var(--sb-highlight)] focus:border-[#f2c230] focus:outline-none"
-                    value={wrap.priceDelta}
-                    onValueChange={(num) => updateWrapPrice(wrap.id, num)}
-                  />
-                </div>
               </div>
 
               <div className="mt-3 flex flex-col gap-2">

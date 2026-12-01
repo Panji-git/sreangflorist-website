@@ -134,20 +134,8 @@ export default function CatalogPage() {
     if (pricingMode === 'budget') {
       return parsedBudget;
     }
-    return (
-      selectedModel.basePrice +
-      selectedWrap.priceDelta +
-      selectedSize.priceDelta +
-      flowersTotal
-    );
-  }, [
-    pricingMode,
-    parsedBudget,
-    selectedModel,
-    selectedWrap,
-    selectedSize,
-    flowersTotal,
-  ]);
+    return selectedSize.priceDelta + flowersTotal;
+  }, [pricingMode, parsedBudget, selectedSize, flowersTotal]);
 
   const appliedPromo = useMemo(() => {
     if (!appliedPromoCode) return null;
@@ -359,15 +347,9 @@ export default function CatalogPage() {
                     <h2 className="mb-1 font-serif text-lg text-sreang-green">
                       {model.name}
                     </h2>
-                    <p className="mb-3 flex-1 text-xs leading-relaxed text-sreang-muted">
+                    <p className="text-xs leading-relaxed text-sreang-muted">
                       {model.description}
                     </p>
-                    <div className="flex w-full items-center justify-between border-t border-dashed border-slate-200 pt-2.5 text-sm">
-                      <span className="text-sreang-muted">Mulai dari</span>
-                      <strong className="text-base text-sreang-green">
-                        {formatRupiah(model.basePrice)}
-                      </strong>
-                    </div>
                   </div>
                 );
               })}
@@ -431,9 +413,6 @@ export default function CatalogPage() {
                       <span className="text-xs font-semibold text-sreang-ink">
                         {model.name}
                       </span>
-                      <span className="text-xs font-bold text-sreang-green">
-                        {formatRupiah(model.basePrice)}
-                      </span>
                     </button>
                   );
                 })}
@@ -480,9 +459,6 @@ export default function CatalogPage() {
                         {wrap.name}
                       </span>
                       <span className="text-xs text-sreang-muted">{wrap.note}</span>
-                      <span className="text-xs font-bold text-sreang-green">
-                        + {formatRupiah(wrap.priceDelta)}
-                      </span>
                     </button>
                   );
                 })}
