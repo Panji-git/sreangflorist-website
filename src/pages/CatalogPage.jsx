@@ -130,12 +130,51 @@ export default function CatalogPage() {
     });
   };
 
+  const pricingValidationMessage = useMemo(() => {
+    const hasManualFlowers = !isMixSelected && selectedFlowerItems.length > 0;
+
+    if (pricingMode === 'standard') {
+      if (hasManualFlowers && flowersTotal < selectedSize.priceDelta) {
+        return `Total harga bunga (${formatRupiah(flowersTotal)}) masih kurang dari minimal harga Size ${selectedSize.label} (${formatRupiah(selectedSize.priceDelta)}). Pastikan harga bunga minimal sama dengan atau lebih dari harga size yang dipilih.`;
+      }
+      return '';
+    }
+
+    if (parsedBudget < 30000) {
+      return 'Nominal Sesuaikan Budget minimal Rp 30.000.';
+    }
+    if (parsedBudget > 300000) {
+      return 'Nominal Sesuaikan Budget maksimal Rp 300.000.';
+    }
+    if (hasManualFlowers && parsedBudget < flowersTotal) {
+      return `Budget kustom (${formatRupiah(parsedBudget)}) harus lebih besar atau sama dengan total harga bunga yang dipilih (${formatRupiah(flowersTotal)}).`;
+    }
+    return '';
+  }, [
+    isMixSelected,
+    selectedFlowerItems.length,
+    pricingMode,
+    flowersTotal,
+    selectedSize,
+    parsedBudget,
+  ]);
+
   const subtotal = useMemo(() => {
     if (pricingMode === 'budget') {
       return parsedBudget;
     }
-    return selectedSize.priceDelta + flowersTotal;
-  }, [pricingMode, parsedBudget, selectedSize, flowersTotal]);
+    if (isMixSelected || selectedFlowerItems.length === 0) {
+      return selectedSize.priceDelta;
+    }
+    return Math.max(selectedSize.priceDelta, flowersTotal);
+  }, [
+    pricingMode,
+    parsedBudget,
+    isMixSelected,
+    selectedFlowerItems.length,
+    selectedSize,
+    flowersTotal,
+  ]);
 
   const appliedPromo = useMemo(() => {
     if (!appliedPromoCode) return null;
@@ -235,8 +274,8 @@ export default function CatalogPage() {
       return;
     }
 
-    if (pricingMode === 'budget' && parsedBudget < 30000) {
-      setFormError('Nominal Sesuaikan Budget minimal Rp 30.000.');
+    if (pricingValidationMessage) {
+      setFormError(pricingValidationMessage);
       return;
     }
 
@@ -582,6 +621,46 @@ export default function CatalogPage() {
                   );
                 })}
               </div>
+
+              {/* Card Ringkasan Pilihan Bunga */}
+              <div className="mt-4 rounded-2xl border border-sreang-green/30 bg-white p-4 shadow-sm">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-slate-200 pb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-sreang-green">
+                    Ringkasan Bunga Dipilih
+                  </span>
+                  {!isMixSelected && selectedFlowerItems.length > 0 && (
+                    <span className="text-sm font-bold text-sreang-green">
+                      Total Bunga: {formatRupiah(flowersTotal)}
+                    </span>
+                  )}
+                </div>
+
+                {isMixSelected ? (
+                  <p className="text-sm font-medium text-sreang-ink">
+                    <strong>Mix Bebas</strong> — Pilihan bunga dipercayakan kepada tim florist.
+                  </p>
+                ) : selectedFlowerItems.length === 0 ? (
+                  <p className="text-xs text-sreang-muted">
+                    Belum ada bunga dipilih. Klik kartu bunga di atas untuk menambahkan tangkai, atau pilih Mix Bebas.
+                  </p>
+                ) : (
+                  <ul className="m-0 flex list-none flex-col gap-1.5 p-0 text-sm">
+                    {selectedFlowerItems.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex items-center justify-between gap-2"
+                      >
+                        <span className="text-sreang-ink">
+                          {item.name} <strong>×{item.qty}</strong>
+                        </span>
+                        <span className="font-semibold text-sreang-green">
+                          {formatRupiah(item.subtotal)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
             </div>
 
             {/* 4. Pilih Mode Harga */}
@@ -611,7 +690,7 @@ export default function CatalogPage() {
                       : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
                   }`}
                 >
-                  Sesuaikan Budget (Min. Rp 30.000)
+                  Sesuaikan Budget (Rp 30.000 – Rp 300.000)
                 </button>
               </div>
 
@@ -644,9 +723,7 @@ export default function CatalogPage() {
                         </span>
                         <span className="text-xs text-sreang-muted">{size.detail}</span>
                         <span className="text-xs font-bold text-sreang-green">
-                          {size.priceDelta === 0
-                            ? 'Harga Dasar'
-                            : `+ ${formatRupiah(size.priceDelta)}`}
+                          {formatRupiah(size.priceDelta)}
                         </span>
                       </button>
                     );
@@ -658,7 +735,7 @@ export default function CatalogPage() {
                     htmlFor="custom-budget-input"
                     className="mb-2 block text-xs font-semibold text-sreang-ink"
                   >
-                    Masukkan Nominal Budget All-In (Minimal Rp 30.000)
+                    Masukkan Nominal Budget All-In (Rp 30.000 – Rp 300.000)
                   </label>
                   <div className="flex items-center gap-2.5">
                     <span className="font-bold text-sreang-green">Rp</span>
@@ -673,6 +750,12 @@ export default function CatalogPage() {
                     Tim florist kami akan menyesuaikan komposisi tangkai & wrap agar
                     optimal sesuai budget Anda ({formatRupiah(parsedBudget)}).
                   </p>
+                </div>
+              )}
+
+              {pricingValidationMessage && (
+                <div className="mt-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-2.5 text-xs font-semibold text-amber-900">
+                  {pricingValidationMessage}
                 </div>
               )}
             </div>
