@@ -146,6 +146,8 @@ export const SIZE_OPTIONS = [
     label: 'S',
     name: 'Small',
     priceDelta: 30000,
+    minStems: 3,
+    maxStems: 5,
     detail: '3–5 tangkai • Ringkas & manis',
   },
   {
@@ -153,6 +155,8 @@ export const SIZE_OPTIONS = [
     label: 'M',
     name: 'Medium',
     priceDelta: 50000,
+    minStems: 7,
+    maxStems: 10,
     detail: '7–10 tangkai • Favorit hadiah',
   },
   {
@@ -160,6 +164,8 @@ export const SIZE_OPTIONS = [
     label: 'L',
     name: 'Large',
     priceDelta: 100000,
+    minStems: 12,
+    maxStems: 15,
     detail: '12–15 tangkai • Megah & penuh',
   },
   {
@@ -167,6 +173,8 @@ export const SIZE_OPTIONS = [
     label: 'XL',
     name: 'Extra Large',
     priceDelta: 150000,
+    minStems: 20,
+    maxStems: null,
     detail: '20+ tangkai • Spesial premium',
   },
 ];
