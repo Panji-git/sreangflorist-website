@@ -6,6 +6,24 @@ import { useReadyPackageOrder } from '../hooks/useReadyPackageOrder';
 export default function ReadyPackageSection() {
   const pkg = useReadyPackageOrder();
 
+  if (pkg.isLoadingInitial) {
+    return (
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {[1, 2, 3, 4].map((n) => (
+          <div
+            key={n}
+            className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-5"
+          >
+            <div className="mb-3.5 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
+            <div className="mx-auto mb-2 h-4 w-3/4 rounded bg-slate-200" />
+            <div className="mx-auto mb-3 h-3 w-1/2 rounded bg-slate-200" />
+            <div className="mx-auto h-5 w-1/3 rounded bg-slate-200" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+
   if (pkg.availablePackages.length === 0) {
     return (
       <div className="rounded-2xl border border-[#DDE6E1] bg-white p-10 text-center text-sm text-sreang-muted">

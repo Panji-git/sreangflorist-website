@@ -14,7 +14,7 @@ import {
 import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
 export function useReadyPackageOrder() {
-  const { addOrder, user, packages, promos, storeSettings } = useApp();
+  const { addOrder, user, packages, promos, storeSettings, isLoadingInitial } = useApp();
   const navigate = useNavigate();
 
   const availablePackages = useMemo(
@@ -167,6 +167,7 @@ export function useReadyPackageOrder() {
 
   return {
     availablePackages,
+    isLoadingInitial,
     selectedPackage,
     promos,
     pickupDate,

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useApp } from '../context/useApp';
 
@@ -17,6 +17,7 @@ export default function RegisterPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -31,12 +32,17 @@ export default function RegisterPage() {
       return;
     }
 
-    const res = await register({ username, phone, email, password });
-    if (!res.ok) {
-      setError(res.message || 'Pendaftaran gagal.');
-      return;
+    setIsSubmitting(true);
+    try {
+      const res = await register({ username, phone, email, password });
+      if (!res.ok) {
+        setError(res.message || 'Pendaftaran gagal.');
+        return;
+      }
+      navigate('/');
+    } finally {
+      setIsSubmitting(false);
     }
-    navigate('/');
   };
 
   return (
@@ -139,9 +145,11 @@ export default function RegisterPage() {
 
         <button
           type="submit"
-          className="mt-2 w-full cursor-pointer rounded-full border border-white/80 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-sreang-green"
+          disabled={isSubmitting}
+          className="mt-2 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/80 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-sreang-green disabled:cursor-not-allowed disabled:opacity-65"
         >
-          DAFTAR
+          {isSubmitting && <Loader2 size={16} className="animate-spin" />}
+          {isSubmitting ? 'Mendaftar...' : 'DAFTAR'}
         </button>
       </form>
 

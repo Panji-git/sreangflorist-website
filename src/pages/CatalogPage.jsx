@@ -64,7 +64,17 @@ export default function CatalogPage() {
                 1. Pilih Model Buket
               </h2>
               <div className="grid max-w-lg grid-cols-2 gap-4">
-                {order.availableModels.map((model) => {
+                {order.isLoadingInitial
+                  ? [1, 2].map((n) => (
+                      <div
+                        key={n}
+                        className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-4"
+                      >
+                        <div className="mb-3 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
+                        <div className="mx-auto h-4 w-2/3 rounded bg-slate-200" />
+                      </div>
+                    ))
+                  : order.availableModels.map((model) => {
                   const active = model.id === order.selectedModelId;
                   return (
                     <button
@@ -109,7 +119,18 @@ export default function CatalogPage() {
                 2. Pilih Jenis Wrap
               </h2>
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                {order.availableWraps.map((wrap) => {
+                {order.isLoadingInitial
+                  ? [1, 2, 3, 4].map((n) => (
+                      <div
+                        key={n}
+                        className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-4"
+                      >
+                        <div className="mb-3 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
+                        <div className="mx-auto mb-1.5 h-4 w-3/4 rounded bg-slate-200" />
+                        <div className="mx-auto h-3 w-1/2 rounded bg-slate-200" />
+                      </div>
+                    ))
+                  : order.availableWraps.map((wrap) => {
                   const active = wrap.id === order.selectedWrapId;
                   return (
                     <button
@@ -154,6 +175,7 @@ export default function CatalogPage() {
             {/* 3. Pilih Jenis Bunga */}
             <FlowerSelector
               flowers={order.flowers}
+              isLoading={order.isLoadingInitial}
               selectedFlowers={order.selectedFlowers}
               isMixSelected={order.isMixSelected}
               flowersTotal={order.flowersTotal}
@@ -194,7 +216,20 @@ export default function CatalogPage() {
               </div>
 
               {order.pricingMode === 'standard' ? (
-                order.sizes.length === 0 ? (
+                order.isLoadingInitial ? (
+                  <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+                    {[1, 2, 3, 4].map((n) => (
+                      <div
+                        key={n}
+                        className="flex animate-pulse flex-col items-center gap-2 rounded-2xl border border-sreang-yellow/40 bg-white px-3 py-4"
+                      >
+                        <div className="h-12 w-12 rounded-full bg-slate-200" />
+                        <div className="h-4 w-1/2 rounded bg-slate-200" />
+                        <div className="h-3 w-3/4 rounded bg-slate-200" />
+                      </div>
+                    ))}
+                  </div>
+                ) : order.sizes.length === 0 ? (
                   <div className="rounded-2xl border border-dashed border-sreang-yellow bg-white p-6 text-center text-xs text-sreang-muted">
                     Data ukuran buket belum tersedia dari backend.
                   </div>

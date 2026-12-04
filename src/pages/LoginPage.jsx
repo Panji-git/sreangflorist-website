@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useApp } from '../context/useApp';
 
@@ -15,6 +15,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,14 +25,19 @@ export default function LoginPage() {
       return;
     }
 
-    const res = await login({ identifier, password });
-    if (!res.ok) {
-      setError(res.message);
-      return;
-    }
+    setIsSubmitting(true);
+    try {
+      const res = await login({ identifier, password });
+      if (!res.ok) {
+        setError(res.message);
+        return;
+      }
 
-    const isStaff = res.user.role === 'admin' || res.user.role === 'super_admin';
-    navigate(isStaff ? '/admin/orders' : '/');
+      const isStaff = res.user.role === 'admin' || res.user.role === 'super_admin';
+      navigate(isStaff ? '/admin/orders' : '/');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -100,9 +106,11 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          className="mt-1.5 w-full cursor-pointer rounded-full border border-white/80 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-sreang-green"
+          disabled={isSubmitting}
+          className="mt-1.5 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-white/80 py-2.5 text-sm font-semibold text-white transition hover:bg-white hover:text-sreang-green disabled:cursor-not-allowed disabled:opacity-65"
         >
-          Masuk ke Akun
+          {isSubmitting && <Loader2 size={16} className="animate-spin" />}
+          {isSubmitting ? 'Memproses...' : 'Masuk ke Akun'}
         </button>
       </form>
 

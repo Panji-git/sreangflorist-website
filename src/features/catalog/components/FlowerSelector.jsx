@@ -3,6 +3,7 @@ import { formatRupiah } from '../../../shared/utils/formatters';
 
 export default function FlowerSelector({
   flowers,
+  isLoading = false,
   selectedFlowers,
   isMixSelected,
   flowersTotal,
@@ -32,7 +33,18 @@ export default function FlowerSelector({
       </div>
 
       <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4">
-        {flowers.map((flower) => {
+        {isLoading
+          ? [1, 2, 3, 4].map((n) => (
+              <div
+                key={n}
+                className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-3.5"
+              >
+                <div className="mb-2.5 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
+                <div className="mx-auto mb-1.5 h-3.5 w-3/4 rounded bg-slate-200" />
+                <div className="mx-auto h-3 w-1/2 rounded bg-slate-200" />
+              </div>
+            ))
+          : flowers.map((flower) => {
           const qty = selectedFlowers[flower.id] || 0;
           const isSelected = qty > 0;
           const isDisabled = !flower.isMix && isMixSelected;

@@ -18,7 +18,7 @@ import { buildUniformOrderPayload } from '../domain/orderPayloadMapper';
 import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
 export function useCatalogOrder() {
-  const { addOrder, user, models, wraps, flowers, sizes, promos, storeSettings } =
+  const { addOrder, user, models, wraps, flowers, sizes, promos, storeSettings, isLoadingInitial } =
     useApp();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -308,6 +308,7 @@ export function useCatalogOrder() {
     setActiveTab,
     availableModels,
     availableWraps,
+    isLoadingInitial,
     flowers,
     sizes,
     promos,

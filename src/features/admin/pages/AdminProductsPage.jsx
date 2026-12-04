@@ -77,8 +77,8 @@ function StatusButton({ active, onClick }) {
       onClick={onClick}
       className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
         active
-          ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
-          : 'bg-rose-500/20 text-rose-500 dark:text-rose-300'
+          ? 'bg-emerald-600/15 text-emerald-800 [[data-theme=dark]_&]:text-emerald-300'
+          : 'bg-rose-600/15 text-rose-700 [[data-theme=dark]_&]:text-rose-300'
       }`}
     >
       {active ? 'Tersedia' : 'Habis'}
@@ -99,6 +99,7 @@ export default function AdminProductsPage() {
     wraps,
     flowers,
     sizes,
+    isLoadingInitial,
     addPackage,
     updatePackage,
     deletePackage,
@@ -295,6 +296,24 @@ export default function AdminProductsPage() {
       </div>
 
       <div className="admin-panel overflow-x-auto">
+        {isLoadingInitial ? (
+          <div className="space-y-3 py-2">
+            {[1, 2, 3, 4].map((n) => (
+              <div
+                key={n}
+                className="flex animate-pulse items-center gap-4 border-b border-[var(--line)] pb-3 last:border-b-0"
+              >
+                <div className="aspect-[3/4] w-12 rounded-lg bg-[var(--page)]" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-4 w-1/3 rounded bg-[var(--line)]" />
+                  <div className="h-3 w-1/2 rounded bg-[var(--line)]" />
+                </div>
+                <div className="h-6 w-20 rounded-full bg-[var(--line)]" />
+              </div>
+            ))}
+          </div>
+        ) : (
+        <>
         {section === 'paket' && (
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
@@ -472,6 +491,8 @@ export default function AdminProductsPage() {
               ))}
             </tbody>
           </table>
+        )}
+        </>
         )}
       </div>
 

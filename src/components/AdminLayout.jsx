@@ -5,6 +5,7 @@ import {
   ChevronDown,
   Globe,
   LayoutDashboard,
+  Loader2,
   LogOut,
   Menu,
   Moon,
@@ -34,6 +35,7 @@ export default function AdminLayout() {
 
   const [collapsed, setCollapsed] = useState(loadCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   const isProductsRoute = location.pathname.startsWith('/admin/produk');
   const [productsMenuOpen, setProductsMenuOpen] = useState(isProductsRoute);
 
@@ -57,10 +59,16 @@ export default function AdminLayout() {
     });
   };
 
-  const handleLogout = () => {
-    logout();
-    setMobileOpen(false);
-    navigate('/');
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    setIsLoggingOut(true);
+    try {
+      await logout();
+      setMobileOpen(false);
+      navigate('/');
+    } finally {
+      setIsLoggingOut(false);
+    }
   };
 
   const isSuperAdmin = user?.role === 'super_admin';
@@ -267,11 +275,18 @@ export default function AdminLayout() {
           <button
             type="button"
             onClick={handleLogout}
-            className="sb-link sb-logout"
+            disabled={isLoggingOut}
+            className="sb-link sb-logout disabled:cursor-not-allowed disabled:opacity-65"
             title="Keluar"
           >
-            <LogOut size={20} className="sb-icon" />
-            <span className="sb-label">Keluar</span>
+            {isLoggingOut ? (
+              <Loader2 size={20} className="sb-icon animate-spin" />
+            ) : (
+              <LogOut size={20} className="sb-icon" />
+            )}
+            <span className="sb-label">
+              {isLoggingOut ? 'Keluar...' : 'Keluar'}
+            </span>
           </button>
         </div>
       </aside>

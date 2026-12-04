@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { AppContext } from './useApp';
 import {
   ADMIN_WHATSAPP,
@@ -87,6 +87,20 @@ export function AppProvider({ children }) {
     whatsappNumber: ADMIN_WHATSAPP,
   });
   const [theme, setTheme] = useState(loadTheme);
+  const [isLoadingInitial, setIsLoadingInitial] = useState(true);
+  const [toasts, setToasts] = useState([]);
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
+
+  const showToast = useCallback((message, type = 'info') => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    setToasts((prev) => [...prev, { id, message, type }]);
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id));
+    }, 3500);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -119,6 +133,8 @@ export function AppProvider({ children }) {
         }
       } catch {
         // ignore network errors on startup
+      } finally {
+        if (active) setIsLoadingInitial(false);
       }
     }
     hydrate();
@@ -484,6 +500,9 @@ export function AppProvider({ children }) {
     if (res.ok && res.user) {
       setUser(res.user);
       saveStoredUser(res.user, res.sessionToken);
+      showToast(`Selamat datang kembali, ${res.user.username}!`, 'success');
+    } else {
+      showToast(res.message || 'Login gagal.', 'error');
     }
     return res;
   };
@@ -509,19 +528,24 @@ export function AppProvider({ children }) {
     if (res.ok && res.user) {
       setUser(res.user);
       saveStoredUser(res.user, res.sessionToken);
+      showToast(`Akun ${res.user.username} berhasil dibuat!`, 'success');
+    } else {
+      showToast(res.message || 'Pendaftaran gagal.', 'error');
     }
     return res;
   };
 
   const logout = async () => {
     const token = loadStoredToken();
-    setUser(null);
-    setUsers([]);
-    saveStoredUser(null);
     try {
       await logoutWithSupabase(token);
     } catch {
       // ignore network error during logout cleanup
+    } finally {
+      setUser(null);
+      setUsers([]);
+      saveStoredUser(null);
+      showToast('Anda berhasil keluar dari akun.', 'info');
     }
   };
 
@@ -624,6 +648,10 @@ export function AppProvider({ children }) {
     customerOrders,
     activeCartCount,
     activeAdminCount,
+    isLoadingInitial,
+    toasts,
+    showToast,
+    dismissToast,
     theme,
     toggleTheme,
     login,
