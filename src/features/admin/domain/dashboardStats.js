@@ -80,6 +80,72 @@ export function calculateRevenueAndAverage(orders) {
   return { totalRevenue, averageOrderValue };
 }
 
+export function buildTopPackages(orders, packages = []) {
+  const validOrders = orders.filter((o) => o.status !== 'Dibatalkan');
+  const list = packages
+    .map((pkg) => {
+      const pkgFlowers = Array.isArray(pkg.jenisBunga)
+        ? pkg.jenisBunga
+        : ['Mix Bebas'];
+      const count = validOrders.filter((o) => {
+        const orderStyle = o.style || o.modelName;
+        const orderWrap = o.wrap || o.wrapName;
+        const orderSize = o.size || o.sizeId;
+        const orderFlowers = Array.isArray(o.jenis_bunga)
+          ? o.jenis_bunga
+          : [o.flowersSummary || 'Mix Bebas'];
+        return (
+          orderStyle === pkg.style &&
+          orderWrap === pkg.wrapName &&
+          orderSize === pkg.sizeTier &&
+          pkgFlowers.every((b) => orderFlowers.includes(b))
+        );
+      }).length;
+      return { name: pkg.name, count };
+    })
+    .sort((a, b) => b.count - a.count);
+
+  const top = list.slice(0, 5);
+  const maxCount = Math.max(1, ...top.map((i) => i.count));
+  return top.map((item) => ({
+    ...item,
+    pct: item.count > 0 ? Math.round((item.count / maxCount) * 100) : 0,
+  }));
+}
+
+export function buildTopFlowers(orders, flowers = []) {
+  const counts = new Map();
+  orders
+    .filter((o) => o.status !== 'Dibatalkan')
+    .forEach((o) => {
+      const list = Array.isArray(o.jenis_bunga)
+        ? o.jenis_bunga
+        : String(o.flowersSummary || 'Mix Bebas')
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
+      list.forEach((name) => {
+        counts.set(name, (counts.get(name) || 0) + 1);
+      });
+    });
+
+  const flowerNames =
+    flowers.length > 0
+      ? flowers.map((f) => f.name)
+      : Array.from(counts.keys());
+
+  const list = Array.from(new Set([...flowerNames, ...counts.keys()]))
+    .map((name) => ({ name, count: counts.get(name) || 0 }))
+    .sort((a, b) => b.count - a.count);
+
+  const top = list.slice(0, 5);
+  const maxCount = Math.max(1, ...top.map((i) => i.count));
+  return top.map((item) => ({
+    ...item,
+    pct: item.count > 0 ? Math.round((item.count / maxCount) * 100) : 0,
+  }));
+}
+
 export function buildTopModels(orders, bouquetModels) {
   const counts = new Map();
   orders.forEach((o) => {
