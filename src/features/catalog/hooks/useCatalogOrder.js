@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { SIZE_OPTIONS } from '../../../data/mockData';
 import { useApp } from '../../../context/useApp';
 import {
   DEFAULT_PICKUP_DATE,
@@ -15,10 +14,11 @@ import {
   calculatePromoDiscount,
   validateOrderPricing,
 } from '../domain/pricingRules';
+import { buildUniformOrderPayload } from '../domain/orderPayloadMapper';
 import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
 export function useCatalogOrder() {
-  const { addOrder, user, models, wraps, flowers, promos, storeSettings } =
+  const { addOrder, user, models, wraps, flowers, sizes, promos, storeSettings } =
     useApp();
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -74,8 +74,18 @@ export function useCatalogOrder() {
   );
 
   const selectedSize = useMemo(
-    () => SIZE_OPTIONS.find((s) => s.id === selectedSizeId) || SIZE_OPTIONS[1],
-    [selectedSizeId]
+    () =>
+      sizes.find((s) => s.id === selectedSizeId) ||
+      sizes[0] || {
+        id: selectedSizeId,
+        label: selectedSizeId,
+        name: selectedSizeId,
+        priceDelta: 0,
+        minStems: 0,
+        maxStems: null,
+        detail: '',
+      },
+    [sizes, selectedSizeId]
   );
 
   const parsedBudget = Number(customBudget) || 0;
@@ -124,15 +134,6 @@ export function useCatalogOrder() {
     totalSelectedStems,
   ]);
 
-  const flowersSummaryText = useMemo(() => {
-    if (isMixSelected || selectedFlowerItems.length === 0) {
-      return 'Mix Bebas (Dipercayakan ke florist)';
-    }
-    return selectedFlowerItems
-      .map((f) => `${f.qty} tangkai ${f.name}`)
-      .join(', ');
-  }, [isMixSelected, selectedFlowerItems]);
-
   const pricingValidationMessage = useMemo(
     () =>
       validateOrderPricing({
@@ -161,10 +162,10 @@ export function useCatalogOrder() {
     () =>
       appliedPromoCode
         ? promos.find(
-            (p) =>
-              p.isActive &&
-              p.code.toUpperCase() === appliedPromoCode.toUpperCase()
-          ) || null
+          (p) =>
+            p.isActive &&
+            p.code.toUpperCase() === appliedPromoCode.toUpperCase()
+        ) || null
         : null,
     [appliedPromoCode, promos]
   );
@@ -259,22 +260,23 @@ export function useCatalogOrder() {
       return;
     }
 
-    const newOrder = addOrder({
+    const flowerNames =
+      selectedFlowerItems.length > 0
+        ? selectedFlowerItems.map((item) => item.name)
+        : ['Mix Bebas'];
+
+    const payload = buildUniformOrderPayload({
       customerName: user?.username || 'Pelanggan Sreang',
       customerPhone: user?.phone || '081234567890',
+      style: selectedModel.name,
       modelId: selectedModel.id,
-      modelName: selectedModel.name,
+      wrap: selectedWrap.name,
       wrapId: selectedWrap.id,
-      wrapName: selectedWrap.name,
+      size: pricingMode === 'standard' ? selectedSize.id : null,
+      jenis_bunga: flowerNames,
       selectedFlowers: selectedFlowerItems,
-      flowersSummary: flowersSummaryText,
       arrangementNote: arrangementSummary?.text || null,
       pricingMode,
-      sizeId: pricingMode === 'standard' ? selectedSize.id : null,
-      sizeLabel:
-        pricingMode === 'standard'
-          ? `Size ${selectedSize.label}`
-          : 'Custom Budget',
       customBudget: pricingMode === 'budget' ? parsedBudget : null,
       subtotal,
       promoCode: discountAmount > 0 ? appliedPromo?.code : null,
@@ -284,6 +286,8 @@ export function useCatalogOrder() {
       pickupTime,
       notes,
     });
+
+    const newOrder = addOrder(payload);
 
     const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, newOrder);
     setLastCreatedOrder({ order: newOrder, waUrl });
@@ -296,6 +300,7 @@ export function useCatalogOrder() {
     availableModels,
     availableWraps,
     flowers,
+    sizes,
     promos,
     selectedModelId,
     setSelectedModelId,

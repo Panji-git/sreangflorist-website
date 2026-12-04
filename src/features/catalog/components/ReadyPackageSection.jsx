@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Calendar, Check, MessageCircle } from 'lucide-react';
-import BouquetIllustration from '../../../components/BouquetIllustration';
+import { Calendar, Check, Image as ImageIcon, MessageCircle } from 'lucide-react';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import { useReadyPackageOrder } from '../hooks/useReadyPackageOrder';
 
@@ -47,11 +46,7 @@ export default function ReadyPackageSection() {
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <BouquetIllustration
-                    petalColor={item.petalColor}
-                    accentColor={item.accentColor}
-                    size={125}
-                  />
+                  <ImageIcon size={34} className="text-sreang-muted/40" />
                 )}
                 {item.popular && (
                   <span className="absolute right-2.5 top-2.5 rounded-full bg-sreang-yellow px-2.5 py-0.5 text-[11px] font-bold text-sreang-ink">

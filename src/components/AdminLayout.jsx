@@ -52,6 +52,7 @@ export default function AdminLayout() {
     navigate('/');
   };
 
+  const isSuperAdmin = user?.role === 'super_admin';
   const shellClass = [
     'admin-shell',
     collapsed ? 'is-collapsed' : '',
@@ -132,17 +133,19 @@ export default function AdminLayout() {
                   <span className="sb-label">Produk</span>
                 </NavLink>
               </li>
-              <li>
-                <NavLink
-                  to="/admin/pelanggan"
-                  onClick={() => setMobileOpen(false)}
-                  title="Pelanggan"
-                  className={linkClass}
-                >
-                  <Users size={20} className="sb-icon" />
-                  <span className="sb-label">Pelanggan</span>
-                </NavLink>
-              </li>
+              {isSuperAdmin && (
+                <li>
+                  <NavLink
+                    to="/admin/pelanggan"
+                    onClick={() => setMobileOpen(false)}
+                    title="Pelanggan"
+                    className={linkClass}
+                  >
+                    <Users size={20} className="sb-icon" />
+                    <span className="sb-label">Pelanggan</span>
+                  </NavLink>
+                </li>
+              )}
               <li>
                 <NavLink
                   to="/admin/promo"
@@ -160,17 +163,19 @@ export default function AdminLayout() {
           <div className="sb-group">
             <h2>Lainnya</h2>
             <ul>
-              <li>
-                <NavLink
-                  to="/admin/history"
-                  onClick={() => setMobileOpen(false)}
-                  title="Laporan"
-                  className={linkClass}
-                >
-                  <BarChart3 size={20} className="sb-icon" />
-                  <span className="sb-label">Laporan</span>
-                </NavLink>
-              </li>
+              {isSuperAdmin && (
+                <li>
+                  <NavLink
+                    to="/admin/history"
+                    onClick={() => setMobileOpen(false)}
+                    title="Laporan"
+                    className={linkClass}
+                  >
+                    <BarChart3 size={20} className="sb-icon" />
+                    <span className="sb-label">Laporan</span>
+                  </NavLink>
+                </li>
+              )}
               <li>
                 <NavLink
                   to="/admin/pengaturan"

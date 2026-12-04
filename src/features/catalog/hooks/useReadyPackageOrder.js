@@ -6,6 +6,10 @@ import {
 } from '../../../shared/constants/orderConstants';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import { calculatePromoDiscount } from '../domain/pricingRules';
+import {
+  buildUniformOrderPayload,
+  resolvePackageMapping,
+} from '../domain/orderPayloadMapper';
 import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
 export function useReadyPackageOrder() {
@@ -42,10 +46,10 @@ export function useReadyPackageOrder() {
     () =>
       appliedPromoCode
         ? promos.find(
-            (p) =>
-              p.isActive &&
-              p.code.toUpperCase() === appliedPromoCode.toUpperCase()
-          ) || null
+          (p) =>
+            p.isActive &&
+            p.code.toUpperCase() === appliedPromoCode.toUpperCase()
+        ) || null
         : null,
     [appliedPromoCode, promos]
   );
@@ -117,19 +121,24 @@ export function useReadyPackageOrder() {
       return;
     }
 
-    const newOrder = addOrder({
+    const mapped = resolvePackageMapping(selectedPackage);
+    const payload = buildUniformOrderPayload({
       customerName: user?.username || 'Pelanggan Sreang',
       customerPhone: user?.phone || '081234567890',
-      modelId: selectedPackage.id,
-      modelName: selectedPackage.name,
-      wrapId: selectedPackage.id,
-      wrapName: selectedPackage.wrapName,
-      flowersSummary: `Paket ${selectedPackage.name}`,
-      arrangementNote: 'Paket jadi siap rangkai sesuai standar Sreang Florist',
-      pricingMode: 'package',
-      sizeId: null,
-      sizeLabel: 'Paket Siap Pilih',
-      customBudget: null,
+      style: mapped.style,
+      modelId: mapped.modelId,
+      wrap: mapped.wrap,
+      wrapId: mapped.wrapId,
+      size: mapped.size,
+      jenis_bunga: mapped.jenis_bunga,
+      selectedFlowers: mapped.jenis_bunga.map((name) => ({
+        name,
+        qty: 1,
+        pricePerStem: 0,
+        subtotal: 0,
+      })),
+      arrangementNote: 'Rangkaian standar Sreang Florist',
+      pricingMode: 'standard',
       subtotal,
       promoCode: discountAmount > 0 ? appliedPromo?.code : null,
       discountAmount,
@@ -138,6 +147,8 @@ export function useReadyPackageOrder() {
       pickupTime,
       notes,
     });
+
+    const newOrder = addOrder(payload);
 
     const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, newOrder);
     setLastCreatedOrder({ order: newOrder, waUrl });

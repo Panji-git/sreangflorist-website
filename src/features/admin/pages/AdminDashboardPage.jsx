@@ -6,7 +6,7 @@ import { ACTIVE_ORDER_STATUSES, BOUQUET_MODELS, WRAP_OPTIONS } from '../../../da
 import { formatRupiah } from '../../../shared/utils/formatters';
 import OrderStatusBadge from '../../../components/OrderStatusBadge';
 import {
-  WEEKLY_SALES_SEED,
+  buildWeeklySales,
   buildDonutSegments,
   buildPricingSplit,
   buildStatusBreakdown,
@@ -27,14 +27,16 @@ export default function AdminDashboardPage() {
     [orders]
   );
 
+  const weeklySales = useMemo(() => buildWeeklySales(orders), [orders]);
+
   const weeklyTotal = useMemo(
-    () => WEEKLY_SALES_SEED.reduce((sum, d) => sum + d.amount, 0),
-    []
+    () => weeklySales.reduce((sum, d) => sum + d.amount, 0),
+    [weeklySales]
   );
 
   const maxWeeklyAmount = useMemo(
-    () => Math.max(...WEEKLY_SALES_SEED.map((d) => d.amount)),
-    []
+    () => Math.max(1, ...weeklySales.map((d) => d.amount)),
+    [weeklySales]
   );
 
   const topModels = useMemo(
@@ -107,12 +109,12 @@ export default function AdminDashboardPage() {
           </div>
 
           <div className="grid h-48 grid-cols-7 items-end gap-2.5 pt-4">
-            {WEEKLY_SALES_SEED.map((item) => {
-              const heightPct = Math.max(
-                14,
-                Math.round((item.amount / maxWeeklyAmount) * 100)
-              );
-              const isPeak = item.amount === maxWeeklyAmount;
+            {weeklySales.map((item) => {
+              const heightPct =
+                item.amount > 0
+                  ? Math.max(14, Math.round((item.amount / maxWeeklyAmount) * 100))
+                  : 4;
+              const isPeak = item.amount > 0 && item.amount === maxWeeklyAmount;
               return (
                 <div
                   key={item.day}

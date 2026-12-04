@@ -1,8 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Check, MessageCircle, Calendar } from 'lucide-react';
-import { SIZE_OPTIONS } from '../data/mockData';
+import { Check, MessageCircle, Calendar, Image as ImageIcon } from 'lucide-react';
 import { formatRupiah } from '../shared/utils/formatters';
-import BouquetIllustration from '../components/BouquetIllustration';
 import RupiahInput from '../components/RupiahInput';
 import {
   ArrangementSummaryCard,
@@ -87,12 +85,7 @@ export default function CatalogPage() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <BouquetIllustration
-                            petalColor={model.petalColor}
-                            accentColor={model.accentColor}
-                            wrapColor={order.selectedWrap.swatch}
-                            size={112}
-                          />
+                          <ImageIcon size={32} className="text-sreang-muted/40" />
                         )}
                         {active && (
                           <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
@@ -137,13 +130,7 @@ export default function CatalogPage() {
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <span
-                            className="grid h-16 w-16 place-items-center rounded-2xl border-2 shadow-xs"
-                            style={{
-                              backgroundColor: wrap.swatch,
-                              borderColor: wrap.border,
-                            }}
-                          />
+                          <ImageIcon size={30} className="text-sreang-muted/40" />
                         )}
                         {active && (
                           <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
@@ -207,8 +194,13 @@ export default function CatalogPage() {
               </div>
 
               {order.pricingMode === 'standard' ? (
+                order.sizes.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-sreang-yellow bg-white p-6 text-center text-xs text-sreang-muted">
+                    Data ukuran buket belum tersedia dari backend.
+                  </div>
+                ) : (
                 <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
-                  {SIZE_OPTIONS.map((size) => {
+                  {order.sizes.map((size) => {
                     const active = size.id === order.selectedSizeId;
                     return (
                       <button
@@ -241,6 +233,7 @@ export default function CatalogPage() {
                     );
                   })}
                 </div>
+                )
               ) : (
                 <div className="max-w-md rounded-2xl border border-sreang-yellow bg-white p-5">
                   <label

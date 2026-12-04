@@ -1,5 +1,5 @@
 export {
-  WEEKLY_SALES_SEED,
+  buildWeeklySales,
   calculateRevenueAndAverage,
   buildTopModels,
   buildStatusBreakdown,

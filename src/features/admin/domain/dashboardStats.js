@@ -1,12 +1,19 @@
-export const WEEKLY_SALES_SEED = [
-  { day: 'Sen', amount: 320000, orders: 4 },
-  { day: 'Sel', amount: 450000, orders: 5 },
-  { day: 'Rab', amount: 280000, orders: 3 },
-  { day: 'Kam', amount: 520000, orders: 6 },
-  { day: 'Jum', amount: 610000, orders: 7 },
-  { day: 'Sab', amount: 890000, orders: 10 },
-  { day: 'Min', amount: 740000, orders: 8 },
-];
+const WEEK_DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+
+export function buildWeeklySales(orders) {
+  const buckets = WEEK_DAYS.map((day) => ({ day, amount: 0, orders: 0 }));
+  orders
+    .filter((o) => o.status !== 'Dibatalkan')
+    .forEach((o) => {
+      const date = o.createdAt ? new Date(o.createdAt) : null;
+      if (!date || Number.isNaN(date.getTime())) return;
+      const jsDay = date.getDay(); // 0=Min, 1=Sen .. 6=Sab
+      const idx = jsDay === 0 ? 6 : jsDay - 1;
+      buckets[idx].amount += Number(o.totalPrice || 0);
+      buckets[idx].orders += 1;
+    });
+  return buckets;
+}
 
 export const STATUS_CHART_COLORS = {
   'Menunggu Konfirmasi': '#f2c230',

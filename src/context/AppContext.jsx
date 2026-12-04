@@ -3,9 +3,6 @@ import { AppContext } from './useApp';
 import {
   ADMIN_WHATSAPP,
   FLOWER_OPTIONS,
-  INITIAL_ORDERS,
-  INITIAL_PROMOS,
-  MOCK_USERS,
   ACTIVE_ORDER_STATUSES,
   BOUQUET_MODELS,
   READY_PACKAGES,
@@ -14,6 +11,7 @@ import {
 } from '../data/mockData';
 import { normalizePhone } from '../shared/utils/formatters';
 import { runCircularThemeTransition } from '../shared/utils/themeTransition';
+import { supabase } from '../src/lib/supabase';
 
 function loadTheme() {
   try {
@@ -24,9 +22,9 @@ function loadTheme() {
 }
 
 export function AppProvider({ children }) {
-  const [users, setUsers] = useState(MOCK_USERS);
+  const [users, setUsers] = useState([]);
   const [user, setUser] = useState(null);
-  const [orders, setOrders] = useState(INITIAL_ORDERS);
+  const [orders, setOrders] = useState([]);
   const [models, setModels] = useState(
     BOUQUET_MODELS.map((m) => ({ ...m, isAvailable: m.isAvailable ?? true }))
   );
@@ -37,7 +35,8 @@ export function AppProvider({ children }) {
     READY_PACKAGES.map((p) => ({ ...p, isAvailable: p.isAvailable ?? true }))
   );
   const [flowers] = useState(FLOWER_OPTIONS);
-  const [promos, setPromos] = useState(INITIAL_PROMOS);
+  const [sizes, setSizes] = useState([]);
+  const [promos, setPromos] = useState([]);
   const [storeSettings, setStoreSettings] = useState({
     ...STORE_INFO,
     whatsappNumber: ADMIN_WHATSAPP,
@@ -154,6 +153,37 @@ export function AppProvider({ children }) {
   const deletePromo = (promoId) => {
     setPromos((prev) => prev.filter((p) => p.id !== promoId));
   };
+
+  useEffect(() => {
+    let active = true;
+    async function loadSizes() {
+      try {
+        const { data, error } = await supabase
+          .from('sizes')
+          .select('id, label, name, price_delta, min_stems, max_stems, detail')
+          .order('price_delta', { ascending: true });
+        if (!error && Array.isArray(data) && active) {
+          setSizes(
+            data.map((row) => ({
+              id: row.id,
+              label: row.label,
+              name: row.name,
+              priceDelta: Number(row.price_delta) || 0,
+              minStems: Number(row.min_stems) || 0,
+              maxStems: row.max_stems != null ? Number(row.max_stems) : null,
+              detail: row.detail || '',
+            }))
+          );
+        }
+      } catch {
+        // ignore fetch error when backend is not connected
+      }
+    }
+    loadSizes();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -309,9 +339,7 @@ export function AppProvider({ children }) {
           o.customerName.toLowerCase() === user.username.toLowerCase()
       );
     }
-    return orders.filter(
-      (o) => o.customerName === 'Nadia Saraswati' || o.customerName === 'Pelanggan Tamu'
-    );
+    return orders.filter((o) => o.customerName === 'Pelanggan Tamu');
   }, [orders, user]);
 
   const activeCartCount = useMemo(
@@ -339,6 +367,7 @@ export function AppProvider({ children }) {
     wraps,
     packages,
     flowers,
+    sizes,
     promos,
     storeSettings,
     customerOrders,

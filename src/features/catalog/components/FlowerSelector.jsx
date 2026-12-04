@@ -1,7 +1,5 @@
-import { Check, Minus, Plus } from 'lucide-react';
+import { Check, Image as ImageIcon, Minus, Plus } from 'lucide-react';
 import { formatRupiah } from '../../../shared/utils/formatters';
-
-const LIGHT_SWATCHES = new Set(['#F8FAFC', '#F1F5F9', '#FDE047', '#FACC15']);
 
 export default function FlowerSelector({
   flowers,
@@ -70,21 +68,7 @@ export default function FlowerSelector({
                         className="h-full w-full object-cover"
                       />
                     ) : (
-                      <span
-                        className="grid h-14 w-14 place-items-center rounded-full border border-slate-200 shadow-xs"
-                        style={{ backgroundColor: flower.color }}
-                      >
-                        {isSelected && (
-                          <Check
-                            size={18}
-                            className={
-                              LIGHT_SWATCHES.has(flower.color)
-                                ? 'text-sreang-green'
-                                : 'text-white'
-                            }
-                          />
-                        )}
-                      </span>
+                      <ImageIcon size={28} className="text-sreang-muted/40" />
                     )}
                     {isSelected && (
                       <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2 py-0.5 text-[10px] font-semibold text-white">

@@ -123,9 +123,11 @@ export default function AdminCustomersPage() {
                       <td className="px-4 py-3.5">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                            u.role === 'admin'
-                              ? 'bg-[#f2c230]/20 text-[var(--sb-highlight)]'
-                              : 'bg-[#86c8b0]/20 text-[#86c8b0]'
+                            u.role === 'super_admin'
+                              ? 'bg-purple-500/20 text-purple-400'
+                              : u.role === 'admin'
+                                ? 'bg-[#f2c230]/20 text-[var(--sb-highlight)]'
+                                : 'bg-[#86c8b0]/20 text-[#86c8b0]'
                           }`}
                         >
                           {u.role}
@@ -261,6 +263,7 @@ export default function AdminCustomersPage() {
                 >
                   <option value="customer">customer</option>
                   <option value="admin">admin</option>
+                  <option value="super_admin">super_admin</option>
                 </select>
               </div>
 

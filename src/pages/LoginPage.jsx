@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, User, ShieldCheck } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useApp } from '../context/useApp';
 
@@ -8,7 +8,7 @@ const inputClass =
   'w-full rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm text-sreang-ink placeholder:text-slate-400 focus:border-sreang-yellow focus:outline-none focus:ring-2 focus:ring-sreang-yellow/35';
 
 export default function LoginPage() {
-  const { login, simulateLogin } = useApp();
+  const { login } = useApp();
   const navigate = useNavigate();
 
   const [identifier, setIdentifier] = useState('');
@@ -30,12 +30,8 @@ export default function LoginPage() {
       return;
     }
 
-    navigate(res.user.role === 'admin' ? '/admin/orders' : '/');
-  };
-
-  const handleSimulate = (role) => {
-    const loggedInUser = simulateLogin(role);
-    navigate(loggedInUser.role === 'admin' ? '/admin/orders' : '/');
+    const isStaff = res.user.role === 'admin' || res.user.role === 'super_admin';
+    navigate(isStaff ? '/admin/orders' : '/');
   };
 
   return (
@@ -109,31 +105,6 @@ export default function LoginPage() {
           Masuk ke Akun
         </button>
       </form>
-
-      {/* Simulasi Pengujian UI */}
-      <div className="mt-5 border-t border-white/20 pt-4">
-        <p className="mb-2.5 text-center text-[11px] text-white/75">
-          Mode Simulasi Pengujian UI:
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => handleSimulate('customer')}
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-sreang-yellow px-3 py-2 text-xs font-semibold text-sreang-ink transition hover:brightness-95"
-          >
-            <User size={14} />
-            Login Customer
-          </button>
-          <button
-            type="button"
-            onClick={() => handleSimulate('admin')}
-            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/30 bg-white/15 px-3 py-2 text-xs font-semibold text-white transition hover:bg-white/25"
-          >
-            <ShieldCheck size={14} />
-            Login Admin
-          </button>
-        </div>
-      </div>
 
       <p className="mt-4 text-center text-xs text-white/80">
         Belum memiliki akun Sreang?{' '}

@@ -8,6 +8,7 @@ import {
   useLocation,
 } from 'react-router-dom';
 import { AppProvider } from './context/AppContext';
+import { useApp } from './context/useApp';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import AdminLayout from './components/AdminLayout';
@@ -56,6 +57,17 @@ function ScrollToTop() {
   return null;
 }
 
+function RequireRole({ allowedRoles, fallback = '/admin/orders', children }) {
+  const { user } = useApp();
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (!allowedRoles.includes(user.role)) {
+    return <Navigate to={fallback} replace />;
+  }
+  return children || <Outlet />;
+}
+
 export default function App() {
   return (
     <AppProvider>
@@ -72,14 +84,34 @@ export default function App() {
             <Route path="/reset-password" element={<ResetPasswordPage />} />
           </Route>
 
-          <Route element={<AdminLayout />}>
+          <Route
+            element={
+              <RequireRole allowedRoles={['admin', 'super_admin']} fallback="/">
+                <AdminLayout />
+              </RequireRole>
+            }
+          >
             <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="/admin/orders" element={<AdminOrdersPage />} />
             <Route path="/admin/produk" element={<AdminProductsPage />} />
-            <Route path="/admin/pelanggan" element={<AdminCustomersPage />} />
+            <Route
+              path="/admin/pelanggan"
+              element={
+                <RequireRole allowedRoles={['super_admin']} fallback="/admin/orders">
+                  <AdminCustomersPage />
+                </RequireRole>
+              }
+            />
             <Route path="/admin/promo" element={<AdminPromoPage />} />
-            <Route path="/admin/history" element={<AdminHistoryPage />} />
+            <Route
+              path="/admin/history"
+              element={
+                <RequireRole allowedRoles={['super_admin']} fallback="/admin/orders">
+                  <AdminHistoryPage />
+                </RequireRole>
+              }
+            />
             <Route path="/admin/pengaturan" element={<AdminSettingsPage />} />
           </Route>
 
