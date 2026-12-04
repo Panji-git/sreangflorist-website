@@ -134,18 +134,36 @@ export default function Navbar() {
         </button>
         {user ? (
           <>
-            <div className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3.5">
-              <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-bold text-sreang-green">
-                {user.initials}
-              </span>
-              <div className="leading-tight">
-                <div className="text-xs font-semibold">{user.username}</div>
-                <div className="flex items-center gap-1 text-[11px] text-sreang-yellow">
-                  {isAdmin && <ShieldCheck size={11} />}
-                  {isAdmin ? 'Admin' : 'Customer'}
+            {isAdmin ? (
+              <Link
+                to="/admin/dashboard"
+                title="Kembali ke Dashboard Admin"
+                className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3.5 transition hover:bg-white/25"
+              >
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-bold text-sreang-green">
+                  {user.initials}
+                </span>
+                <div className="leading-tight">
+                  <div className="text-xs font-semibold">{user.username}</div>
+                  <div className="flex items-center gap-1 text-[11px] text-sreang-yellow">
+                    <ShieldCheck size={11} />
+                    {user.role === 'super_admin' ? 'Super Admin' : 'Admin'} • Dashboard
+                  </div>
+                </div>
+              </Link>
+            ) : (
+              <div className="flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1.5 pr-3.5">
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-white text-xs font-bold text-sreang-green">
+                  {user.initials}
+                </span>
+                <div className="leading-tight">
+                  <div className="text-xs font-semibold">{user.username}</div>
+                  <div className="flex items-center gap-1 text-[11px] text-sreang-yellow">
+                    Customer
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
             <button
               type="button"
               onClick={handleLogout}
@@ -242,19 +260,31 @@ export default function Navbar() {
     )
   }
 
-  <div className="mt-2 flex gap-2.5 border-t border-white/15 pt-3">
+  <div className="mt-2 flex flex-col gap-2.5 border-t border-white/15 pt-3">
     {user ? (
-      <button
-        type="button"
-        onClick={handleLogout}
-        disabled={isLoggingOut}
-        className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sreang-yellow px-4 py-2.5 text-sm font-semibold text-sreang-ink disabled:cursor-not-allowed disabled:opacity-65"
-      >
-        {isLoggingOut && <Loader2 size={16} className="animate-spin" />}
-        {isLoggingOut ? 'Keluar...' : `Keluar (${user.username})`}
-      </button>
-    ) : (
       <>
+        {isAdmin && (
+          <Link
+            to="/admin/dashboard"
+            onClick={() => setMenuOpen(false)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-white/40 bg-white/15 px-4 py-2.5 text-sm font-semibold text-white"
+          >
+            <ShieldCheck size={16} />
+            Kembali ke Dashboard
+          </Link>
+        )}
+        <button
+          type="button"
+          onClick={handleLogout}
+          disabled={isLoggingOut}
+          className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sreang-yellow px-4 py-2.5 text-sm font-semibold text-sreang-ink disabled:cursor-not-allowed disabled:opacity-65"
+        >
+          {isLoggingOut && <Loader2 size={16} className="animate-spin" />}
+          {isLoggingOut ? 'Keluar...' : `Keluar (${user.username})`}
+        </button>
+      </>
+    ) : (
+      <div className="flex gap-2.5">
         <Link
           to="/login"
           onClick={() => setMenuOpen(false)}
@@ -269,7 +299,7 @@ export default function Navbar() {
         >
           Daftar
         </Link>
-      </>
+      </div>
     )}
   </div>
         </div >
