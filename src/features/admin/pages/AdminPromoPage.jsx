@@ -3,6 +3,7 @@ import { Pencil, Trash2, X } from 'lucide-react';
 import { useApp } from '../../../context/useApp';
 import { formatRupiah, parseDigits } from '../../../shared/utils/formatters';
 import ConfirmModal from '../../../components/ConfirmModal';
+import CustomSelect from '../../../components/CustomSelect';
 import RupiahInput from '../../../components/RupiahInput';
 
 const EMPTY_PROMO = {
@@ -218,16 +219,17 @@ export default function AdminPromoPage() {
                   <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
                     Tipe Potongan
                   </label>
-                  <select
-                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                  <CustomSelect
+                    ariaLabel="Tipe Potongan"
                     value={promoForm.discountType}
-                    onChange={(e) =>
-                      setPromoForm((p) => ({ ...p, discountType: e.target.value }))
+                    onChange={(val) =>
+                      setPromoForm((p) => ({ ...p, discountType: val }))
                     }
-                  >
-                    <option value="nominal">Nominal (Rp)</option>
-                    <option value="percent">Persentase (%)</option>
-                  </select>
+                    options={[
+                      { value: 'nominal', label: 'Nominal (Rp)' },
+                      { value: 'percent', label: 'Persentase (%)' },
+                    ]}
+                  />
                 </div>
 
                 <div>

@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, TrendingDown, TrendingUp } from 'lucide-react';
 import { useApp } from '../../../context/useApp';
-import { ACTIVE_ORDER_STATUSES, BOUQUET_MODELS, WRAP_OPTIONS } from '../../../data/mockData';
+import { ACTIVE_ORDER_STATUSES, WRAP_OPTIONS } from '../../../data/mockData';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import OrderStatusBadge from '../../../components/OrderStatusBadge';
 import {
@@ -11,12 +11,13 @@ import {
   buildDonutSegments,
   buildPricingSplit,
   buildStatusBreakdown,
-  buildTopModels,
+  buildTopFlowers,
+  buildTopPackages,
   calculateRevenueAndAverage,
 } from '../domain/dashboardStats';
 
 export default function AdminDashboardPage() {
-  const { orders } = useApp();
+  const { orders, packages, flowers } = useApp();
 
   const activeCount = useMemo(
     () => orders.filter((o) => ACTIVE_ORDER_STATUSES.includes(o.status)).length,
@@ -41,9 +42,13 @@ export default function AdminDashboardPage() {
     [weeklySales]
   );
 
-  const topModels = useMemo(
-    () => buildTopModels(orders, BOUQUET_MODELS),
-    [orders]
+  const topPackages = useMemo(
+    () => buildTopPackages(orders, packages),
+    [orders, packages]
+  );
+  const topFlowers = useMemo(
+    () => buildTopFlowers(orders, flowers),
+    [orders, flowers]
   );
   const statusBreakdown = useMemo(() => buildStatusBreakdown(orders), [orders]);
   const donutSegments = useMemo(
@@ -226,28 +231,58 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Row 2 Charts */}
-      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-2">
+      <div className="mb-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
         <div className="admin-panel">
           <h2 className="mb-4 text-base font-bold text-[var(--ink)]">
-            Model Buket Terlaris
+            Paket Jadi Terlaris
           </h2>
           <div className="flex flex-col gap-3.5">
-            {topModels.map((model, idx) => (
-              <div key={model.name}>
-                <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-semibold text-[var(--ink)]">
-                    {model.name}
+            {topPackages.map((pkg, idx) => (
+              <div key={pkg.name}>
+                <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+                  <span className="truncate font-semibold text-[var(--ink)]">
+                    {pkg.name}
                   </span>
-                  <span className="text-[var(--ink-muted)]">
-                    {model.count} pesanan
+                  <span className="shrink-0 text-[var(--ink-muted)]">
+                    {pkg.count} pesanan
                   </span>
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--page)]">
                   <div
                     className="h-full rounded-full transition-all duration-300"
                     style={{
-                      width: `${Math.max(8, model.pct)}%`,
-                      backgroundColor: idx === 0 ? '#f2c230' : '#86c8b0',
+                      width: `${Math.max(pkg.count > 0 ? 8 : 4, pkg.pct)}%`,
+                      backgroundColor: idx === 0 && pkg.count > 0 ? '#f2c230' : '#86c8b0',
+                    }}
+                  />
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="admin-panel">
+          <h2 className="mb-4 text-base font-bold text-[var(--ink)]">
+            Jenis Bunga Terlaris
+          </h2>
+          <div className="flex flex-col gap-3.5">
+            {topFlowers.map((flower, idx) => (
+              <div key={flower.name}>
+                <div className="mb-1.5 flex items-center justify-between gap-2 text-xs">
+                  <span className="truncate font-semibold text-[var(--ink)]">
+                    {flower.name}
+                  </span>
+                  <span className="shrink-0 text-[var(--ink-muted)]">
+                    {flower.count} pesanan
+                  </span>
+                </div>
+                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--page)]">
+                  <div
+                    className="h-full rounded-full transition-all duration-300"
+                    style={{
+                      width: `${Math.max(flower.count > 0 ? 8 : 4, flower.pct)}%`,
+                      backgroundColor:
+                        idx === 0 && flower.count > 0 ? '#f2c230' : '#86c8b0',
                     }}
                   />
                 </div>

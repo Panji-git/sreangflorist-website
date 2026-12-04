@@ -3,6 +3,7 @@ import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from '../../../context/useApp';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import ConfirmModal from '../../../components/ConfirmModal';
+import CustomSelect from '../../../components/CustomSelect';
 import { aggregateCustomerStats } from '../domain/dashboardStats';
 
 export default function AdminCustomersPage() {
@@ -305,17 +306,16 @@ export default function AdminCustomersPage() {
                 <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
                   Role Akun
                 </label>
-                <select
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                <CustomSelect
+                  ariaLabel="Role Akun"
                   value={formState.role}
-                  onChange={(e) =>
-                    setFormState((p) => ({ ...p, role: e.target.value }))
-                  }
-                >
-                  <option value="customer">customer</option>
-                  <option value="admin">admin</option>
-                  <option value="super_admin">super_admin</option>
-                </select>
+                  onChange={(val) => setFormState((p) => ({ ...p, role: val }))}
+                  options={[
+                    { value: 'customer', label: 'customer' },
+                    { value: 'admin', label: 'admin' },
+                    { value: 'super_admin', label: 'super_admin' },
+                  ]}
+                />
               </div>
 
               <div>

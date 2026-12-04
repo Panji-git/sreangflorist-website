@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, ArrowLeft, FileSpreadsheet, RotateCcw } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Download, FileSpreadsheet, RotateCcw } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
   HISTORY_ORDER_STATUSES,
@@ -14,6 +14,18 @@ export default function AdminHistoryPage() {
   const { orders } = useApp();
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [exportMenuOpen, setExportMenuOpen] = useState(false);
+  const exportMenuRef = useRef(null);
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (exportMenuRef.current && !exportMenuRef.current.contains(e.target)) {
+        setExportMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
 
   const historyOrders = useMemo(() => {
     return orders.filter((order) => {
@@ -35,10 +47,12 @@ export default function AdminHistoryPage() {
 
   const handleExportCSV = () => {
     exportOrdersToCsv(historyOrders);
+    setExportMenuOpen(false);
   };
 
   const handleExportExcel = () => {
     exportOrdersToExcel(historyOrders);
+    setExportMenuOpen(false);
   };
 
   return (
@@ -61,24 +75,43 @@ export default function AdminHistoryPage() {
             <ArrowLeft size={16} />
             List Pesanan
           </Link>
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            disabled={historyOrders.length === 0}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[#f2c230] disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <Download size={16} />
-            Export CSV
-          </button>
-          <button
-            type="button"
-            onClick={handleExportExcel}
-            disabled={historyOrders.length === 0}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f2c230] px-5 py-2.5 text-sm font-semibold text-[#1f3d32] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <FileSpreadsheet size={16} />
-            Export Excel (.xls)
-          </button>
+          <div ref={exportMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setExportMenuOpen((prev) => !prev)}
+              disabled={historyOrders.length === 0}
+              aria-expanded={exportMenuOpen}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f2c230] px-5 py-2.5 text-sm font-semibold text-[#1f3d32] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <Download size={16} />
+              Download Laporan
+              <ChevronDown
+                size={15}
+                className={`transition-transform ${exportMenuOpen ? 'rotate-180' : ''}`}
+              />
+            </button>
+
+            {exportMenuOpen && (
+              <div className="absolute right-0 z-20 mt-1.5 w-40 overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)] p-1 shadow-xl">
+                <button
+                  type="button"
+                  onClick={handleExportExcel}
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold leading-none text-[var(--ink)] transition hover:bg-[#f2c230]/15"
+                >
+                  <FileSpreadsheet size={13} className="shrink-0 text-emerald-500" />
+                  EXCEL (.xls)
+                </button>
+                <button
+                  type="button"
+                  onClick={handleExportCSV}
+                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[11px] font-semibold leading-none text-[var(--ink)] transition hover:bg-[#f2c230]/15"
+                >
+                  <Download size={13} className="shrink-0 text-[var(--sb-highlight)]" />
+                  CSV (.csv)
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
