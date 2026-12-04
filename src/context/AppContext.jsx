@@ -14,12 +14,14 @@ import {
   fetchAllInitialData,
   fetchUsersFromSupabase,
   loginWithSupabase,
+  logoutWithSupabase,
   registerWithSupabase,
   updateOrderStatusInSupabase,
   updatePromoInSupabase,
   updateStoreSettingsInSupabase,
   updateTableRowInSupabase,
   updateUserInSupabase,
+  verifySessionWithSupabase,
 } from '../services/supabaseDataService';
 
 function loadTheme() {
@@ -39,15 +41,27 @@ function loadStoredUser() {
   }
 }
 
-function saveStoredUser(nextUser) {
+function saveStoredUser(nextUser, token) {
   try {
     if (nextUser) {
       localStorage.setItem('sreang-user', JSON.stringify(nextUser));
+      if (token) {
+        localStorage.setItem('sreang-token', token);
+      }
     } else {
       localStorage.removeItem('sreang-user');
+      localStorage.removeItem('sreang-token');
     }
   } catch {
     // ignore storage errors
+  }
+}
+
+function loadStoredToken() {
+  try {
+    return localStorage.getItem('sreang-token') || null;
+  } catch {
+    return null;
   }
 }
 
@@ -82,6 +96,19 @@ export function AppProvider({ children }) {
         setOrders(data.orders);
         if (data.storeSettings) {
           setStoreSettings((prev) => ({ ...prev, ...data.storeSettings }));
+        }
+        const storedToken = loadStoredToken();
+        if (storedToken) {
+          const verifiedUser = await verifySessionWithSupabase(storedToken);
+          if (!active) return;
+          if (verifiedUser === null) {
+            setUser(null);
+            setUsers([]);
+            saveStoredUser(null);
+          } else if (verifiedUser) {
+            setUser(verifiedUser);
+            saveStoredUser(verifiedUser, storedToken);
+          }
         }
       } catch {
         // ignore network errors on startup
@@ -252,7 +279,7 @@ export function AppProvider({ children }) {
     const res = await loginWithSupabase({ identifier, password });
     if (res.ok && res.user) {
       setUser(res.user);
-      saveStoredUser(res.user);
+      saveStoredUser(res.user, res.sessionToken);
     }
     return res;
   };
@@ -277,15 +304,21 @@ export function AppProvider({ children }) {
 
     if (res.ok && res.user) {
       setUser(res.user);
-      saveStoredUser(res.user);
+      saveStoredUser(res.user, res.sessionToken);
     }
     return res;
   };
 
-  const logout = () => {
+  const logout = async () => {
+    const token = loadStoredToken();
     setUser(null);
     setUsers([]);
     saveStoredUser(null);
+    try {
+      await logoutWithSupabase(token);
+    } catch {
+      // ignore network error during logout cleanup
+    }
   };
 
   const updateUser = async (userId, updates) => {

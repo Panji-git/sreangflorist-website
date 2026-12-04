@@ -216,7 +216,8 @@ export async function loginWithSupabase({ identifier, password }) {
       message: 'Username / No. HP / Email atau password tidak sesuai.',
     };
   }
-  return { ok: true, user: userRow };
+  const { session_token: sessionToken, ...user } = userRow;
+  return { ok: true, user, sessionToken: sessionToken || null };
 }
 
 export async function registerWithSupabase({
@@ -242,7 +243,26 @@ export async function registerWithSupabase({
     };
   }
   const userRow = Array.isArray(data) ? data[0] : data;
-  return { ok: true, user: userRow };
+  if (!userRow) {
+    return { ok: false, message: 'Pendaftaran gagal.' };
+  }
+  const { session_token: sessionToken, ...user } = userRow;
+  return { ok: true, user, sessionToken: sessionToken || null };
+}
+
+export async function verifySessionWithSupabase(token) {
+  if (!token) return null;
+  const { data, error } = await supabase.rpc('verify_session', {
+    p_token: token,
+  });
+  if (error) return undefined; // RPC not installed or network error
+  const userRow = Array.isArray(data) ? data[0] : data;
+  return userRow || null;
+}
+
+export async function logoutWithSupabase(token) {
+  if (!token) return;
+  await supabase.rpc('logout_user', { p_token: token });
 }
 
 export async function createOrderInSupabase(orderInput, userId) {
