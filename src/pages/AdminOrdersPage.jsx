@@ -10,6 +10,7 @@ import {
   formatDateIndo,
 } from '../data/mockData';
 import OrderStatusBadge from '../components/OrderStatusBadge';
+import CustomSelect from '../components/CustomSelect';
 
 export default function AdminOrdersPage() {
   const { orders, updateOrderStatus } = useApp();
@@ -184,18 +185,17 @@ export default function AdminOrdersPage() {
                       <OrderStatusBadge status={order.status} />
                     </td>
                     <td className="px-4 py-3.5">
-                      <select
-                        aria-label={`Ubah status ${order.id}`}
-                        className="min-w-44 rounded-xl border border-[var(--line)] bg-[var(--page)] px-2.5 py-1.5 text-xs text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                      <CustomSelect
+                        ariaLabel={`Ubah status ${order.id}`}
+                        className="min-w-44"
+                        buttonClassName="px-2.5 py-1.5 text-xs"
                         value={order.status}
-                        onChange={(e) => updateOrderStatus(order.id, e.target.value)}
-                      >
-                        {ORDER_STATUSES.map((st) => (
-                          <option key={st} value={st}>
-                            {st}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(val) => updateOrderStatus(order.id, val)}
+                        options={ORDER_STATUSES.map((st) => ({
+                          value: st,
+                          label: st,
+                        }))}
+                      />
                     </td>
                   </tr>
                 ))
