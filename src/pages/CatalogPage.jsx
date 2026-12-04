@@ -5,6 +5,7 @@ import RupiahInput from '../components/RupiahInput';
 import {
   ArrangementSummaryCard,
   FlowerSelector,
+  OrderConfirmWhatsAppModal,
   OrderSummaryCard,
   ReadyPackageSection,
   useCatalogOrder,
@@ -512,6 +513,14 @@ export default function CatalogPage() {
           </form>
         )}
       </div>
+
+      <OrderConfirmWhatsAppModal
+        pendingOrder={order.pendingOrder}
+        isSaving={order.isConfirmingOrder}
+        error={order.confirmError}
+        onConfirmSent={order.confirmPendingOrder}
+        onCancel={order.cancelPendingOrder}
+      />
     </section>
   );
 }

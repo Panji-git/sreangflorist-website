@@ -98,20 +98,43 @@
 }
 
 html[data-theme='dark'] {
-  --color-sreang-cream: #12201a;
+  --color-sreang-cream: #0f1d17;
   --color-sreang-ink: #eef5f1;
-  --color-sreang-muted: #a9b8b1;
-  --color-sreang-mint-soft: #1a2e26;
-  --color-sreang-yellow-soft: #262317;
+  --color-sreang-muted: #b8c9c1;
+  --color-sreang-mint-soft: #1a2f26;
+  --color-sreang-yellow-soft: #292414;
 }
 
 html[data-theme='dark'] #keunggulan {
-  background-color: #16261f;
+  background-color: #14241d;
+}
+
+html[data-theme='dark'] #keunggulan .bg-sreang-mint {
+  background-color: #1a3329;
+  border: 1px solid rgba(110, 201, 172, 0.25);
+  color: #eef5f1;
+}
+
+html[data-theme='dark'] #keunggulan .bg-sreang-mint .bg-white {
+  background-color: #0f1d17;
 }
 
 html[data-theme='dark'] main .bg-white {
-  background-color: #1a2e26;
+  background-color: #182b23;
   color: #eef5f1;
+}
+
+html[data-theme='dark'] main .text-sreang-green {
+  color: #7cd6b8;
+}
+
+html[data-theme='dark'] main .border-sreang-green {
+  border-color: #6ec9ac;
+}
+
+html[data-theme='dark'] main .bg-sreang-green .text-sreang-yellow,
+html[data-theme='dark'] main .text-white {
+  color: #ffffff;
 }
 
 @keyframes pageEnter {

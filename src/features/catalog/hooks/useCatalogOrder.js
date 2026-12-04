@@ -18,7 +18,7 @@ import { buildUniformOrderPayload } from '../domain/orderPayloadMapper';
 import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
 export function useCatalogOrder() {
-  const { addOrder, user, models, wraps, flowers, sizes, promos, storeSettings, isLoadingInitial } =
+  const { addOrder, user, models, wraps, flowers, sizes, promos, storeSettings, isLoadingInitial, showToast } =
     useApp();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -57,6 +57,9 @@ export function useCatalogOrder() {
   const [promoMessage, setPromoMessage] = useState(null);
   const [formError, setFormError] = useState('');
   const [lastCreatedOrder, setLastCreatedOrder] = useState(null);
+  const [pendingOrder, setPendingOrder] = useState(null);
+  const [isConfirmingOrder, setIsConfirmingOrder] = useState(false);
+  const [confirmError, setConfirmError] = useState('');
 
   const selectedModel = useMemo(
     () =>
@@ -293,14 +296,33 @@ export function useCatalogOrder() {
       notes,
     });
 
+    const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, payload);
+    setConfirmError('');
+    setPendingOrder({ payload, waUrl });
+    window.open(waUrl, '_blank', 'noopener,noreferrer');
+  };
+
+  const confirmPendingOrder = async () => {
+    if (!pendingOrder || isConfirmingOrder) return;
+    setConfirmError('');
+    setIsConfirmingOrder(true);
     try {
-      const newOrder = await addOrder(payload);
+      const newOrder = await addOrder(pendingOrder.payload);
       const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, newOrder);
       setLastCreatedOrder({ order: newOrder, waUrl });
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+      setPendingOrder(null);
+      showToast(`Pesanan ${newOrder.id} berhasil disimpan ke Keranjang!`, 'success');
     } catch (err) {
-      setFormError(err?.message || 'Gagal menyimpan pesanan. Silakan coba lagi.');
+      setConfirmError(err?.message || 'Gagal menyimpan pesanan. Silakan coba lagi.');
+    } finally {
+      setIsConfirmingOrder(false);
     }
+  };
+
+  const cancelPendingOrder = () => {
+    if (isConfirmingOrder) return;
+    setConfirmError('');
+    setPendingOrder(null);
   };
 
   return {
@@ -349,6 +371,11 @@ export function useCatalogOrder() {
     totalPrice,
     formError,
     lastCreatedOrder,
+    pendingOrder,
+    isConfirmingOrder,
+    confirmError,
+    confirmPendingOrder,
+    cancelPendingOrder,
     handleToggleFlower,
     handleFlowerQty,
     handleApplyPromo,

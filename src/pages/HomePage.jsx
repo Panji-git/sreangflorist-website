@@ -72,7 +72,7 @@ export default function HomePage() {
             Sampaikan <em className="text-sreang-green">Rasa</em> Terdalam Lewat{' '}
             <em className="text-sreang-green">Rangkaian</em> Bunga Terbaik
           </h1>
-          <p className="mx-auto mb-7 max-w-2xl text-sm leading-relaxed text-[#34403A] sm:text-base">
+          <p className="mx-auto mb-7 max-w-2xl text-sm leading-relaxed text-sreang-muted sm:text-base">
             Kami percaya setiap bunga memiliki bahasanya sendiri. Dirangkai khusus
             dengan sentuhan artistik untuk mewakili ucapan, cinta, dan perhatian
             tulusmu kepada orang-orang tersayang.
@@ -87,7 +87,7 @@ export default function HomePage() {
             </Link>
             <Link
               to="/katalog?tab=kustom"
-              className="inline-flex items-center gap-2 rounded-full border-2 border-sreang-green bg-white/70 px-6 py-3 text-sm font-semibold text-sreang-green backdrop-blur-xs transition hover:bg-sreang-green hover:text-white"
+              className="inline-flex items-center gap-2 rounded-full border-2 border-sreang-green bg-white/80 px-6 py-3 text-sm font-semibold text-sreang-green backdrop-blur-xs transition hover:bg-sreang-green hover:text-white [[data-theme=dark]_&]:bg-[#182b23]/85"
             >
               Rangkai Custom Buket
             </Link>
