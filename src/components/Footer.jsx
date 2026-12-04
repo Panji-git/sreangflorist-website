@@ -7,9 +7,9 @@ import {
   MessageCircle,
 } from 'lucide-react';
 import { useApp } from '../context/useApp';
-import photo1 from '../assets/images/1.jpeg';
-import photo2 from '../assets/images/2.jpeg';
-import photo3 from '../assets/images/3.jpeg';
+import photo1 from '../assets/images/1.webp';
+import photo2 from '../assets/images/2.webp';
+import photo3 from '../assets/images/3.webp';
 import './Footer.css';
 
 function InstagramIcon() {
