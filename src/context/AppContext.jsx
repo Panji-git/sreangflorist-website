@@ -10,11 +10,18 @@ import {
   createOrderInSupabase,
   createPromoInSupabase,
   deletePromoInSupabase,
+  deleteTableRowInSupabase,
   deleteUserInSupabase,
   fetchAllInitialData,
   fetchUsersFromSupabase,
+  insertTableRowInSupabase,
   loginWithSupabase,
   logoutWithSupabase,
+  mapFlowerRow,
+  mapModelRow,
+  mapPackageRow,
+  mapSizeRow,
+  mapWrapRow,
   registerWithSupabase,
   updateOrderStatusInSupabase,
   updatePromoInSupabase,
@@ -125,13 +132,13 @@ export function AppProvider({ children }) {
     if (user?.role !== 'super_admin') {
       return undefined;
     }
-    fetchUsersFromSupabase().then((list) => {
+    fetchUsersFromSupabase(user.id).then((list) => {
       if (active) setUsers(list);
     });
     return () => {
       active = false;
     };
-  }, [user?.role]);
+  }, [user?.id, user?.role]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -219,6 +226,203 @@ export function AppProvider({ children }) {
       prev.map((p) => (p.id === pkgId ? { ...p, price: clean } : p))
     );
     await updateTableRowInSupabase('ready_packages', pkgId, { price: clean });
+  };
+
+  const addPackage = async (input) => {
+    const id = input.id?.trim() || `pkg-${Date.now()}`;
+    const payload = {
+      id,
+      catalog_id: input.catalogId || 'buket',
+      name: input.name.trim(),
+      style: input.style?.trim() || 'Cone Style',
+      wrap_name: input.wrapName?.trim() || 'Cellophane Transparan',
+      size_tier: input.sizeTier || 'M',
+      jenis_bunga:
+        Array.isArray(input.jenisBunga) && input.jenisBunga.length > 0
+          ? input.jenisBunga
+          : ['Mix Bebas'],
+      price: Math.max(0, Number(input.price) || 0),
+      description: input.description?.trim() || '',
+      image_url: input.imageUrl?.trim() || '',
+      is_available: input.isAvailable ?? true,
+    };
+    const row = await insertTableRowInSupabase('ready_packages', payload);
+    const mapped = mapPackageRow(row || payload);
+    setPackages((prev) => [mapped, ...prev]);
+    return mapped;
+  };
+
+  const updatePackage = async (pkgId, updates) => {
+    setPackages((prev) =>
+      prev.map((p) => (p.id === pkgId ? { ...p, ...updates } : p))
+    );
+    const payload = {};
+    if (updates.name !== undefined) payload.name = updates.name.trim();
+    if (updates.style !== undefined) payload.style = updates.style.trim();
+    if (updates.wrapName !== undefined) payload.wrap_name = updates.wrapName.trim();
+    if (updates.sizeTier !== undefined) payload.size_tier = updates.sizeTier;
+    if (updates.jenisBunga !== undefined) payload.jenis_bunga = updates.jenisBunga;
+    if (updates.price !== undefined) payload.price = Math.max(0, Number(updates.price) || 0);
+    if (updates.description !== undefined) payload.description = updates.description;
+    if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
+    if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
+    await updateTableRowInSupabase('ready_packages', pkgId, payload);
+  };
+
+  const deletePackage = async (pkgId) => {
+    setPackages((prev) => prev.filter((p) => p.id !== pkgId));
+    await deleteTableRowInSupabase('ready_packages', pkgId);
+  };
+
+  const addModel = async (input) => {
+    const id =
+      input.id?.trim() ||
+      input.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const payload = {
+      id,
+      catalog_id: input.catalogId || 'buket',
+      name: input.name.trim(),
+      base_price: Math.max(0, Number(input.basePrice) || 0),
+      description: input.description?.trim() || '',
+      image_url: input.imageUrl?.trim() || '',
+      is_available: input.isAvailable ?? true,
+    };
+    const row = await insertTableRowInSupabase('bouquet_models', payload);
+    const mapped = mapModelRow(row || payload);
+    setModels((prev) => [mapped, ...prev]);
+    return mapped;
+  };
+
+  const updateModel = async (modelId, updates) => {
+    setModels((prev) =>
+      prev.map((m) => (m.id === modelId ? { ...m, ...updates } : m))
+    );
+    const payload = {};
+    if (updates.name !== undefined) payload.name = updates.name.trim();
+    if (updates.basePrice !== undefined) payload.base_price = Math.max(0, Number(updates.basePrice) || 0);
+    if (updates.description !== undefined) payload.description = updates.description;
+    if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
+    if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
+    await updateTableRowInSupabase('bouquet_models', modelId, payload);
+  };
+
+  const deleteModel = async (modelId) => {
+    setModels((prev) => prev.filter((m) => m.id !== modelId));
+    await deleteTableRowInSupabase('bouquet_models', modelId);
+  };
+
+  const addWrap = async (input) => {
+    const id =
+      input.id?.trim() ||
+      input.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const payload = {
+      id,
+      name: input.name.trim(),
+      note: input.note?.trim() || '',
+      image_url: input.imageUrl?.trim() || '',
+      is_available: input.isAvailable ?? true,
+    };
+    const row = await insertTableRowInSupabase('wraps', payload);
+    const mapped = mapWrapRow(row || payload);
+    setWraps((prev) => [mapped, ...prev]);
+    return mapped;
+  };
+
+  const updateWrap = async (wrapId, updates) => {
+    setWraps((prev) =>
+      prev.map((w) => (w.id === wrapId ? { ...w, ...updates } : w))
+    );
+    const payload = {};
+    if (updates.name !== undefined) payload.name = updates.name.trim();
+    if (updates.note !== undefined) payload.note = updates.note;
+    if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
+    if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
+    await updateTableRowInSupabase('wraps', wrapId, payload);
+  };
+
+  const deleteWrap = async (wrapId) => {
+    setWraps((prev) => prev.filter((w) => w.id !== wrapId));
+    await deleteTableRowInSupabase('wraps', wrapId);
+  };
+
+  const addFlower = async (input) => {
+    const id =
+      input.id?.trim() ||
+      input.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const payload = {
+      id,
+      name: input.name.trim(),
+      price_per_stem: Math.max(0, Number(input.pricePerStem) || 0),
+      image_url: input.imageUrl?.trim() || '',
+      is_mix: Boolean(input.isMix),
+      is_available: input.isAvailable ?? true,
+    };
+    const row = await insertTableRowInSupabase('flowers', payload);
+    const mapped = mapFlowerRow(row || payload);
+    setFlowers((prev) => [...prev, mapped]);
+    return mapped;
+  };
+
+  const updateFlower = async (flowerId, updates) => {
+    setFlowers((prev) =>
+      prev.map((f) => (f.id === flowerId ? { ...f, ...updates } : f))
+    );
+    const payload = {};
+    if (updates.name !== undefined) payload.name = updates.name.trim();
+    if (updates.pricePerStem !== undefined) payload.price_per_stem = Math.max(0, Number(updates.pricePerStem) || 0);
+    if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
+    if (updates.isMix !== undefined) payload.is_mix = Boolean(updates.isMix);
+    if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
+    await updateTableRowInSupabase('flowers', flowerId, payload);
+  };
+
+  const deleteFlower = async (flowerId) => {
+    setFlowers((prev) => prev.filter((f) => f.id !== flowerId));
+    await deleteTableRowInSupabase('flowers', flowerId);
+  };
+
+  const addSize = async (input) => {
+    const id = (input.id || input.label || '').trim().toUpperCase();
+    const payload = {
+      id,
+      label: (input.label || id).trim().toUpperCase(),
+      name: input.name.trim(),
+      price_delta: Math.max(0, Number(input.priceDelta) || 0),
+      min_stems: Math.max(0, Number(input.minStems) || 0),
+      max_stems:
+        input.maxStems !== '' && input.maxStems != null
+          ? Math.max(0, Number(input.maxStems))
+          : null,
+      detail: input.detail?.trim() || '',
+    };
+    const row = await insertTableRowInSupabase('sizes', payload);
+    const mapped = mapSizeRow(row || payload);
+    setSizes((prev) => [...prev, mapped]);
+    return mapped;
+  };
+
+  const updateSize = async (sizeId, updates) => {
+    setSizes((prev) =>
+      prev.map((s) => (s.id === sizeId ? { ...s, ...updates } : s))
+    );
+    const payload = {};
+    if (updates.label !== undefined) payload.label = updates.label.trim().toUpperCase();
+    if (updates.name !== undefined) payload.name = updates.name.trim();
+    if (updates.priceDelta !== undefined) payload.price_delta = Math.max(0, Number(updates.priceDelta) || 0);
+    if (updates.minStems !== undefined) payload.min_stems = Math.max(0, Number(updates.minStems) || 0);
+    if (updates.maxStems !== undefined) {
+      payload.max_stems =
+        updates.maxStems !== '' && updates.maxStems != null
+          ? Math.max(0, Number(updates.maxStems))
+          : null;
+    }
+    if (updates.detail !== undefined) payload.detail = updates.detail;
+    await updateTableRowInSupabase('sizes', sizeId, payload);
+  };
+
+  const deleteSize = async (sizeId) => {
+    setSizes((prev) => prev.filter((s) => s.id !== sizeId));
+    await deleteTableRowInSupabase('sizes', sizeId);
   };
 
   const addPromo = async (promoInput) => {
@@ -430,12 +634,27 @@ export function AppProvider({ children }) {
     updateModelImage,
     updateModelPrice,
     toggleModelAvailable,
+    addModel,
+    updateModel,
+    deleteModel,
     updateWrapImage,
     updateWrapPrice,
     toggleWrapAvailable,
+    addWrap,
+    updateWrap,
+    deleteWrap,
     updatePackageImage,
     updatePackagePrice,
     togglePackageAvailable,
+    addPackage,
+    updatePackage,
+    deletePackage,
+    addFlower,
+    updateFlower,
+    deleteFlower,
+    addSize,
+    updateSize,
+    deleteSize,
     addPromo,
     updatePromo,
     deletePromo,

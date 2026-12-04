@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
+  ChevronDown,
   Globe,
   LayoutDashboard,
   LogOut,
@@ -33,6 +34,16 @@ export default function AdminLayout() {
 
   const [collapsed, setCollapsed] = useState(loadCollapsed);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const isProductsRoute = location.pathname.startsWith('/admin/produk');
+  const [productsMenuOpen, setProductsMenuOpen] = useState(isProductsRoute);
+
+  const PRODUCT_SUBMENUS = [
+    { to: '/admin/produk/paket', label: 'Paket Jadi' },
+    { to: '/admin/produk/model', label: 'Model Buket' },
+    { to: '/admin/produk/wrap', label: 'Jenis Wrap' },
+    { to: '/admin/produk/bunga', label: 'Jenis Bunga' },
+    { to: '/admin/produk/ukuran', label: 'Ukuran Buket' },
+  ];
 
   const toggleCollapse = () => {
     setCollapsed((prev) => {
@@ -123,15 +134,38 @@ export default function AdminLayout() {
             <h2>Toko</h2>
             <ul>
               <li>
-                <NavLink
-                  to="/admin/produk"
-                  onClick={() => setMobileOpen(false)}
+                <button
+                  type="button"
+                  onClick={() => setProductsMenuOpen((prev) => !prev)}
                   title="Produk"
-                  className={linkClass}
+                  className={`sb-link ${isProductsRoute ? 'active' : ''}`}
+                  aria-expanded={productsMenuOpen}
                 >
                   <Package size={20} className="sb-icon" />
                   <span className="sb-label">Produk</span>
-                </NavLink>
+                  <ChevronDown
+                    size={16}
+                    className={`sb-chevron ${productsMenuOpen ? 'is-open' : ''}`}
+                    aria-hidden="true"
+                  />
+                </button>
+                {productsMenuOpen && !collapsed && (
+                  <ul className="sb-sub">
+                    {PRODUCT_SUBMENUS.map((sub) => (
+                      <li key={sub.to}>
+                        <NavLink
+                          to={sub.to}
+                          onClick={() => setMobileOpen(false)}
+                          className={({ isActive }) =>
+                            `sb-sublink ${isActive ? 'active' : ''}`
+                          }
+                        >
+                          {sub.label}
+                        </NavLink>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </li>
               {isSuperAdmin && (
                 <li>

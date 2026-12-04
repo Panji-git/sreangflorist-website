@@ -192,7 +192,15 @@ export async function fetchAllInitialData() {
   };
 }
 
-export async function fetchUsersFromSupabase() {
+export async function fetchUsersFromSupabase(requesterId) {
+  if (requesterId) {
+    const rpcRes = await supabase.rpc('get_users_for_super_admin', {
+      p_requester_id: requesterId,
+    });
+    if (!rpcRes.error && Array.isArray(rpcRes.data)) {
+      return rpcRes.data;
+    }
+  }
   const { data, error } = await supabase
     .from('users')
     .select('id, username, email, phone, role, initials, created_at')
@@ -314,6 +322,47 @@ export async function updateOrderStatusInSupabase(orderId, status) {
 export async function updateTableRowInSupabase(table, id, payload) {
   const { error } = await supabase.from(table).update(payload).eq('id', id);
   return !error;
+}
+
+export async function insertTableRowInSupabase(table, payload) {
+  const { data, error } = await supabase
+    .from(table)
+    .insert(payload)
+    .select()
+    .single();
+  return error ? null : data;
+}
+
+export async function deleteTableRowInSupabase(table, id) {
+  const { error } = await supabase.from(table).delete().eq('id', id);
+  return !error;
+}
+
+export async function uploadProductImageToSupabase(file, folder = 'general') {
+  const ext = file.name.split('.').pop()?.toLowerCase() || 'jpg';
+  const filePath = `${folder}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+
+  const { error } = await supabase.storage
+    .from('product-images')
+    .upload(filePath, file, { upsert: true });
+
+  if (!error) {
+    const { data } = supabase.storage
+      .from('product-images')
+      .getPublicUrl(filePath);
+    if (data?.publicUrl) {
+      return { url: data.publicUrl, fromStorage: true };
+    }
+  }
+
+  // Fallback to Data URL if Storage bucket is not created yet
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+    reader.readAsDataURL(file);
+  });
+  return { url: dataUrl, fromStorage: false };
 }
 
 export async function createPromoInSupabase(promo) {

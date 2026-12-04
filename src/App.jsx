@@ -101,7 +101,8 @@ export default function App() {
             <Route path="/admin" element={<Navigate to="/admin/dashboard" replace />} />
             <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
             <Route path="/admin/orders" element={<AdminOrdersPage />} />
-            <Route path="/admin/produk" element={<AdminProductsPage />} />
+            <Route path="/admin/produk" element={<Navigate to="/admin/produk/paket" replace />} />
+            <Route path="/admin/produk/:section" element={<AdminProductsPage />} />
             <Route
               path="/admin/pelanggan"
               element={

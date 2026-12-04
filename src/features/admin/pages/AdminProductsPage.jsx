@@ -1,283 +1,773 @@
+import { useState } from 'react';
+import { Link, Navigate, useParams } from 'react-router-dom';
+import { Edit2, Plus, Trash2, Upload, X } from 'lucide-react';
 import { useApp } from '../../../context/useApp';
+import { formatRupiah } from '../../../shared/utils/formatters';
+import { uploadProductImageToSupabase } from '../../../services/supabaseDataService';
 import RupiahInput from '../../../components/RupiahInput';
+import ConfirmModal from '../../../components/ConfirmModal';
+
+const SECTIONS = [
+  { key: 'paket', label: 'Paket Jadi', desc: 'Kelola paket buket siap pilih dan mapping atributnya' },
+  { key: 'model', label: 'Model Buket', desc: 'Kelola pilihan bentuk/style buket untuk kustom' },
+  { key: 'wrap', label: 'Jenis Wrap', desc: 'Kelola pilihan bahan pembungkus (wrap) buket' },
+  { key: 'bunga', label: 'Jenis Bunga', desc: 'Kelola daftar bunga, harga per tangkai, dan gambar' },
+  { key: 'ukuran', label: 'Ukuran Buket', desc: 'Kelola tier ukuran (S, M, L, XL), harga, dan batas tangkai' },
+];
+
+const INITIAL_FORMS = {
+  paket: {
+    name: '',
+    style: 'Cone Style',
+    wrapName: 'Cellophane Transparan',
+    sizeTier: 'M',
+    jenisBungaText: 'Mix Bebas',
+    price: 50000,
+    description: '',
+    imageUrl: '',
+    isAvailable: true,
+  },
+  model: {
+    name: '',
+    basePrice: 0,
+    description: '',
+    imageUrl: '',
+    isAvailable: true,
+  },
+  wrap: {
+    name: '',
+    note: '',
+    imageUrl: '',
+    isAvailable: true,
+  },
+  bunga: {
+    name: '',
+    pricePerStem: 5000,
+    imageUrl: '',
+    isMix: false,
+    isAvailable: true,
+  },
+  ukuran: {
+    id: '',
+    label: '',
+    name: '',
+    priceDelta: 50000,
+    minStems: 5,
+    maxStems: '',
+    detail: '',
+  },
+};
+
+function ImageThumb({ src, alt }) {
+  return (
+    <div className="grid aspect-[3/4] w-14 place-items-center overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--page)] text-[10px] text-[var(--ink-muted)]">
+      {src ? (
+        <img src={src} alt={alt} className="h-full w-full object-cover" />
+      ) : (
+        <span>No Img</span>
+      )}
+    </div>
+  );
+}
+
+function StatusButton({ active, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition ${
+        active
+          ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-300'
+          : 'bg-rose-500/20 text-rose-500 dark:text-rose-300'
+      }`}
+    >
+      {active ? 'Tersedia' : 'Habis'}
+    </button>
+  );
+}
+
+const inputCls =
+  'w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none';
 
 export default function AdminProductsPage() {
+  const { section = 'paket' } = useParams();
+  const activeMeta = SECTIONS.find((s) => s.key === section);
+
   const {
+    packages,
     models,
     wraps,
-    packages,
-    updateModelImage,
-    toggleModelAvailable,
-    updateWrapImage,
-    toggleWrapAvailable,
-    updatePackageImage,
-    updatePackagePrice,
+    flowers,
+    sizes,
+    addPackage,
+    updatePackage,
+    deletePackage,
     togglePackageAvailable,
+    addModel,
+    updateModel,
+    deleteModel,
+    toggleModelAvailable,
+    addWrap,
+    updateWrap,
+    deleteWrap,
+    toggleWrapAvailable,
+    addFlower,
+    updateFlower,
+    deleteFlower,
+    addSize,
+    updateSize,
+    deleteSize,
   } = useApp();
 
-  const handleFileChange = (callback) => (e) => {
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState(null);
+  const [deletingItem, setDeletingItem] = useState(null);
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const [form, setForm] = useState(INITIAL_FORMS.paket);
+
+  const handleImageFileChange = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    callback(URL.createObjectURL(file));
+    setUploadingImage(true);
+    try {
+      const { url } = await uploadProductImageToSupabase(file, section);
+      setForm((p) => ({ ...p, imageUrl: url }));
+    } finally {
+      setUploadingImage(false);
+    }
   };
+
+  if (!activeMeta) {
+    return <Navigate to="/admin/produk/paket" replace />;
+  }
+
+  const openCreate = () => {
+    setEditingItem(null);
+    setForm(INITIAL_FORMS[section]);
+    setModalOpen(true);
+  };
+
+  const openEdit = (item) => {
+    setEditingItem(item);
+    if (section === 'paket') {
+      setForm({
+        name: item.name,
+        style: item.style || 'Cone Style',
+        wrapName: item.wrapName || 'Cellophane Transparan',
+        sizeTier: item.sizeTier || 'M',
+        jenisBungaText: Array.isArray(item.jenisBunga)
+          ? item.jenisBunga.join(', ')
+          : 'Mix Bebas',
+        price: item.price || 0,
+        description: item.description || '',
+        imageUrl: item.imageUrl || '',
+        isAvailable: item.isAvailable !== false,
+      });
+    } else if (section === 'model') {
+      setForm({
+        name: item.name,
+        basePrice: item.basePrice || 0,
+        description: item.description || '',
+        imageUrl: item.imageUrl || '',
+        isAvailable: item.isAvailable !== false,
+      });
+    } else if (section === 'wrap') {
+      setForm({
+        name: item.name,
+        note: item.note || '',
+        imageUrl: item.imageUrl || '',
+        isAvailable: item.isAvailable !== false,
+      });
+    } else if (section === 'bunga') {
+      setForm({
+        name: item.name,
+        pricePerStem: item.pricePerStem || 0,
+        imageUrl: item.imageUrl || '',
+        isMix: Boolean(item.isMix),
+        isAvailable: item.isAvailable !== false,
+      });
+    } else if (section === 'ukuran') {
+      setForm({
+        id: item.id,
+        label: item.label,
+        name: item.name,
+        priceDelta: item.priceDelta || 0,
+        minStems: item.minStems ?? 0,
+        maxStems: item.maxStems ?? '',
+        detail: item.detail || '',
+      });
+    }
+    setModalOpen(true);
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    if (section === 'paket') {
+      const jenisBunga = form.jenisBungaText
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const payload = { ...form, jenisBunga };
+      if (editingItem) await updatePackage(editingItem.id, payload);
+      else await addPackage(payload);
+    } else if (section === 'model') {
+      if (editingItem) await updateModel(editingItem.id, form);
+      else await addModel(form);
+    } else if (section === 'wrap') {
+      if (editingItem) await updateWrap(editingItem.id, form);
+      else await addWrap(form);
+    } else if (section === 'bunga') {
+      if (editingItem) await updateFlower(editingItem.id, form);
+      else await addFlower(form);
+    } else if (section === 'ukuran') {
+      if (editingItem) await updateSize(editingItem.id, form);
+      else await addSize(form);
+    }
+    setModalOpen(false);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!deletingItem) return;
+    if (section === 'paket') await deletePackage(deletingItem.id);
+    else if (section === 'model') await deleteModel(deletingItem.id);
+    else if (section === 'wrap') await deleteWrap(deletingItem.id);
+    else if (section === 'bunga') await deleteFlower(deletingItem.id);
+    else if (section === 'ukuran') await deleteSize(deletingItem.id);
+    setDeletingItem(null);
+  };
+
+  const renderActions = (item) => (
+    <div className="flex justify-end gap-2">
+      <button
+        type="button"
+        onClick={() => openEdit(item)}
+        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]"
+      >
+        <Edit2 size={13} />
+        Edit
+      </button>
+      <button
+        type="button"
+        onClick={() => setDeletingItem(item)}
+        className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-rose-500/30 px-2.5 py-1.5 text-xs font-semibold text-rose-400 transition hover:bg-rose-500/10"
+      >
+        <Trash2 size={13} />
+        Hapus
+      </button>
+    </div>
+  );
 
   return (
     <section className="py-2">
-      <div className="mb-7">
-        <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
-          Produk
-        </h1>
-        <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Kelola foto preview model buket dan pilihan wrap (siap diunggah ke Supabase Storage)
-        </p>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
+            Produk — {activeMeta.label}
+          </h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">{activeMeta.desc}</p>
+        </div>
+
+        <button
+          type="button"
+          onClick={openCreate}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f2c230] px-5 py-2.5 text-sm font-bold text-[#143a2a] transition hover:brightness-95"
+        >
+          <Plus size={16} />
+          Tambah {activeMeta.label}
+        </button>
       </div>
 
-      <div className="admin-panel mb-6">
-        <h2 className="mb-4 text-base font-bold text-[var(--ink)]">
-          Paket Buket Bunga (Siap Pilih)
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[760px] border-collapse text-left">
+      {/* Submenu tabs */}
+      <div className="mb-6 flex flex-wrap gap-2">
+        {SECTIONS.map((s) => (
+          <Link
+            key={s.key}
+            to={`/admin/produk/${s.key}`}
+            className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              s.key === section
+                ? 'bg-[#143a2a] text-white'
+                : 'border border-[var(--line)] bg-[var(--card)] text-[var(--ink-muted)] hover:border-[#f2c230]'
+            }`}
+          >
+            {s.label}
+          </Link>
+        ))}
+      </div>
+
+      <div className="admin-panel overflow-x-auto">
+        {section === 'paket' && (
+          <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                <th className="px-4 py-3">Preview</th>
+                <th className="px-4 py-3">Foto</th>
                 <th className="px-4 py-3">Nama Paket</th>
-                <th className="px-4 py-3">Harga Paket</th>
-                <th className="px-4 py-3">Foto / URL Gambar</th>
+                <th className="px-4 py-3">Atribut (Style / Wrap / Size / Bunga)</th>
+                <th className="px-4 py-3">Harga</th>
                 <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody>
               {packages.map((pkg) => (
-                <tr
-                  key={pkg.id}
-                  className="border-t border-[var(--line)] text-sm"
-                >
+                <tr key={pkg.id} className="border-t border-[var(--line)] text-sm">
                   <td className="px-4 py-3">
-                    <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--page)] text-[10px] text-[var(--ink-muted)]">
-                      {pkg.imageUrl ? (
-                        <img
-                          src={pkg.imageUrl}
-                          alt={pkg.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span>No Img</span>
-                      )}
-                    </div>
+                    <ImageThumb src={pkg.imageUrl} alt={pkg.name} />
                   </td>
-                  <td className="px-4 py-3.5 font-semibold text-[var(--ink)]">
-                    {pkg.name}
+                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">{pkg.name}</td>
+                  <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">
+                    {pkg.style} • {pkg.wrapName} • Size {pkg.sizeTier} •{' '}
+                    {(pkg.jenisBunga || []).join(', ')}
                   </td>
-                  <td className="px-4 py-3.5">
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-xs text-[var(--ink-muted)]">Rp</span>
-                      <RupiahInput
-                        aria-label={`Harga ${pkg.name}`}
-                        className="w-28 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-sm font-bold text-[var(--sb-highlight)] focus:border-[#f2c230] focus:outline-none"
-                        value={pkg.price}
-                        onValueChange={(num) => updatePackagePrice(pkg.id, num)}
-                      />
-                    </div>
+                  <td className="px-4 py-3 font-bold text-[var(--sb-highlight)]">
+                    {formatRupiah(pkg.price)}
                   </td>
-                  <td className="px-4 py-3.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="url"
-                        placeholder="https://... (URL Supabase Storage)"
-                        aria-label={`URL gambar ${pkg.name}`}
-                        className="w-44 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-xs text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
-                        value={pkg.imageUrl}
-                        onChange={(e) =>
-                          updatePackageImage(pkg.id, e.target.value)
-                        }
-                      />
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--page)] px-3 py-1 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]">
-                        <span>{pkg.imageUrl ? 'Ganti' : 'Upload'}</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="sr-only"
-                          onChange={handleFileChange((url) =>
-                            updatePackageImage(pkg.id, url)
-                          )}
-                        />
-                      </label>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <button
-                      type="button"
+                  <td className="px-4 py-3">
+                    <StatusButton
+                      active={pkg.isAvailable !== false}
                       onClick={() => togglePackageAvailable(pkg.id)}
-                      className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
-                        pkg.isAvailable !== false
-                          ? 'bg-emerald-500/20 text-[#86c8b0]'
-                          : 'bg-slate-500/20 text-[var(--ink-muted)]'
-                      }`}
-                    >
-                      {pkg.isAvailable !== false ? 'Tersedia' : 'Nonaktif'}
-                    </button>
+                    />
                   </td>
+                  <td className="px-4 py-3">{renderActions(pkg)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
-      </div>
+        )}
 
-      <div className="admin-panel mb-6">
-        <h2 className="mb-4 text-base font-bold text-[var(--ink)]">
-          Model Buket
-        </h2>
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[700px] border-collapse text-left">
+        {section === 'model' && (
+          <table className="w-full min-w-[680px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                <th className="px-4 py-3">Preview</th>
+                <th className="px-4 py-3">Foto</th>
                 <th className="px-4 py-3">Nama Model</th>
-                <th className="px-4 py-3">Kategori</th>
-                <th className="px-4 py-3">Foto / URL Gambar</th>
+                <th className="px-4 py-3">Deskripsi</th>
                 <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
               </tr>
             </thead>
             <tbody>
-              {models.map((model) => (
-                <tr
-                  key={model.id}
-                  className="border-t border-[var(--line)] text-sm"
-                >
+              {models.map((m) => (
+                <tr key={m.id} className="border-t border-[var(--line)] text-sm">
                   <td className="px-4 py-3">
-                    <div className="grid h-12 w-12 place-items-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--page)] text-[10px] text-[var(--ink-muted)]">
-                      {model.imageUrl ? (
-                        <img
-                          src={model.imageUrl}
-                          alt={model.name}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : (
-                        <span>No Img</span>
-                      )}
-                    </div>
+                    <ImageThumb src={m.imageUrl} alt={m.name} />
                   </td>
-                  <td className="px-4 py-3.5 font-semibold text-[var(--ink)]">
-                    {model.name}
+                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">{m.name}</td>
+                  <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">
+                    {m.description || '-'}
                   </td>
-                  <td className="px-4 py-3.5 text-[var(--ink-muted)]">
-                    {model.category}
+                  <td className="px-4 py-3">
+                    <StatusButton
+                      active={m.isAvailable !== false}
+                      onClick={() => toggleModelAvailable(m.id)}
+                    />
                   </td>
-                  <td className="px-4 py-3.5">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <input
-                        type="url"
-                        placeholder="https://... (URL Supabase Storage)"
-                        aria-label={`URL gambar ${model.name}`}
-                        className="w-44 rounded-lg border border-[var(--line)] bg-[var(--page)] px-2.5 py-1 text-xs text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
-                        value={model.imageUrl}
-                        onChange={(e) =>
-                          updateModelImage(model.id, e.target.value)
-                        }
-                      />
-                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--page)] px-3 py-1 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]">
-                        <span>{model.imageUrl ? 'Ganti' : 'Upload'}</span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          className="sr-only"
-                          onChange={handleFileChange((url) =>
-                            updateModelImage(model.id, url)
-                          )}
-                        />
-                      </label>
-                    </div>
-                  </td>
-                  <td className="px-4 py-3.5">
-                    <button
-                      type="button"
-                      onClick={() => toggleModelAvailable(model.id)}
-                      className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold ${
-                        model.isAvailable !== false
-                          ? 'bg-emerald-500/20 text-[#86c8b0]'
-                          : 'bg-slate-500/20 text-[var(--ink-muted)]'
-                      }`}
-                    >
-                      {model.isAvailable !== false ? 'Tersedia' : 'Nonaktif'}
-                    </button>
-                  </td>
+                  <td className="px-4 py-3">{renderActions(m)}</td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        )}
+
+        {section === 'wrap' && (
+          <table className="w-full min-w-[680px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                <th className="px-4 py-3">Foto</th>
+                <th className="px-4 py-3">Nama Wrap</th>
+                <th className="px-4 py-3">Catatan</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {wraps.map((w) => (
+                <tr key={w.id} className="border-t border-[var(--line)] text-sm">
+                  <td className="px-4 py-3">
+                    <ImageThumb src={w.imageUrl} alt={w.name} />
+                  </td>
+                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">{w.name}</td>
+                  <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">{w.note || '-'}</td>
+                  <td className="px-4 py-3">
+                    <StatusButton
+                      active={w.isAvailable !== false}
+                      onClick={() => toggleWrapAvailable(w.id)}
+                    />
+                  </td>
+                  <td className="px-4 py-3">{renderActions(w)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {section === 'bunga' && (
+          <table className="w-full min-w-[680px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                <th className="px-4 py-3">Foto</th>
+                <th className="px-4 py-3">Nama Bunga</th>
+                <th className="px-4 py-3">Harga / Tangkai</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {flowers.map((f) => (
+                <tr key={f.id} className="border-t border-[var(--line)] text-sm">
+                  <td className="px-4 py-3">
+                    <ImageThumb src={f.imageUrl} alt={f.name} />
+                  </td>
+                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">
+                    {f.name}{' '}
+                    {f.isMix && (
+                      <span className="ml-1.5 rounded-full bg-sreang-mint-soft px-2 py-0.5 text-[10px] font-semibold text-sreang-green">
+                        Mix
+                      </span>
+                    )}
+                  </td>
+                  <td className="px-4 py-3 font-bold text-[var(--sb-highlight)]">
+                    {f.isMix ? 'Fleksibel' : formatRupiah(f.pricePerStem)}
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusButton
+                      active={f.isAvailable !== false}
+                      onClick={() =>
+                        updateFlower(f.id, { isAvailable: !(f.isAvailable !== false) })
+                      }
+                    />
+                  </td>
+                  <td className="px-4 py-3">{renderActions(f)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
+        {section === 'ukuran' && (
+          <table className="w-full min-w-[680px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                <th className="px-4 py-3">Kode</th>
+                <th className="px-4 py-3">Nama Ukuran</th>
+                <th className="px-4 py-3">Tangkai</th>
+                <th className="px-4 py-3">Harga</th>
+                <th className="px-4 py-3">Keterangan</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {sizes.map((s) => (
+                <tr key={s.id} className="border-t border-[var(--line)] text-sm">
+                  <td className="px-4 py-3 font-bold text-[var(--ink)]">{s.label}</td>
+                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">{s.name}</td>
+                  <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">
+                    {s.maxStems ? `${s.minStems}–${s.maxStems} tangkai` : `${s.minStems}+ tangkai`}
+                  </td>
+                  <td className="px-4 py-3 font-bold text-[var(--sb-highlight)]">
+                    {formatRupiah(s.priceDelta)}
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">{s.detail}</td>
+                  <td className="px-4 py-3">{renderActions(s)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </div>
 
-      <div className="admin-panel">
-        <h2 className="mb-4 text-base font-bold text-[var(--ink)]">
-          Pilihan Wrap
-        </h2>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {wraps.map((wrap) => (
-            <div
-              key={wrap.id}
-              className="flex flex-col justify-between rounded-2xl border border-[var(--line)] bg-[var(--page)] p-4"
-            >
-              <div>
-                <div className="mb-3 grid h-24 w-full place-items-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--card)] text-xs text-[var(--ink-muted)]">
-                  {wrap.imageUrl ? (
-                    <img
-                      src={wrap.imageUrl}
-                      alt={wrap.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span>Belum ada foto</span>
-                  )}
-                </div>
-                <div className="font-semibold text-[var(--ink)]">
-                  {wrap.name}
-                </div>
-                <div className="mt-1 text-xs text-[var(--ink-muted)]">
-                  {wrap.note}
-                </div>
-              </div>
-
-              <div className="mt-3 flex flex-col gap-2">
-                <input
-                  type="url"
-                  placeholder="https://... (URL gambar wrap)"
-                  aria-label={`URL gambar ${wrap.name}`}
-                  className="w-full rounded-lg border border-[var(--line)] bg-[var(--card)] px-2.5 py-1 text-xs text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
-                  value={wrap.imageUrl}
-                  onChange={(e) => updateWrapImage(wrap.id, e.target.value)}
-                />
-                <div className="flex items-center justify-between gap-2">
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--card)] px-3 py-1 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]">
-                    <span>{wrap.imageUrl ? 'Ganti' : 'Upload'}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="sr-only"
-                      onChange={handleFileChange((url) =>
-                        updateWrapImage(wrap.id, url)
-                      )}
-                    />
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => toggleWrapAvailable(wrap.id)}
-                    className={`cursor-pointer rounded-full px-2.5 py-1 text-[11px] font-semibold ${
-                      wrap.isAvailable !== false
-                        ? 'bg-emerald-500/20 text-[#86c8b0]'
-                        : 'bg-slate-500/20 text-[var(--ink-muted)]'
-                    }`}
-                  >
-                    {wrap.isAvailable !== false ? 'Tersedia' : 'Nonaktif'}
-                  </button>
-                </div>
-              </div>
+      {/* Modal Create / Edit */}
+      {modalOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+        >
+          <div className="w-full max-w-lg rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-[var(--ink)]">
+                {editingItem ? `Edit ${activeMeta.label}` : `Tambah ${activeMeta.label}`}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setModalOpen(false)}
+                className="cursor-pointer rounded-lg p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              >
+                <X size={18} />
+              </button>
             </div>
-          ))}
+
+            <form onSubmit={handleSave} className="space-y-3.5">
+              {section === 'ukuran' && (
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                      Kode (S/M/L/XL)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      disabled={Boolean(editingItem)}
+                      className={inputCls}
+                      value={form.id}
+                      onChange={(e) =>
+                        setForm((p) => ({
+                          ...p,
+                          id: e.target.value.toUpperCase(),
+                          label: e.target.value.toUpperCase(),
+                        }))
+                      }
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                      Nama Ukuran
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      className={inputCls}
+                      value={form.name}
+                      onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {section !== 'ukuran' && (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Nama
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    className={inputCls}
+                    value={form.name}
+                    onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                  />
+                </div>
+              )}
+
+              {section === 'paket' && (
+                <>
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                        Style
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={inputCls}
+                        value={form.style}
+                        onChange={(e) => setForm((p) => ({ ...p, style: e.target.value }))}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                        Wrap
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={inputCls}
+                        value={form.wrapName}
+                        onChange={(e) => setForm((p) => ({ ...p, wrapName: e.target.value }))}
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                        Size Tier
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={inputCls}
+                        value={form.sizeTier}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, sizeTier: e.target.value.toUpperCase() }))
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                        Jenis Bunga (pisahkan koma)
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        className={inputCls}
+                        value={form.jenisBungaText}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, jenisBungaText: e.target.value }))
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                        Harga (Rp)
+                      </label>
+                      <RupiahInput
+                        className={inputCls}
+                        value={form.price}
+                        onValueChange={(v) => setForm((p) => ({ ...p, price: v }))}
+                      />
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {section === 'bunga' && (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Harga per Tangkai (Rp)
+                  </label>
+                  <RupiahInput
+                    className={inputCls}
+                    value={form.pricePerStem}
+                    onValueChange={(v) => setForm((p) => ({ ...p, pricePerStem: v }))}
+                  />
+                </div>
+              )}
+
+              {section === 'ukuran' && (
+                <div className="grid grid-cols-3 gap-2.5">
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                      Harga (Rp)
+                    </label>
+                    <RupiahInput
+                      className={inputCls}
+                      value={form.priceDelta}
+                      onValueChange={(v) => setForm((p) => ({ ...p, priceDelta: v }))}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                      Min Tangkai
+                    </label>
+                    <input
+                      type="number"
+                      className={inputCls}
+                      value={form.minStems}
+                      onChange={(e) => setForm((p) => ({ ...p, minStems: e.target.value }))}
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                      Max Tangkai
+                    </label>
+                    <input
+                      type="number"
+                      placeholder="Kosongkan = ∞"
+                      className={inputCls}
+                      value={form.maxStems}
+                      onChange={(e) => setForm((p) => ({ ...p, maxStems: e.target.value }))}
+                    />
+                  </div>
+                </div>
+              )}
+
+              {(section === 'paket' || section === 'model' || section === 'wrap' || section === 'bunga') && (
+                <div>
+                  <label className="mb-1.5 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Gambar Produk (Rasio 3:4)
+                  </label>
+                  <div className="flex items-start gap-4">
+                    <div className="grid aspect-[3/4] w-28 shrink-0 place-items-center overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--page)] text-xs text-[var(--ink-muted)]">
+                      {form.imageUrl ? (
+                        <img
+                          src={form.imageUrl}
+                          alt="Preview"
+                          className="h-full w-full object-cover"
+                        />
+                      ) : (
+                        <span>3:4</span>
+                      )}
+                    </div>
+                    <div className="flex-1 space-y-2">
+                      <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[#f2c230]/50 bg-[#f2c230]/15 px-3 py-1.5 text-xs font-semibold text-[var(--ink)] transition hover:bg-[#f2c230]/25">
+                        <Upload size={14} />
+                        {uploadingImage ? 'Mengunggah...' : 'Upload Gambar'}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingImage}
+                          className="hidden"
+                          onChange={handleImageFileChange}
+                        />
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Atau tempel URL gambar (https://...)"
+                        className={inputCls}
+                        value={form.imageUrl}
+                        onChange={(e) => setForm((p) => ({ ...p, imageUrl: e.target.value }))}
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {(section === 'paket' || section === 'model' || section === 'wrap' || section === 'ukuran') && (
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    {section === 'wrap' ? 'Catatan' : section === 'ukuran' ? 'Keterangan' : 'Deskripsi'}
+                  </label>
+                  <textarea
+                    rows={2}
+                    className={inputCls}
+                    value={
+                      section === 'wrap'
+                        ? form.note
+                        : section === 'ukuran'
+                          ? form.detail
+                          : form.description
+                    }
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setForm((p) =>
+                        section === 'wrap'
+                          ? { ...p, note: val }
+                          : section === 'ukuran'
+                            ? { ...p, detail: val }
+                            : { ...p, description: val }
+                      );
+                    }}
+                  />
+                </div>
+              )}
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="cursor-pointer rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--ink)]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="cursor-pointer rounded-full bg-[#f2c230] px-5 py-2 text-xs font-bold text-[#143a2a]"
+                >
+                  Simpan
+                </button>
+              </div>
+            </form>
+          </div>
         </div>
-      </div>
+      )}
+
+      <ConfirmModal
+        open={Boolean(deletingItem)}
+        title={`Hapus ${activeMeta.label}?`}
+        description={`Item "${deletingItem?.name}" akan dihapus permanen.`}
+        confirmLabel="Ya, Hapus"
+        onConfirm={handleConfirmDelete}
+        onCancel={() => setDeletingItem(null)}
+      />
     </section>
   );
 }
