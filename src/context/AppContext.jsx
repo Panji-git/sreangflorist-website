@@ -279,9 +279,9 @@ export function AppProvider({ children }) {
   };
 
   const addOrder = (orderInput) => {
-    const nextNumber = orders.length + 1;
+    const nextNumber = String(orders.length + 1).padStart(4, '0');
     const newOrder = {
-      id: `srg${nextNumber}`,
+      id: `SRG-${nextNumber}`,
       customerName: user?.username || orderInput.customerName || 'Pelanggan Tamu',
       customerPhone: user?.phone || orderInput.customerPhone || '081234567890',
       ...orderInput,
@@ -325,8 +325,8 @@ export function AppProvider({ children }) {
     [orders]
   );
 
-  const findOrderByResi = (resiCode) => {
-    const q = resiCode.trim().toLowerCase();
+  const findOrderByNumber = (orderNumber) => {
+    const q = orderNumber.trim().toLowerCase();
     if (!q) return null;
     return orders.find((o) => o.id.toLowerCase() === q) || null;
   };
@@ -365,7 +365,7 @@ export function AppProvider({ children }) {
     updatePromo,
     deletePromo,
     updateStoreSettings,
-    findOrderByResi,
+    findOrderByNumber,
     addOrder,
     updateOrderStatus,
   };

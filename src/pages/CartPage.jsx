@@ -14,17 +14,17 @@ export default function CartPage() {
     wraps,
     packages,
     storeSettings,
-    findOrderByResi,
+    findOrderByNumber,
   } = useApp();
 
-  const [resiQuery, setResiQuery] = useState('');
+  const [orderQuery, setOrderQuery] = useState('');
   const [trackedOrder, setTrackedOrder] = useState(null);
-  const [resiSearched, setResiSearched] = useState(false);
+  const [orderSearched, setOrderSearched] = useState(false);
 
-  const handleTrackResi = (e) => {
+  const handleTrackOrder = (e) => {
     e.preventDefault();
-    setResiSearched(true);
-    setTrackedOrder(findOrderByResi(resiQuery));
+    setOrderSearched(true);
+    setTrackedOrder(findOrderByNumber(orderQuery));
   };
 
   const buildAdminWaUrl = () => {
@@ -62,16 +62,16 @@ export default function CartPage() {
           </Link>
         </div>
 
-        {/* Lacak Resi Dinamis (srg{id}) */}
+        {/* Lacak Nomor Pesanan (SRG-0001) */}
         <form
-          onSubmit={handleTrackResi}
+          onSubmit={handleTrackOrder}
           className="mb-6 rounded-2xl border border-[#DDE6E1] bg-white p-4 shadow-sm"
         >
           <label
-            htmlFor="resi-search"
+            htmlFor="order-number-search"
             className="mb-2 block text-xs font-semibold text-sreang-green"
           >
-            Lacak Status Pesanan dengan Nomor Resi (contoh: ORD-2026-001 atau srg7)
+            Lacak Status Pesanan dengan Nomor Pesanan (contoh: SRG-0001)
           </label>
           <div className="flex flex-wrap gap-2.5">
             <div className="relative min-w-48 flex-1">
@@ -80,15 +80,15 @@ export default function CartPage() {
                 className="absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
               />
               <input
-                id="resi-search"
+                id="order-number-search"
                 type="text"
-                className="w-full rounded-xl border border-[#D6E0DB] bg-white py-2.5 pl-10 pr-3.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none"
-                placeholder="Masukkan nomor resi..."
-                value={resiQuery}
+                className="w-full rounded-xl border border-[#D6E0DB] bg-white py-2.5 pl-10 pr-3.5 text-sm uppercase text-sreang-ink focus:border-sreang-green focus:outline-none"
+                placeholder="Masukkan nomor pesanan (mis. SRG-0001)..."
+                value={orderQuery}
                 onChange={(e) => {
-                  setResiQuery(e.target.value);
+                  setOrderQuery(e.target.value);
                   if (!e.target.value.trim()) {
-                    setResiSearched(false);
+                    setOrderSearched(false);
                     setTrackedOrder(null);
                   }
                 }}
@@ -98,11 +98,11 @@ export default function CartPage() {
               type="submit"
               className="cursor-pointer rounded-xl bg-sreang-green px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sreang-green-dark"
             >
-              Lacak Resi
+              Lacak Pesanan
             </button>
           </div>
 
-          {resiSearched && (
+          {orderSearched && (
             <div className="mt-3 border-t border-dashed border-[#DDE6E1] pt-3">
               {trackedOrder ? (
                 <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -115,7 +115,7 @@ export default function CartPage() {
                 </div>
               ) : (
                 <p className="text-xs font-medium text-rose-600">
-                  Resi &ldquo;{resiQuery}&rdquo; tidak ditemukan.
+                  Nomor pesanan &ldquo;{orderQuery}&rdquo; tidak ditemukan.
                 </p>
               )}
             </div>

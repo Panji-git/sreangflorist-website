@@ -35,50 +35,6 @@ export const BOUQUET_MODELS = [
     petalColor: '#F59E0B',
     popular: true,
   },
-  {
-    id: 'tulip-harmony',
-    name: 'Tulip Harmony',
-    category: 'Buket Bunga',
-    basePrice: 75000,
-    description: 'Paduan tulip pastel lembut dengan dedaunan eucalyptus segar yang menenangkan.',
-    imageUrl: '',
-    accentColor: '#FBCFE8',
-    petalColor: '#DB2777',
-    popular: false,
-  },
-  {
-    id: 'crimson-romance',
-    name: 'Crimson Romance',
-    category: 'Buket Bunga',
-    basePrice: 85000,
-    description: 'Mawar merah pilihan dengan aksen baby breath putih untuk momen spesial.',
-    imageUrl: '',
-    accentColor: '#FECDD3',
-    petalColor: '#BC2040',
-    popular: true,
-  },
-  {
-    id: 'sunshine-bloom',
-    name: 'Sunshine Bloom',
-    category: 'Buket Bunga',
-    basePrice: 65000,
-    description: 'Bunga matahari cerah berpadu aster kuning yang membawa energi hangat.',
-    imageUrl: '',
-    accentColor: '#FEF08A',
-    petalColor: '#EAB308',
-    popular: false,
-  },
-  {
-    id: 'pastel-garden',
-    name: 'Pastel Garden',
-    category: 'Buket Bunga',
-    basePrice: 70000,
-    description: 'Kombinasi mawar peach, krisan putih, dan chamomile yang lembut.',
-    imageUrl: '',
-    accentColor: '#FED7AA',
-    petalColor: '#EA580C',
-    popular: false,
-  },
 ];
 
 export const READY_PACKAGES = [
@@ -311,7 +267,7 @@ export const HISTORY_ORDER_STATUSES = ['Selesai', 'Dibatalkan'];
 
 export const INITIAL_ORDERS = [
   {
-    id: 'ORD-2026-001',
+    id: 'SRG-0001',
     customerName: 'Nadia Saraswati',
     customerPhone: '081234567890',
     modelId: 'cone-style',
@@ -330,7 +286,7 @@ export const INITIAL_ORDERS = [
     createdAt: '2026-11-30T10:15:00',
   },
   {
-    id: 'ORD-2026-002',
+    id: 'SRG-0002',
     customerName: 'Nadia Saraswati',
     customerPhone: '081234567890',
     modelId: 'round-style',
@@ -349,7 +305,7 @@ export const INITIAL_ORDERS = [
     createdAt: '2026-11-30T11:40:00',
   },
   {
-    id: 'ORD-2026-003',
+    id: 'SRG-0003',
     customerName: 'Raka Pratama',
     customerPhone: '085678912345',
     modelId: 'crimson-romance',
@@ -368,7 +324,7 @@ export const INITIAL_ORDERS = [
     createdAt: '2026-11-29T16:00:00',
   },
   {
-    id: 'ORD-2026-004',
+    id: 'SRG-0004',
     customerName: 'Aulia Putri',
     customerPhone: '082198765432',
     modelId: 'tulip-harmony',
@@ -387,7 +343,7 @@ export const INITIAL_ORDERS = [
     createdAt: '2026-11-24T09:20:00',
   },
   {
-    id: 'ORD-2026-005',
+    id: 'SRG-0005',
     customerName: 'Dimas Wijaya',
     customerPhone: '087712345678',
     modelId: 'sunshine-bloom',
@@ -406,7 +362,7 @@ export const INITIAL_ORDERS = [
     createdAt: '2026-11-21T15:10:00',
   },
   {
-    id: 'ORD-2026-006',
+    id: 'SRG-0006',
     customerName: 'Nadia Saraswati',
     customerPhone: '081234567890',
     modelId: 'pastel-garden',

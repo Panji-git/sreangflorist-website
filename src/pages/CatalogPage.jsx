@@ -65,7 +65,7 @@ export default function CatalogPage() {
               <h2 className="mb-3.5 text-base font-bold text-sreang-green">
                 1. Pilih Model Buket
               </h2>
-              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="grid max-w-md grid-cols-2 gap-3.5">
                 {order.availableModels.map((model) => {
                   const active = model.id === order.selectedModelId;
                   return (
