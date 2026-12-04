@@ -1,18 +1,64 @@
 const WEEK_DAYS = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
 
 export function buildWeeklySales(orders) {
+  const now = new Date();
+  const sevenDaysAgo = new Date(now);
+  sevenDaysAgo.setHours(0, 0, 0, 0);
+  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
+
   const buckets = WEEK_DAYS.map((day) => ({ day, amount: 0, orders: 0 }));
   orders
     .filter((o) => o.status !== 'Dibatalkan')
     .forEach((o) => {
       const date = o.createdAt ? new Date(o.createdAt) : null;
-      if (!date || Number.isNaN(date.getTime())) return;
+      if (!date || Number.isNaN(date.getTime()) || date < sevenDaysAgo) return;
       const jsDay = date.getDay(); // 0=Min, 1=Sen .. 6=Sab
       const idx = jsDay === 0 ? 6 : jsDay - 1;
       buckets[idx].amount += Number(o.totalPrice || 0);
       buckets[idx].orders += 1;
     });
   return buckets;
+}
+
+export function calculateWeeklyGrowth(orders) {
+  const now = new Date();
+  const startCurrent = new Date(now);
+  startCurrent.setHours(0, 0, 0, 0);
+  startCurrent.setDate(startCurrent.getDate() - 6);
+
+  const startPrev = new Date(startCurrent);
+  startPrev.setDate(startPrev.getDate() - 7);
+
+  let currentTotal = 0;
+  let prevTotal = 0;
+
+  orders
+    .filter((o) => o.status !== 'Dibatalkan')
+    .forEach((o) => {
+      const date = o.createdAt ? new Date(o.createdAt) : null;
+      if (!date || Number.isNaN(date.getTime())) return;
+      const amount = Number(o.totalPrice || 0);
+      if (date >= startCurrent) {
+        currentTotal += amount;
+      } else if (date >= startPrev && date < startCurrent) {
+        prevTotal += amount;
+      }
+    });
+
+  if (prevTotal === 0) {
+    if (currentTotal === 0) {
+      return { pct: 0, label: '0% vs minggu lalu', trend: 'neutral' };
+    }
+    return { pct: 100, label: '+100% vs minggu lalu', trend: 'up' };
+  }
+
+  const pct = Math.round(((currentTotal - prevTotal) / prevTotal) * 100);
+  const prefix = pct > 0 ? '+' : '';
+  return {
+    pct,
+    label: `${prefix}${pct}% vs minggu lalu`,
+    trend: pct > 0 ? 'up' : pct < 0 ? 'down' : 'neutral',
+  };
 }
 
 export const STATUS_CHART_COLORS = {

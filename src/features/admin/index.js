@@ -1,5 +1,6 @@
 export {
   buildWeeklySales,
+  calculateWeeklyGrowth,
   calculateRevenueAndAverage,
   buildTopModels,
   buildStatusBreakdown,

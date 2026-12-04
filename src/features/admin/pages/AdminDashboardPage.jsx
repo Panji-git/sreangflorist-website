@@ -1,12 +1,13 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, TrendingUp } from 'lucide-react';
+import { ArrowRight, TrendingDown, TrendingUp } from 'lucide-react';
 import { useApp } from '../../../context/useApp';
 import { ACTIVE_ORDER_STATUSES, BOUQUET_MODELS, WRAP_OPTIONS } from '../../../data/mockData';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import OrderStatusBadge from '../../../components/OrderStatusBadge';
 import {
   buildWeeklySales,
+  calculateWeeklyGrowth,
   buildDonutSegments,
   buildPricingSplit,
   buildStatusBreakdown,
@@ -28,6 +29,7 @@ export default function AdminDashboardPage() {
   );
 
   const weeklySales = useMemo(() => buildWeeklySales(orders), [orders]);
+  const weeklyGrowth = useMemo(() => calculateWeeklyGrowth(orders), [orders]);
 
   const weeklyTotal = useMemo(
     () => weeklySales.reduce((sum, d) => sum + d.amount, 0),
@@ -102,9 +104,21 @@ export default function AdminDashboardPage() {
                 </strong>
               </p>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#86c8b0]/20 px-3 py-1 text-xs font-semibold text-[#86c8b0]">
-              <TrendingUp size={13} />
-              +18% vs minggu lalu
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
+                weeklyGrowth.trend === 'down'
+                  ? 'bg-rose-500/15 text-rose-400'
+                  : weeklyGrowth.trend === 'neutral'
+                    ? 'bg-slate-500/15 text-[var(--ink-muted)]'
+                    : 'bg-[#86c8b0]/20 text-[#86c8b0]'
+              }`}
+            >
+              {weeklyGrowth.trend === 'down' ? (
+                <TrendingDown size={13} />
+              ) : (
+                <TrendingUp size={13} />
+              )}
+              {weeklyGrowth.label}
             </span>
           </div>
 
