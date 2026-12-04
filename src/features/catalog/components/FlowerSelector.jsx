@@ -53,34 +53,50 @@ export default function FlowerSelector({
                     onToggleFlower(flower.id);
                   }
                 }}
-                className={`flex flex-1 flex-col items-center justify-between gap-2 rounded-2xl px-3 py-4 text-center transition ${
+                className={`flex flex-1 flex-col items-center justify-between gap-2.5 rounded-2xl bg-white p-3.5 text-center transition ${
                   isDisabled
                     ? 'cursor-not-allowed border border-slate-200 bg-slate-100/80 opacity-45'
                     : isSelected
-                      ? 'cursor-pointer border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
-                      : 'cursor-pointer border border-sreang-yellow bg-white hover:-translate-y-0.5 hover:shadow-sm'
+                      ? 'cursor-pointer border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
+                      : 'cursor-pointer border border-sreang-yellow shadow-sm hover:-translate-y-0.5 hover:shadow-md'
                 }`}
               >
-                <div className="flex flex-col items-center gap-1.5">
-                  <span
-                    className="grid h-10 w-10 place-items-center rounded-full border border-slate-200 shadow-xs"
-                    style={{ backgroundColor: flower.color }}
-                  >
-                    {isSelected && (
-                      <Check
-                        size={16}
-                        className={
-                          LIGHT_SWATCHES.has(flower.color)
-                            ? 'text-sreang-green'
-                            : 'text-white'
-                        }
+                <div className="flex w-full flex-col items-center">
+                  <div className="relative mb-2.5 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
+                    {flower.imageUrl ? (
+                      <img
+                        src={flower.imageUrl}
+                        alt={flower.name}
+                        className="h-full w-full object-cover"
                       />
+                    ) : (
+                      <span
+                        className="grid h-14 w-14 place-items-center rounded-full border border-slate-200 shadow-xs"
+                        style={{ backgroundColor: flower.color }}
+                      >
+                        {isSelected && (
+                          <Check
+                            size={18}
+                            className={
+                              LIGHT_SWATCHES.has(flower.color)
+                                ? 'text-sreang-green'
+                                : 'text-white'
+                            }
+                          />
+                        )}
+                      </span>
                     )}
-                  </span>
-                  <span className="text-sm font-semibold text-sreang-ink">
+                    {isSelected && (
+                      <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2 py-0.5 text-[10px] font-semibold text-white">
+                        <Check size={11} />
+                        Dipilih
+                      </span>
+                    )}
+                  </div>
+                  <span className="font-serif text-sm font-semibold text-sreang-green">
                     {flower.name}
                   </span>
-                  <span className="text-xs font-bold text-sreang-green">
+                  <span className="mt-0.5 text-xs font-bold text-sreang-ink/80">
                     {flower.isMix
                       ? 'Dipercayakan ke florist'
                       : `${formatRupiah(flower.pricePerStem)} / tangkai`}

@@ -65,7 +65,7 @@ export default function CatalogPage() {
               <h2 className="mb-3.5 text-base font-bold text-sreang-green">
                 1. Pilih Model Buket
               </h2>
-              <div className="grid max-w-md grid-cols-2 gap-3.5">
+              <div className="grid max-w-lg grid-cols-2 gap-4">
                 {order.availableModels.map((model) => {
                   const active = model.id === order.selectedModelId;
                   return (
@@ -73,27 +73,35 @@ export default function CatalogPage() {
                       type="button"
                       key={model.id}
                       onClick={() => order.setSelectedModelId(model.id)}
-                      className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
+                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
                         active
-                          ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
-                          : 'border border-sreang-yellow bg-white hover:shadow-sm'
+                          ? 'border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
+                          : 'border border-sreang-yellow shadow-sm'
                       }`}
                     >
-                      {model.imageUrl ? (
-                        <img
-                          src={model.imageUrl}
-                          alt={model.name}
-                          className="h-20 w-20 rounded-xl object-cover"
-                        />
-                      ) : (
-                        <BouquetIllustration
-                          petalColor={model.petalColor}
-                          accentColor={model.accentColor}
-                          wrapColor={order.selectedWrap.swatch}
-                          size={82}
-                        />
-                      )}
-                      <span className="text-xs font-semibold text-sreang-ink">
+                      <div className="relative mb-3 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
+                        {model.imageUrl ? (
+                          <img
+                            src={model.imageUrl}
+                            alt={model.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <BouquetIllustration
+                            petalColor={model.petalColor}
+                            accentColor={model.accentColor}
+                            wrapColor={order.selectedWrap.swatch}
+                            size={112}
+                          />
+                        )}
+                        {active && (
+                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                            <Check size={12} />
+                            Dipilih
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-serif text-base text-sreang-green">
                         {model.name}
                       </span>
                     </button>
@@ -107,7 +115,7 @@ export default function CatalogPage() {
               <h2 className="mb-3.5 text-base font-bold text-sreang-green">
                 2. Pilih Jenis Wrap
               </h2>
-              <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-4">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
                 {order.availableWraps.map((wrap) => {
                   const active = wrap.id === order.selectedWrapId;
                   return (
@@ -115,33 +123,41 @@ export default function CatalogPage() {
                       type="button"
                       key={wrap.id}
                       onClick={() => order.setSelectedWrapId(wrap.id)}
-                      className={`flex cursor-pointer flex-col items-center gap-1.5 rounded-2xl px-3 py-4 text-center transition hover:-translate-y-0.5 ${
+                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
                         active
-                          ? 'border-2 border-sreang-green bg-sreang-mint-soft shadow-md'
-                          : 'border border-sreang-yellow bg-white hover:shadow-sm'
+                          ? 'border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
+                          : 'border border-sreang-yellow shadow-sm'
                       }`}
                     >
-                      {wrap.imageUrl ? (
-                        <img
-                          src={wrap.imageUrl}
-                          alt={wrap.name}
-                          className="h-14 w-14 rounded-xl border border-slate-200 object-cover"
-                        />
-                      ) : (
-                        <span
-                          className="grid h-14 w-14 place-items-center rounded-xl border-2"
-                          style={{
-                            backgroundColor: wrap.swatch,
-                            borderColor: wrap.border,
-                          }}
-                        >
-                          {active && <Check size={20} className="text-sreang-green" />}
-                        </span>
-                      )}
-                      <span className="text-sm font-semibold text-sreang-ink">
+                      <div className="relative mb-3 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
+                        {wrap.imageUrl ? (
+                          <img
+                            src={wrap.imageUrl}
+                            alt={wrap.name}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span
+                            className="grid h-16 w-16 place-items-center rounded-2xl border-2 shadow-xs"
+                            style={{
+                              backgroundColor: wrap.swatch,
+                              borderColor: wrap.border,
+                            }}
+                          />
+                        )}
+                        {active && (
+                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                            <Check size={12} />
+                            Dipilih
+                          </span>
+                        )}
+                      </div>
+                      <span className="font-serif text-base text-sreang-green">
                         {wrap.name}
                       </span>
-                      <span className="text-xs text-sreang-muted">{wrap.note}</span>
+                      <span className="mt-0.5 text-xs text-sreang-muted">
+                        {wrap.note}
+                      </span>
                     </button>
                   );
                 })}

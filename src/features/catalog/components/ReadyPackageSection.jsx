@@ -39,7 +39,7 @@ export default function ReadyPackageSection() {
                   : 'border border-sreang-yellow shadow-sm'
               }`}
             >
-              <div className="relative mb-3.5 grid h-40 w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
+              <div className="relative mb-3.5 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
                 {item.imageUrl ? (
                   <img
                     src={item.imageUrl}
