@@ -511,6 +511,74 @@ export async function createUserBySuperAdmin({
   };
 }
 
+export async function requestPasswordResetOtp(email) {
+  const cleanEmail = email.trim().toLowerCase();
+
+  const checkRes = await supabase.rpc('check_email_exists', {
+    p_email: cleanEmail,
+  });
+  if (checkRes.error) {
+    return {
+      ok: false,
+      message: checkRes.error.message || 'Gagal memeriksa email.',
+    };
+  }
+  if (!checkRes.data) {
+    return {
+      ok: false,
+      message: 'Email tidak terdaftar di Sreang Florist.',
+    };
+  }
+
+  const { error } = await supabase.auth.signInWithOtp({
+    email: cleanEmail,
+    options: { shouldCreateUser: true },
+  });
+
+  if (error) {
+    return {
+      ok: false,
+      message: error.message || 'Gagal mengirim kode OTP ke email.',
+    };
+  }
+
+  return { ok: true };
+}
+
+export async function verifyOtpAndResetPassword({ email, otp, newPassword }) {
+  const cleanEmail = email.trim().toLowerCase();
+  const cleanOtp = otp.trim();
+
+  const { error: otpError } = await supabase.auth.verifyOtp({
+    email: cleanEmail,
+    token: cleanOtp,
+    type: 'email',
+  });
+
+  if (otpError) {
+    return {
+      ok: false,
+      message: 'Kode OTP salah atau sudah kedaluwarsa.',
+    };
+  }
+
+  const { error: resetError } = await supabase.rpc('reset_user_password_by_email', {
+    p_email: cleanEmail,
+    p_new_password: newPassword,
+  });
+
+  await supabase.auth.signOut();
+
+  if (resetError) {
+    return {
+      ok: false,
+      message: resetError.message || 'Gagal memperbarui password.',
+    };
+  }
+
+  return { ok: true };
+}
+
 export async function deleteUserInSupabase(userId) {
   const { error } = await supabase.from('users').delete().eq('id', userId);
   return !error;

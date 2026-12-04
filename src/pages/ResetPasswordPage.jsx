@@ -1,24 +1,34 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { CheckCircle2, Eye, EyeOff } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import { useApp } from '../context/useApp';
+import { verifyOtpAndResetPassword } from '../services/supabaseDataService';
 
 const inputClass =
   'w-full rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm text-sreang-ink placeholder:text-slate-400 focus:border-sreang-yellow focus:outline-none focus:ring-2 focus:ring-sreang-yellow/35';
 
 export default function ResetPasswordPage() {
-  const [email, setEmail] = useState('');
+  const { showToast } = useApp();
+  const [searchParams] = useSearchParams();
+  const [email, setEmail] = useState(searchParams.get('email') || '');
+  const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [done, setDone] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     if (!email.trim()) {
       setError('Mohon masukkan email akun Anda.');
+      return;
+    }
+    if (!otp.trim() || otp.trim().length < 6) {
+      setError('Mohon masukkan kode OTP 6 digit dari email Anda.');
       return;
     }
     if (newPassword.length < 8) {
@@ -29,13 +39,30 @@ export default function ResetPasswordPage() {
       setError('Konfirmasi password tidak sama.');
       return;
     }
-    setDone(true);
+
+    setIsSubmitting(true);
+    try {
+      const res = await verifyOtpAndResetPassword({
+        email,
+        otp,
+        newPassword,
+      });
+      if (!res.ok) {
+        setError(res.message);
+        showToast(res.message, 'error');
+        return;
+      }
+      setDone(true);
+      showToast('Password berhasil diperbarui! Silakan login kembali.', 'success');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <AuthLayout
-      title="Buat Password Baru"
-      subtitle="Atur ulang kata sandi akun Sreang Florist Anda"
+      title="Verifikasi OTP & Password Baru"
+      subtitle="Masukkan kode OTP dari email untuk mengatur ulang password"
     >
       {done ? (
         <div className="py-2 text-center">
@@ -75,6 +102,25 @@ export default function ResetPasswordPage() {
               placeholder="nadia@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
+
+          <div>
+            <label
+              htmlFor="reset-otp"
+              className="mb-1.5 block text-xs font-medium text-white/90"
+            >
+              Kode OTP (6 Digit dari Email)
+            </label>
+            <input
+              id="reset-otp"
+              type="text"
+              inputMode="numeric"
+              maxLength={8}
+              className={`${inputClass} tracking-widest`}
+              placeholder="123456"
+              value={otp}
+              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
             />
           </div>
 
@@ -124,12 +170,21 @@ export default function ResetPasswordPage() {
 
           <button
             type="submit"
-            className="mt-1 w-full cursor-pointer rounded-full bg-sreang-yellow px-5 py-2.5 text-sm font-semibold text-sreang-ink transition hover:brightness-95"
+            disabled={isSubmitting}
+            className="mt-1 inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sreang-yellow px-5 py-2.5 text-sm font-semibold text-sreang-ink transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-65"
           >
-            Simpan Password Baru
+            {isSubmitting && <Loader2 size={16} className="animate-spin" />}
+            {isSubmitting ? 'Memverifikasi OTP...' : 'Verifikasi OTP & Simpan Password'}
           </button>
         </form>
       )}
+
+      <p className="mt-4 text-center text-xs text-white/80">
+        Belum menerima kode?{' '}
+        <Link to="/forgot-password" className="font-semibold text-sreang-yellow underline">
+          Kirim Ulang OTP
+        </Link>
+      </p>
     </AuthLayout>
   );
 }

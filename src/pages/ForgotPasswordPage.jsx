@@ -1,22 +1,41 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MailCheck } from 'lucide-react';
+import { Loader2, MailCheck } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import { useApp } from '../context/useApp';
+import { requestPasswordResetOtp } from '../services/supabaseDataService';
 
 export default function ForgotPasswordPage() {
+  const { showToast } = useApp();
   const [email, setEmail] = useState('');
   const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setError('');
     if (!email.trim()) return;
-    setSent(true);
+
+    setIsSubmitting(true);
+    try {
+      const res = await requestPasswordResetOtp(email);
+      if (!res.ok) {
+        setError(res.message);
+        showToast(res.message, 'error');
+        return;
+      }
+      setSent(true);
+      showToast(`Kode OTP telah dikirim ke ${email.trim().toLowerCase()}.`, 'success');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <AuthLayout
       title="Lupa Password"
-      subtitle="Masukkan email Anda untuk menerima tautan reset password"
+      subtitle="Masukkan email terdaftar Anda untuk menerima kode OTP"
     >
       {sent ? (
         <div className="py-2 text-center">
@@ -24,18 +43,25 @@ export default function ForgotPasswordPage() {
             <MailCheck size={28} />
           </div>
           <p className="mb-4 text-sm leading-relaxed">
-            Instruksi reset password telah dikirim ke{' '}
-            <strong className="text-sreang-yellow">{email}</strong>.
+            Kode OTP 6 digit telah dikirim ke{' '}
+            <strong className="text-sreang-yellow">{email.trim().toLowerCase()}</strong>.
+            Silakan cek kotak masuk atau folder spam Anda.
           </p>
           <Link
-            to="/reset-password"
+            to={`/reset-password?email=${encodeURIComponent(email.trim().toLowerCase())}`}
             className="inline-flex w-full items-center justify-center rounded-full bg-sreang-yellow px-5 py-2.5 text-sm font-semibold text-sreang-ink transition hover:brightness-95"
           >
-            Lanjut Buat Password Baru
+            Masukkan Kode OTP & Password Baru
           </Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+          {error && (
+            <div className="rounded-xl border border-rose-300/50 bg-sreang-red/25 px-3 py-2.5 text-xs text-rose-100">
+              {error}
+            </div>
+          )}
+
           <div>
             <label
               htmlFor="forgot-email"
@@ -56,9 +82,11 @@ export default function ForgotPasswordPage() {
 
           <button
             type="submit"
-            className="w-full cursor-pointer rounded-full bg-sreang-yellow px-5 py-2.5 text-sm font-semibold text-sreang-ink transition hover:brightness-95"
+            disabled={isSubmitting}
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sreang-yellow px-5 py-2.5 text-sm font-semibold text-sreang-ink transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-65"
           >
-            Kirim Tautan Reset
+            {isSubmitting && <Loader2 size={16} className="animate-spin" />}
+            {isSubmitting ? 'Mengirim OTP...' : 'Kirim Kode OTP ke Email'}
           </button>
         </form>
       )}
