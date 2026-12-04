@@ -81,9 +81,7 @@ export default function Footer({ photoSrc = photo1 }) {
     'Halo Sreang Florist, saya ingin berkonsultasi dan memesan rangkaian bunga.'
   )}`;
 
-  const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    storeSettings.address
-  )}`;
+  const googleMapsUrl = 'https://maps.google.com/?q=-7.157189,113.473854';
 
   return (
     <footer id="kontak" className="footer">
