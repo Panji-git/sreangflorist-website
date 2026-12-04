@@ -1,0 +1,194 @@
+import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useApp } from '../../../context/useApp';
+import {
+  DEFAULT_PICKUP_DATE,
+  DEFAULT_PICKUP_TIME,
+} from '../../../shared/constants/orderConstants';
+import { formatRupiah } from '../../../shared/utils/formatters';
+import { calculatePromoDiscount } from '../domain/pricingRules';
+import {
+  buildUniformOrderPayload,
+  resolvePackageMapping,
+} from '../domain/orderPayloadMapper';
+import { buildOrderWhatsAppUrl } from '../services/whatsappService';
+
+export function useReadyPackageOrder() {
+  const { addOrder, user, packages, promos, storeSettings, isLoadingInitial } = useApp();
+  const navigate = useNavigate();
+
+  const availablePackages = useMemo(
+    () => packages.filter((p) => p.isAvailable !== false),
+    [packages]
+  );
+
+  const [selectedPackageId, setSelectedPackageId] = useState(
+    availablePackages[0]?.id || ''
+  );
+  const [pickupDate, setPickupDate] = useState(DEFAULT_PICKUP_DATE);
+  const [pickupTime, setPickupTime] = useState(DEFAULT_PICKUP_TIME);
+  const [notes, setNotes] = useState('');
+  const [promoCodeInput, setPromoCodeInput] = useState('');
+  const [appliedPromoCode, setAppliedPromoCode] = useState('');
+  const [promoMessage, setPromoMessage] = useState(null);
+  const [formError, setFormError] = useState('');
+  const [lastCreatedOrder, setLastCreatedOrder] = useState(null);
+
+  const selectedPackage = useMemo(
+    () =>
+      availablePackages.find((p) => p.id === selectedPackageId) ||
+      availablePackages[0] ||
+      null,
+    [availablePackages, selectedPackageId]
+  );
+
+  const subtotal = selectedPackage?.price || 0;
+
+  const appliedPromo = useMemo(
+    () =>
+      appliedPromoCode
+        ? promos.find(
+          (p) =>
+            p.isActive &&
+            p.code.toUpperCase() === appliedPromoCode.toUpperCase()
+        ) || null
+        : null,
+    [appliedPromoCode, promos]
+  );
+
+  const discountAmount = useMemo(
+    () => calculatePromoDiscount(appliedPromo, subtotal),
+    [appliedPromo, subtotal]
+  );
+
+  const totalPrice = Math.max(0, subtotal - discountAmount);
+
+  const handleApplyPromo = () => {
+    const clean = promoCodeInput.trim().toUpperCase();
+    if (!clean) {
+      setAppliedPromoCode('');
+      setPromoMessage(null);
+      return;
+    }
+    const found = promos.find(
+      (p) => p.isActive && p.code.toUpperCase() === clean
+    );
+    if (!found) {
+      setAppliedPromoCode('');
+      setPromoMessage({
+        ok: false,
+        text: `Kode promo "${clean}" tidak ditemukan atau tidak aktif.`,
+      });
+      return;
+    }
+    if (subtotal < (found.minOrder || 0)) {
+      setAppliedPromoCode('');
+      setPromoMessage({
+        ok: false,
+        text: `Minimal pesanan ${formatRupiah(found.minOrder)} untuk kode ${found.code}.`,
+      });
+      return;
+    }
+    setAppliedPromoCode(found.code);
+    setPromoMessage({
+      ok: true,
+      text: `Promo ${found.code} diterapkan (${found.title}).`,
+    });
+  };
+
+  const clearPromo = () => {
+    setPromoCodeInput('');
+    setAppliedPromoCode('');
+    setPromoMessage(null);
+  };
+
+  const handleSelectPackage = (pkgId) => {
+    setSelectedPackageId(pkgId);
+    const formEl = document.getElementById('paket-order-form');
+    if (formEl) {
+      formEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  };
+
+  const handleOrderSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+
+    if (!user) {
+      navigate('/login');
+      return;
+    }
+
+    if (!selectedPackage) {
+      setFormError('Silakan pilih paket buket terlebih dahulu.');
+      return;
+    }
+    if (!pickupDate || !pickupTime) {
+      setFormError('Mohon tentukan tanggal dan jam pengambilan.');
+      return;
+    }
+
+    const mapped = resolvePackageMapping(selectedPackage);
+    const payload = buildUniformOrderPayload({
+      customerName: user?.username || 'Pelanggan Sreang',
+      customerPhone: user?.phone || '081234567890',
+      style: mapped.style,
+      modelId: mapped.modelId,
+      wrap: mapped.wrap,
+      wrapId: mapped.wrapId,
+      size: mapped.size,
+      jenis_bunga: mapped.jenis_bunga,
+      selectedFlowers: mapped.jenis_bunga.map((name) => ({
+        name,
+        qty: 1,
+        pricePerStem: 0,
+        subtotal: 0,
+      })),
+      arrangementNote: 'Rangkaian standar Sreang Florist',
+      pricingMode: 'standard',
+      subtotal,
+      promoCode: discountAmount > 0 ? appliedPromo?.code : null,
+      discountAmount,
+      totalPrice,
+      pickupDate,
+      pickupTime,
+      notes,
+    });
+
+    try {
+      const newOrder = await addOrder(payload);
+      const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, newOrder);
+      setLastCreatedOrder({ order: newOrder, waUrl });
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setFormError(err?.message || 'Gagal menyimpan pesanan. Silakan coba lagi.');
+    }
+  };
+
+  return {
+    availablePackages,
+    isLoadingInitial,
+    selectedPackage,
+    promos,
+    pickupDate,
+    setPickupDate,
+    pickupTime,
+    setPickupTime,
+    notes,
+    setNotes,
+    promoCodeInput,
+    setPromoCodeInput,
+    appliedPromoCode,
+    appliedPromo,
+    promoMessage,
+    subtotal,
+    discountAmount,
+    totalPrice,
+    formError,
+    lastCreatedOrder,
+    handleSelectPackage,
+    handleApplyPromo,
+    clearPromo,
+    handleOrderSubmit,
+  };
+}
