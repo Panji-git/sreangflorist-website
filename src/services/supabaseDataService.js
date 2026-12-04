@@ -439,19 +439,36 @@ export async function updateStoreSettingsInSupabase(settings) {
   return !error;
 }
 
-export async function updateUserInSupabase(userId, updates) {
-  const payload = {
-    username: updates.username,
-    phone: updates.phone,
-    email: updates.email,
-    role: updates.role,
-    initials: updates.initials,
-  };
-  if (updates.password?.trim()) {
-    payload.password_hash = updates.password.trim();
+export async function updateUserInSupabase(userId, updates, requesterId) {
+  const rpcRes = await supabase.rpc('update_user_by_super_admin', {
+    p_requester_id: requesterId,
+    p_user_id: userId,
+    p_username: updates.username,
+    p_phone: updates.phone,
+    p_email: updates.email,
+    p_role: updates.role,
+    p_initials: updates.initials,
+    p_password: updates.password?.trim() || null,
+  });
+
+  if (!rpcRes.error) return { ok: true };
+
+  if (rpcRes.error.code === 'PGRST202') {
+    const payload = {
+      username: updates.username,
+      phone: updates.phone,
+      email: updates.email,
+      role: updates.role,
+      initials: updates.initials,
+    };
+    if (updates.password?.trim()) {
+      payload.password_hash = updates.password.trim();
+    }
+    const { error } = await supabase.from('users').update(payload).eq('id', userId);
+    return { ok: !error, message: error?.message };
   }
-  const { error } = await supabase.from('users').update(payload).eq('id', userId);
-  return !error;
+
+  return { ok: false, message: rpcRes.error.message || 'Gagal memperbarui user.' };
 }
 
 export async function createUserBySuperAdmin({
@@ -579,7 +596,18 @@ export async function verifyOtpAndResetPassword({ email, otp, newPassword }) {
   return { ok: true };
 }
 
-export async function deleteUserInSupabase(userId) {
-  const { error } = await supabase.from('users').delete().eq('id', userId);
-  return !error;
+export async function deleteUserInSupabase(userId, requesterId) {
+  const rpcRes = await supabase.rpc('delete_user_by_super_admin', {
+    p_requester_id: requesterId,
+    p_user_id: userId,
+  });
+
+  if (!rpcRes.error) return { ok: true };
+
+  if (rpcRes.error.code === 'PGRST202') {
+    const { error } = await supabase.from('users').delete().eq('id', userId);
+    return { ok: !error, message: error?.message };
+  }
+
+  return { ok: false, message: rpcRes.error.message || 'Gagal menghapus user.' };
 }

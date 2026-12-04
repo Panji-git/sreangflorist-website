@@ -658,6 +658,12 @@ export function AppProvider({ children }) {
       initials,
     };
 
+    const res = await updateUserInSupabase(userId, cleanUpdates, user?.id);
+    if (!res.ok) {
+      showToast(res.message || 'Gagal memperbarui data user.', 'error');
+      return res;
+    }
+
     setUsers((prev) =>
       prev.map((u) => (u.id === userId ? { ...u, ...cleanUpdates } : u))
     );
@@ -666,16 +672,23 @@ export function AppProvider({ children }) {
       setUser(nextSelf);
       saveStoredUser(nextSelf);
     }
-    await updateUserInSupabase(userId, cleanUpdates);
+    showToast(`Data user ${nextUsername} berhasil diperbarui.`, 'success');
+    return res;
   };
 
   const deleteUser = async (userId) => {
+    const res = await deleteUserInSupabase(userId, user?.id);
+    if (!res.ok) {
+      showToast(res.message || 'Gagal menghapus user.', 'error');
+      return res;
+    }
     setUsers((prev) => prev.filter((u) => u.id !== userId));
     if (user?.id === userId) {
       setUser(null);
       saveStoredUser(null);
     }
-    await deleteUserInSupabase(userId);
+    showToast('Akun user berhasil dihapus.', 'info');
+    return res;
   };
 
   const addOrder = async (orderInput) => {
