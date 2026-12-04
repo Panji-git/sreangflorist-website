@@ -8,6 +8,7 @@ import RupiahInput from '../../../components/RupiahInput';
 import ConfirmModal from '../../../components/ConfirmModal';
 
 const SECTIONS = [
+  { key: 'katalog', label: 'Kategori Katalog', desc: 'Kelola kategori katalog utama seperti Buket Bunga, Bunga Meja, dll.' },
   { key: 'paket', label: 'Paket Jadi', desc: 'Kelola paket buket siap pilih dan mapping atributnya' },
   { key: 'model', label: 'Model Buket', desc: 'Kelola pilihan bentuk/style buket untuk kustom' },
   { key: 'wrap', label: 'Jenis Wrap', desc: 'Kelola pilihan bahan pembungkus (wrap) buket' },
@@ -16,6 +17,16 @@ const SECTIONS = [
 ];
 
 const INITIAL_FORMS = {
+  katalog: {
+    id: '',
+    name: '',
+    description: '',
+    imageUrl: '',
+    supportsReadyPackage: true,
+    supportsCustom: false,
+    sortOrder: 0,
+    isActive: true,
+  },
   paket: {
     name: '',
     style: 'Cone Style',
@@ -94,12 +105,17 @@ export default function AdminProductsPage() {
   const activeMeta = SECTIONS.find((s) => s.key === section);
 
   const {
+    katalog,
     packages,
     models,
     wraps,
     flowers,
     sizes,
     isLoadingInitial,
+    addKatalog,
+    updateKatalog,
+    deleteKatalog,
+    toggleKatalogActive,
     addPackage,
     updatePackage,
     deletePackage,
@@ -150,7 +166,18 @@ export default function AdminProductsPage() {
 
   const openEdit = (item) => {
     setEditingItem(item);
-    if (section === 'paket') {
+    if (section === 'katalog') {
+      setForm({
+        id: item.id,
+        name: item.name,
+        description: item.description || '',
+        imageUrl: item.imageUrl || '',
+        supportsReadyPackage: item.supportsReadyPackage !== false,
+        supportsCustom: Boolean(item.supportsCustom),
+        sortOrder: item.sortOrder ?? 0,
+        isActive: item.isActive !== false,
+      });
+    } else if (section === 'paket') {
       setForm({
         name: item.name,
         style: item.style || 'Cone Style',
@@ -203,7 +230,10 @@ export default function AdminProductsPage() {
 
   const handleSave = async (e) => {
     e.preventDefault();
-    if (section === 'paket') {
+    if (section === 'katalog') {
+      if (editingItem) await updateKatalog(editingItem.id, form);
+      else await addKatalog(form);
+    } else if (section === 'paket') {
       const jenisBunga = form.jenisBungaText
         .split(',')
         .map((s) => s.trim())
@@ -229,7 +259,8 @@ export default function AdminProductsPage() {
 
   const handleConfirmDelete = async () => {
     if (!deletingItem) return;
-    if (section === 'paket') await deletePackage(deletingItem.id);
+    if (section === 'katalog') await deleteKatalog(deletingItem.id);
+    else if (section === 'paket') await deletePackage(deletingItem.id);
     else if (section === 'model') await deleteModel(deletingItem.id);
     else if (section === 'wrap') await deleteWrap(deletingItem.id);
     else if (section === 'bunga') await deleteFlower(deletingItem.id);
@@ -314,6 +345,58 @@ export default function AdminProductsPage() {
           </div>
         ) : (
         <>
+        {section === 'katalog' && (
+          <table className="w-full min-w-[780px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                <th className="px-4 py-3">Foto</th>
+                <th className="px-4 py-3">ID / Slug</th>
+                <th className="px-4 py-3">Nama Kategori</th>
+                <th className="px-4 py-3">Mode Tersedia</th>
+                <th className="px-4 py-3">Urutan</th>
+                <th className="px-4 py-3">Status</th>
+                <th className="px-4 py-3 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody>
+              {katalog.map((kat) => (
+                <tr key={kat.id} className="border-t border-[var(--line)] text-sm">
+                  <td className="px-4 py-3">
+                    <ImageThumb src={kat.imageUrl} alt={kat.name} />
+                  </td>
+                  <td className="px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
+                    {kat.id}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="font-semibold text-[var(--ink)]">{kat.name}</div>
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {kat.description || '-'}
+                    </div>
+                  </td>
+                  <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">
+                    {[
+                      kat.supportsReadyPackage ? 'Paket Jadi' : null,
+                      kat.supportsCustom ? 'Kustom' : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' • ') || '-'}
+                  </td>
+                  <td className="px-4 py-3 text-xs font-semibold text-[var(--ink)]">
+                    {kat.sortOrder}
+                  </td>
+                  <td className="px-4 py-3">
+                    <StatusButton
+                      active={kat.isActive !== false}
+                      onClick={() => toggleKatalogActive(kat.id)}
+                    />
+                  </td>
+                  <td className="px-4 py-3">{renderActions(kat)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+
         {section === 'paket' && (
           <table className="w-full min-w-[780px] border-collapse text-left">
             <thead>
@@ -691,7 +774,74 @@ export default function AdminProductsPage() {
                 </div>
               )}
 
-              {(section === 'paket' || section === 'model' || section === 'wrap' || section === 'bunga') && (
+              {section === 'katalog' && (
+                <>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                        ID / Slug (cth. bunga-meja)
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        disabled={Boolean(editingItem)}
+                        placeholder="bunga-meja"
+                        className={inputCls}
+                        value={form.id}
+                        onChange={(e) =>
+                          setForm((p) => ({
+                            ...p,
+                            id: e.target.value.toLowerCase().replace(/\s+/g, '-'),
+                          }))
+                        }
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                        Urutan Tampil
+                      </label>
+                      <input
+                        type="number"
+                        className={inputCls}
+                        value={form.sortOrder}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, sortOrder: e.target.value }))
+                        }
+                      />
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap gap-4 pt-1 text-xs font-medium text-[var(--ink)]">
+                    <label className="inline-flex cursor-pointer items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(form.supportsReadyPackage)}
+                        onChange={(e) =>
+                          setForm((p) => ({
+                            ...p,
+                            supportsReadyPackage: e.target.checked,
+                          }))
+                        }
+                      />
+                      Bisa Beli Jadi
+                    </label>
+                    <label className="inline-flex cursor-pointer items-center gap-2">
+                      <input
+                        type="checkbox"
+                        checked={Boolean(form.supportsCustom)}
+                        onChange={(e) =>
+                          setForm((p) => ({
+                            ...p,
+                            supportsCustom: e.target.checked,
+                          }))
+                        }
+                      />
+                      Bisa Custom Rangkaian
+                    </label>
+                  </div>
+                </>
+              )}
+
+              {(section === 'katalog' || section === 'paket' || section === 'model' || section === 'wrap' || section === 'bunga') && (
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-[var(--ink-muted)]">
                     Gambar Produk (Rasio 3:4)
@@ -732,7 +882,7 @@ export default function AdminProductsPage() {
                 </div>
               )}
 
-              {(section === 'paket' || section === 'model' || section === 'wrap' || section === 'ukuran') && (
+              {(section === 'katalog' || section === 'paket' || section === 'model' || section === 'wrap' || section === 'ukuran') && (
                 <div>
                   <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
                     {section === 'wrap' ? 'Catatan' : section === 'ukuran' ? 'Keterangan' : 'Deskripsi'}

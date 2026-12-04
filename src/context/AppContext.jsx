@@ -9,6 +9,7 @@ import { runCircularThemeTransition } from '../shared/utils/themeTransition';
 import {
   createOrderInSupabase,
   createPromoInSupabase,
+  createUserBySuperAdmin,
   deletePromoInSupabase,
   deleteTableRowInSupabase,
   deleteUserInSupabase,
@@ -18,6 +19,7 @@ import {
   loginWithSupabase,
   logoutWithSupabase,
   mapFlowerRow,
+  mapKatalogRow,
   mapModelRow,
   mapPackageRow,
   mapSizeRow,
@@ -76,6 +78,7 @@ export function AppProvider({ children }) {
   const [users, setUsers] = useState([]);
   const [user, setUser] = useState(loadStoredUser);
   const [orders, setOrders] = useState([]);
+  const [katalog, setKatalog] = useState([]);
   const [models, setModels] = useState([]);
   const [wraps, setWraps] = useState([]);
   const [packages, setPackages] = useState([]);
@@ -108,6 +111,7 @@ export function AppProvider({ children }) {
       try {
         const data = await fetchAllInitialData();
         if (!active) return;
+        setKatalog(data.katalog);
         setModels(data.models);
         setWraps(data.wraps);
         setFlowers(data.flowers);
@@ -164,6 +168,56 @@ export function AppProvider({ children }) {
     const next = { ...storeSettings, ...updates };
     setStoreSettings(next);
     await updateStoreSettingsInSupabase(next);
+  };
+
+  const addKatalog = async (input) => {
+    const id =
+      input.id?.trim().toLowerCase().replace(/[^a-z0-9-]+/g, '-') ||
+      input.name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+    const payload = {
+      id,
+      name: input.name.trim(),
+      description: input.description?.trim() || '',
+      image_url: input.imageUrl?.trim() || '',
+      supports_ready_package: input.supportsReadyPackage ?? true,
+      supports_custom: Boolean(input.supportsCustom),
+      sort_order: Number(input.sortOrder) || 0,
+      is_active: input.isActive ?? true,
+    };
+    const row = await insertTableRowInSupabase('katalog', payload);
+    const mapped = mapKatalogRow(row || payload);
+    setKatalog((prev) => [...prev, mapped]);
+    return mapped;
+  };
+
+  const updateKatalog = async (katalogId, updates) => {
+    setKatalog((prev) =>
+      prev.map((k) => (k.id === katalogId ? { ...k, ...updates } : k))
+    );
+    const payload = {};
+    if (updates.name !== undefined) payload.name = updates.name.trim();
+    if (updates.description !== undefined) payload.description = updates.description;
+    if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
+    if (updates.supportsReadyPackage !== undefined) {
+      payload.supports_ready_package = Boolean(updates.supportsReadyPackage);
+    }
+    if (updates.supportsCustom !== undefined) {
+      payload.supports_custom = Boolean(updates.supportsCustom);
+    }
+    if (updates.sortOrder !== undefined) payload.sort_order = Number(updates.sortOrder) || 0;
+    if (updates.isActive !== undefined) payload.is_active = Boolean(updates.isActive);
+    await updateTableRowInSupabase('katalog', katalogId, payload);
+  };
+
+  const deleteKatalog = async (katalogId) => {
+    setKatalog((prev) => prev.filter((k) => k.id !== katalogId));
+    await deleteTableRowInSupabase('katalog', katalogId);
+  };
+
+  const toggleKatalogActive = async (katalogId) => {
+    const target = katalog.find((k) => k.id === katalogId);
+    const nextVal = target ? !target.isActive : true;
+    await updateKatalog(katalogId, { isActive: nextVal });
   };
 
   const toggleModelAvailable = async (modelId) => {
@@ -549,6 +603,40 @@ export function AppProvider({ children }) {
     }
   };
 
+  const createUser = async ({ username, phone, email, password, role }) => {
+    const cleanUsername = username.trim();
+    const cleanPhone = phone.trim().startsWith('0')
+      ? phone.trim()
+      : `0${phone.trim().replace(/^0+/, '')}`;
+    const initials =
+      cleanUsername
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() || '')
+        .join('') || 'CS';
+
+    const res = await createUserBySuperAdmin({
+      requesterId: user?.id,
+      username: cleanUsername,
+      phone: cleanPhone,
+      email: email.trim().toLowerCase(),
+      password,
+      role: role || 'customer',
+      initials,
+    });
+
+    if (res.ok && res.user) {
+      setUsers((prev) => [res.user, ...prev]);
+      showToast(
+        `Akun ${res.user.username} (${res.user.role}) berhasil dibuat.`,
+        'success'
+      );
+    } else {
+      showToast(res.message || 'Gagal membuat user baru.', 'error');
+    }
+    return res;
+  };
+
   const updateUser = async (userId, updates) => {
     const current = users.find((u) => u.id === userId);
     const nextUsername = (updates.username ?? current?.username ?? '').trim();
@@ -638,6 +726,7 @@ export function AppProvider({ children }) {
     user,
     users,
     orders,
+    katalog,
     models,
     wraps,
     packages,
@@ -657,8 +746,13 @@ export function AppProvider({ children }) {
     login,
     register,
     logout,
+    createUser,
     updateUser,
     deleteUser,
+    addKatalog,
+    updateKatalog,
+    deleteKatalog,
+    toggleKatalogActive,
     updateModelImage,
     updateModelPrice,
     toggleModelAvailable,

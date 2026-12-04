@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Eye, EyeOff, Pencil, Trash2, X } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Pencil, Plus, Trash2, X } from 'lucide-react';
 import { useApp } from '../../../context/useApp';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import ConfirmModal from '../../../components/ConfirmModal';
 import { aggregateCustomerStats } from '../domain/dashboardStats';
 
 export default function AdminCustomersPage() {
-  const { users, orders, user: currentUser, updateUser, deleteUser } = useApp();
+  const { users, orders, user: currentUser, createUser, updateUser, deleteUser } = useApp();
+  const [modalOpen, setModalOpen] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [deletingUser, setDeletingUser] = useState(null);
   const [formState, setFormState] = useState({
@@ -18,8 +19,23 @@ export default function AdminCustomersPage() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [formError, setFormError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
   const userStats = useMemo(() => aggregateCustomerStats(orders), [orders]);
+
+  const openCreateModal = () => {
+    setEditingUser(null);
+    setFormState({
+      username: '',
+      phone: '',
+      email: '',
+      role: 'customer',
+      password: '',
+    });
+    setShowPassword(false);
+    setFormError('');
+    setModalOpen(true);
+  };
 
   const openEditModal = (target) => {
     setEditingUser(target);
@@ -32,21 +48,46 @@ export default function AdminCustomersPage() {
     });
     setShowPassword(false);
     setFormError('');
+    setModalOpen(true);
   };
 
-  const handleSaveEdit = (e) => {
+  const closeModal = () => {
+    setModalOpen(false);
+    setEditingUser(null);
+  };
+
+  const handleSave = async (e) => {
     e.preventDefault();
     setFormError('');
     if (!formState.username.trim() || !formState.phone.trim() || !formState.email.trim()) {
       setFormError('Username, No. WhatsApp, dan Email wajib diisi.');
       return;
     }
-    if (formState.password && formState.password.length < 8) {
-      setFormError('Password baru minimal 8 karakter.');
+    if (!editingUser && !formState.password) {
+      setFormError('Password wajib diisi untuk user baru (minimal 8 karakter).');
       return;
     }
-    updateUser(editingUser.id, formState);
-    setEditingUser(null);
+    if (formState.password && formState.password.length < 8) {
+      setFormError('Password minimal 8 karakter.');
+      return;
+    }
+
+    setIsSaving(true);
+    try {
+      if (editingUser) {
+        await updateUser(editingUser.id, formState);
+        closeModal();
+      } else {
+        const res = await createUser(formState);
+        if (!res.ok) {
+          setFormError(res.message || 'Gagal membuat user.');
+          return;
+        }
+        closeModal();
+      }
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const handleDeleteUser = (target) => {
@@ -61,13 +102,23 @@ export default function AdminCustomersPage() {
 
   return (
     <section className="py-2">
-      <div className="mb-7">
-        <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
-          Kelola User & Pelanggan
-        </h1>
-        <p className="mt-1 text-sm text-[var(--ink-muted)]">
-          Edit data lengkap, ubah password, atau hapus akun user terdaftar
-        </p>
+      <div className="mb-7 flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold text-[var(--ink)] sm:text-3xl">
+            Kelola User & Pelanggan
+          </h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
+            Tambah akun customer/admin, edit data lengkap, ubah password, atau hapus user
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={openCreateModal}
+          className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f2c230] px-5 py-2.5 text-sm font-bold text-[#143a2a] transition hover:brightness-95"
+        >
+          <Plus size={16} />
+          Tambah User
+        </button>
       </div>
 
       <div className="admin-panel">
@@ -176,7 +227,7 @@ export default function AdminCustomersPage() {
         </div>
       </div>
 
-      {editingUser && (
+      {modalOpen && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
           role="dialog"
@@ -189,11 +240,11 @@ export default function AdminCustomersPage() {
                 id="edit-user-title"
                 className="text-lg font-bold text-[var(--ink)]"
               >
-                Edit Data User
+                {editingUser ? 'Edit Data User' : 'Tambah User Baru'}
               </h2>
               <button
                 type="button"
-                onClick={() => setEditingUser(null)}
+                onClick={closeModal}
                 aria-label="Tutup modal"
                 className="cursor-pointer rounded-lg p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
               >
@@ -201,9 +252,9 @@ export default function AdminCustomersPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSaveEdit} className="space-y-3.5">
+            <form onSubmit={handleSave} className="space-y-3.5">
               {formError && (
-                <div className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-300">
+                <div className="rounded-xl bg-rose-500/15 px-3 py-2 text-xs font-medium text-rose-700 [[data-theme=dark]_&]:text-rose-300">
                   {formError}
                 </div>
               )}
@@ -269,7 +320,9 @@ export default function AdminCustomersPage() {
 
               <div>
                 <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
-                  Password Baru (kosongkan jika tidak diubah)
+                  {editingUser
+                    ? 'Password Baru (kosongkan jika tidak diubah)'
+                    : 'Password (minimal 8 karakter)'}
                 </label>
                 <div className="relative">
                   <input
@@ -295,16 +348,22 @@ export default function AdminCustomersPage() {
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setEditingUser(null)}
+                  onClick={closeModal}
                   className="cursor-pointer rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--ink)]"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="cursor-pointer rounded-full bg-[#f2c230] px-5 py-2 text-xs font-semibold text-[#1f3d32]"
+                  disabled={isSaving}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[#f2c230] px-5 py-2 text-xs font-semibold text-[#1f3d32] disabled:cursor-not-allowed disabled:opacity-65"
                 >
-                  Simpan Perubahan
+                  {isSaving && <Loader2 size={14} className="animate-spin" />}
+                  {isSaving
+                    ? 'Menyimpan...'
+                    : editingUser
+                      ? 'Simpan Perubahan'
+                      : 'Buat User'}
                 </button>
               </div>
             </form>

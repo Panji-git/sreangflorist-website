@@ -1,5 +1,18 @@
 import { supabase } from '../src/lib/supabase';
 
+export function mapKatalogRow(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description || '',
+    imageUrl: row.image_url || '',
+    supportsReadyPackage: row.supports_ready_package !== false,
+    supportsCustom: Boolean(row.supports_custom),
+    sortOrder: Number(row.sort_order) || 0,
+    isActive: row.is_active !== false,
+  };
+}
+
 export function mapModelRow(row) {
   return {
     id: row.id,
@@ -122,6 +135,7 @@ export function mapOrderRow(row) {
 
 export async function fetchAllInitialData() {
   const [
+    katalogRes,
     modelsRpc,
     modelsFallback,
     wrapsRes,
@@ -133,6 +147,11 @@ export async function fetchAllInitialData() {
     settingsRes,
     ordersRes,
   ] = await Promise.all([
+    supabase
+      .from('katalog')
+      .select('*')
+      .order('sort_order', { ascending: true })
+      .order('name', { ascending: true }),
     supabase.rpc('get_bouquet_models_with_sales', { p_catalog_id: 'buket' }),
     supabase.from('bouquet_models').select('*').order('name', { ascending: true }),
     supabase.from('wraps').select('*').order('name', { ascending: true }),
@@ -165,6 +184,7 @@ export async function fetchAllInitialData() {
       : packagesFallback.data || [];
 
   return {
+    katalog: (katalogRes.data || []).map(mapKatalogRow),
     models: rawModels.map(mapModelRow),
     wraps: (wrapsRes.data || []).map(mapWrapRow),
     flowers: (flowersRes.data || []).map(mapFlowerRow),
@@ -432,6 +452,63 @@ export async function updateUserInSupabase(userId, updates) {
   }
   const { error } = await supabase.from('users').update(payload).eq('id', userId);
   return !error;
+}
+
+export async function createUserBySuperAdmin({
+  requesterId,
+  username,
+  phone,
+  email,
+  password,
+  role,
+  initials,
+}) {
+  const rpcRes = await supabase.rpc('create_user_by_super_admin', {
+    p_requester_id: requesterId,
+    p_username: username,
+    p_email: email,
+    p_phone: phone,
+    p_password: password,
+    p_role: role,
+    p_initials: initials,
+  });
+
+  if (!rpcRes.error) {
+    const userRow = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
+    if (userRow) return { ok: true, user: userRow };
+  }
+
+  // Fallback if RPC is not installed yet
+  if (rpcRes.error?.code === 'PGRST202') {
+    const { data, error } = await supabase
+      .from('users')
+      .insert({
+        username,
+        email,
+        phone,
+        password_hash: password,
+        role,
+        initials,
+      })
+      .select('id, username, email, phone, role, initials, created_at')
+      .single();
+    if (error) {
+      return {
+        ok: false,
+        message: error.message?.includes('unique')
+          ? 'Email atau No. WhatsApp sudah terdaftar.'
+          : error.message || 'Gagal membuat user.',
+      };
+    }
+    return { ok: true, user: data };
+  }
+
+  return {
+    ok: false,
+    message: rpcRes.error?.message?.includes('unique')
+      ? 'Email atau No. WhatsApp sudah terdaftar.'
+      : rpcRes.error?.message || 'Gagal membuat user.',
+  };
 }
 
 export async function deleteUserInSupabase(userId) {

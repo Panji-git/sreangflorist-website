@@ -40,6 +40,7 @@ export default function AdminLayout() {
   const [productsMenuOpen, setProductsMenuOpen] = useState(isProductsRoute);
 
   const PRODUCT_SUBMENUS = [
+    { to: '/admin/produk/katalog', label: 'Kategori Katalog' },
     { to: '/admin/produk/paket', label: 'Paket Jadi' },
     { to: '/admin/produk/model', label: 'Model Buket' },
     { to: '/admin/produk/wrap', label: 'Jenis Wrap' },
