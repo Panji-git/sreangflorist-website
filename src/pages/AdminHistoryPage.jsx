@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, ArrowLeft, RotateCcw } from 'lucide-react';
+import { Download, ArrowLeft, FileSpreadsheet, RotateCcw } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
   HISTORY_ORDER_STATUSES,
@@ -8,7 +8,7 @@ import {
   formatDateIndo,
 } from '../data/mockData';
 import OrderStatusBadge from '../components/OrderStatusBadge';
-import { exportOrdersToCsv } from '../features/admin';
+import { exportOrdersToCsv, exportOrdersToExcel } from '../features/admin';
 
 export default function AdminHistoryPage() {
   const { orders } = useApp();
@@ -37,6 +37,10 @@ export default function AdminHistoryPage() {
     exportOrdersToCsv(historyOrders);
   };
 
+  const handleExportExcel = () => {
+    exportOrdersToExcel(historyOrders);
+  };
+
   return (
     <section className="py-2">
       <div className="mb-7 flex flex-wrap items-end justify-between gap-4">
@@ -61,10 +65,19 @@ export default function AdminHistoryPage() {
             type="button"
             onClick={handleExportCSV}
             disabled={historyOrders.length === 0}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f2c230] px-5 py-2.5 text-sm font-semibold text-[#1f3d32] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line)] bg-[var(--card)] px-5 py-2.5 text-sm font-semibold text-[var(--ink)] transition hover:border-[#f2c230] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Download size={16} />
-            Export Data (CSV)
+            Export CSV
+          </button>
+          <button
+            type="button"
+            onClick={handleExportExcel}
+            disabled={historyOrders.length === 0}
+            className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-[#f2c230] px-5 py-2.5 text-sm font-semibold text-[#1f3d32] transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            <FileSpreadsheet size={16} />
+            Export Excel (.xls)
           </button>
         </div>
       </div>

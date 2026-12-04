@@ -8,4 +8,4 @@ export {
   buildPricingSplit,
   aggregateCustomerStats,
 } from './domain/dashboardStats';
-export { exportOrdersToCsv } from './services/csvExportService';
+export { exportOrdersToCsv, exportOrdersToExcel } from './services/csvExportService';
