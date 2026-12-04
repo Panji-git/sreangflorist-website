@@ -108,7 +108,7 @@ export function useReadyPackageOrder() {
     }
   };
 
-  const handleOrderSubmit = (e) => {
+  const handleOrderSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
 
@@ -148,11 +148,14 @@ export function useReadyPackageOrder() {
       notes,
     });
 
-    const newOrder = addOrder(payload);
-
-    const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, newOrder);
-    setLastCreatedOrder({ order: newOrder, waUrl });
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    try {
+      const newOrder = await addOrder(payload);
+      const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, newOrder);
+      setLastCreatedOrder({ order: newOrder, waUrl });
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setFormError(err?.message || 'Gagal menyimpan pesanan. Silakan coba lagi.');
+    }
   };
 
   return {

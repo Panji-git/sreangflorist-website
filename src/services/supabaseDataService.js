@@ -1,0 +1,371 @@
+import { supabase } from '../src/lib/supabase';
+
+export function mapModelRow(row) {
+  return {
+    id: row.id,
+    catalogId: row.catalog_id || 'buket',
+    name: row.name,
+    basePrice: Number(row.base_price) || 0,
+    description: row.description || '',
+    imageUrl: row.image_url || '',
+    popular: Boolean(row.is_popular),
+    totalSold: Number(row.total_terjual) || 0,
+    isAvailable: row.is_available !== false,
+  };
+}
+
+export function mapWrapRow(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    imageUrl: row.image_url || '',
+    note: row.note || '',
+    isAvailable: row.is_available !== false,
+  };
+}
+
+export function mapFlowerRow(row) {
+  return {
+    id: row.id,
+    name: row.name,
+    pricePerStem: Number(row.price_per_stem) || 0,
+    imageUrl: row.image_url || '',
+    isMix: Boolean(row.is_mix),
+    isAvailable: row.is_available !== false,
+  };
+}
+
+export function mapSizeRow(row) {
+  return {
+    id: row.id,
+    label: row.label,
+    name: row.name,
+    priceDelta: Number(row.price_delta) || 0,
+    minStems: Number(row.min_stems) || 0,
+    maxStems: row.max_stems != null ? Number(row.max_stems) : null,
+    detail: row.detail || '',
+  };
+}
+
+export function mapPackageRow(row) {
+  return {
+    id: row.id,
+    catalogId: row.catalog_id || 'buket',
+    name: row.name,
+    style: row.style,
+    wrapName: row.wrap_name,
+    sizeTier: row.size_tier,
+    jenisBunga: Array.isArray(row.jenis_bunga) ? row.jenis_bunga : ['Mix Bebas'],
+    price: Number(row.price) || 0,
+    description: row.description || '',
+    imageUrl: row.image_url || '',
+    popular: Boolean(row.is_popular),
+    totalSold: Number(row.total_terjual) || 0,
+    isAvailable: row.is_available !== false,
+  };
+}
+
+export function mapPromoRow(row) {
+  return {
+    id: row.id,
+    code: row.code,
+    title: row.title,
+    description: row.description || '',
+    discountType: row.discount_type,
+    discountValue: Number(row.discount_value) || 0,
+    minOrder: Number(row.min_order) || 0,
+    isActive: row.is_active !== false,
+  };
+}
+
+export function mapOrderRow(row) {
+  const flowerNames = Array.isArray(row.jenis_bunga) ? row.jenis_bunga : ['Mix Bebas'];
+  return {
+    id: row.id,
+    userId: row.user_id || null,
+    catalogId: row.catalog_id || 'buket',
+    customerName: row.customer_name,
+    customerPhone: row.customer_phone,
+    style: row.style,
+    wrap: row.wrap,
+    size: row.size,
+    jenis_bunga: flowerNames,
+    modelId: (row.style || '').toLowerCase().replace(/\s+/g, '-'),
+    modelName: row.style,
+    wrapId: (row.wrap || '').toLowerCase().replace(/\s+/g, '-'),
+    wrapName: row.wrap,
+    flowersSummary: flowerNames.join(', '),
+    pricingMode: row.pricing_mode,
+    sizeId: row.size,
+    sizeLabel: row.pricing_mode === 'budget' ? 'Custom Budget' : `Size ${row.size || 'M'}`,
+    customBudget: row.custom_budget != null ? Number(row.custom_budget) : null,
+    subtotal: Number(row.subtotal) || 0,
+    promoCode: row.promo_code || null,
+    discountAmount: Number(row.discount_amount) || 0,
+    totalPrice: Number(row.total_price) || 0,
+    pickupDate: row.pickup_date,
+    pickupTime: row.pickup_time,
+    notes: row.notes || '',
+    status: row.status,
+    createdAt: row.created_at,
+    selectedFlowers: Array.isArray(row.order_flowers)
+      ? row.order_flowers.map((f) => ({
+          id: f.flower_id,
+          name: f.flower_name,
+          qty: Number(f.quantity) || 1,
+          pricePerStem: Number(f.price_per_stem) || 0,
+          subtotal: Number(f.subtotal) || 0,
+        }))
+      : [],
+  };
+}
+
+export async function fetchAllInitialData() {
+  const [
+    modelsRpc,
+    modelsFallback,
+    wrapsRes,
+    flowersRes,
+    sizesRes,
+    packagesRpc,
+    packagesFallback,
+    promosRes,
+    settingsRes,
+    ordersRes,
+  ] = await Promise.all([
+    supabase.rpc('get_bouquet_models_with_sales', { p_catalog_id: 'buket' }),
+    supabase.from('bouquet_models').select('*').order('name', { ascending: true }),
+    supabase.from('wraps').select('*').order('name', { ascending: true }),
+    supabase
+      .from('flowers')
+      .select('*')
+      .order('is_mix', { ascending: false })
+      .order('name', { ascending: true }),
+    supabase.from('sizes').select('*').order('price_delta', { ascending: true }),
+    supabase.rpc('get_ready_packages_with_sales', { p_catalog_id: 'buket' }),
+    supabase.from('ready_packages').select('*').order('price', { ascending: true }),
+    supabase.from('promos').select('*').order('created_at', { ascending: false }),
+    supabase.from('store_settings').select('*').eq('id', 1).maybeSingle(),
+    supabase
+      .from('orders')
+      .select('*, order_flowers(*)')
+      .order('created_at', { ascending: false }),
+  ]);
+
+  const rawModels =
+    !modelsRpc.error && Array.isArray(modelsRpc.data) && modelsRpc.data.length > 0
+      ? modelsRpc.data
+      : modelsFallback.data || [];
+
+  const rawPackages =
+    !packagesRpc.error &&
+    Array.isArray(packagesRpc.data) &&
+    packagesRpc.data.length > 0
+      ? packagesRpc.data
+      : packagesFallback.data || [];
+
+  return {
+    models: rawModels.map(mapModelRow),
+    wraps: (wrapsRes.data || []).map(mapWrapRow),
+    flowers: (flowersRes.data || []).map(mapFlowerRow),
+    sizes: (sizesRes.data || []).map(mapSizeRow),
+    packages: rawPackages.map(mapPackageRow),
+    promos: (promosRes.data || []).map(mapPromoRow),
+    storeSettings: settingsRes.data
+      ? {
+          name: settingsRes.data.name,
+          tagline: settingsRes.data.tagline || '',
+          address: settingsRes.data.address,
+          hours: settingsRes.data.hours || '',
+          whatsappNumber: settingsRes.data.whatsapp_number,
+          whatsappDisplay: settingsRes.data.whatsapp_display || '',
+          instagramHandle: settingsRes.data.instagram_handle || '@sreang.florist',
+          instagramUrl:
+            settingsRes.data.instagram_url || 'https://www.instagram.com/sreang.florist/',
+          tiktokHandle: settingsRes.data.tiktok_handle || '@sreang.florist',
+          tiktokUrl:
+            settingsRes.data.tiktok_url || 'https://www.tiktok.com/@sreang.florist',
+          mapsUrl: settingsRes.data.maps_url || '',
+        }
+      : null,
+    orders: (ordersRes.data || []).map(mapOrderRow),
+  };
+}
+
+export async function fetchUsersFromSupabase() {
+  const { data, error } = await supabase
+    .from('users')
+    .select('id, username, email, phone, role, initials, created_at')
+    .order('created_at', { ascending: false });
+  if (error || !Array.isArray(data)) return [];
+  return data;
+}
+
+export async function loginWithSupabase({ identifier, password }) {
+  const { data, error } = await supabase.rpc('login_user', {
+    p_identifier: identifier,
+    p_password: password,
+  });
+  if (error) {
+    return { ok: false, message: error.message || 'Gagal melakukan login.' };
+  }
+  const userRow = Array.isArray(data) ? data[0] : data;
+  if (!userRow) {
+    return {
+      ok: false,
+      message: 'Username / No. HP / Email atau password tidak sesuai.',
+    };
+  }
+  return { ok: true, user: userRow };
+}
+
+export async function registerWithSupabase({
+  username,
+  phone,
+  email,
+  password,
+  initials,
+}) {
+  const { data, error } = await supabase.rpc('register_user', {
+    p_username: username,
+    p_email: email,
+    p_phone: phone,
+    p_password: password,
+    p_initials: initials,
+  });
+  if (error) {
+    return {
+      ok: false,
+      message: error.message?.includes('unique')
+        ? 'Email atau No. HP sudah terdaftar.'
+        : error.message || 'Pendaftaran gagal.',
+    };
+  }
+  const userRow = Array.isArray(data) ? data[0] : data;
+  return { ok: true, user: userRow };
+}
+
+export async function createOrderInSupabase(orderInput, userId) {
+  const { data, error } = await supabase.rpc('create_sreang_order', {
+    p_user_id: userId || null,
+    p_catalog_id: orderInput.catalogId || 'buket',
+    p_customer_name: orderInput.customerName,
+    p_customer_phone: orderInput.customerPhone,
+    p_style: orderInput.style || orderInput.modelName,
+    p_wrap: orderInput.wrap || orderInput.wrapName,
+    p_size: orderInput.size ?? orderInput.sizeId ?? null,
+    p_jenis_bunga: Array.isArray(orderInput.jenis_bunga)
+      ? orderInput.jenis_bunga
+      : ['Mix Bebas'],
+    p_pricing_mode: orderInput.pricingMode || 'standard',
+    p_custom_budget: orderInput.customBudget ?? null,
+    p_subtotal: Number(orderInput.subtotal) || 0,
+    p_promo_code: orderInput.promoCode || null,
+    p_discount_amount: Number(orderInput.discountAmount) || 0,
+    p_total_price: Number(orderInput.totalPrice) || 0,
+    p_pickup_date: orderInput.pickupDate,
+    p_pickup_time: orderInput.pickupTime,
+    p_notes: orderInput.notes || '',
+    p_flowers: orderInput.selectedFlowers || [],
+  });
+  if (error || !data) {
+    throw new Error(error?.message || 'Gagal menyimpan pesanan ke database.');
+  }
+  return mapOrderRow({
+    ...data,
+    order_flowers: (orderInput.selectedFlowers || []).map((f) => ({
+      flower_id: f.id,
+      flower_name: f.name,
+      quantity: f.qty,
+      price_per_stem: f.pricePerStem,
+      subtotal: f.subtotal,
+    })),
+  });
+}
+
+export async function updateOrderStatusInSupabase(orderId, status) {
+  const { error } = await supabase
+    .from('orders')
+    .update({ status })
+    .eq('id', orderId);
+  return !error;
+}
+
+export async function updateTableRowInSupabase(table, id, payload) {
+  const { error } = await supabase.from(table).update(payload).eq('id', id);
+  return !error;
+}
+
+export async function createPromoInSupabase(promo) {
+  const { data, error } = await supabase
+    .from('promos')
+    .insert({
+      id: promo.id,
+      code: promo.code,
+      title: promo.title,
+      description: promo.description,
+      discount_type: promo.discountType,
+      discount_value: promo.discountValue,
+      min_order: promo.minOrder,
+      is_active: promo.isActive,
+    })
+    .select()
+    .single();
+  return error ? null : mapPromoRow(data);
+}
+
+export async function updatePromoInSupabase(promoId, updates) {
+  const payload = {};
+  if (updates.code !== undefined) payload.code = updates.code;
+  if (updates.title !== undefined) payload.title = updates.title;
+  if (updates.description !== undefined) payload.description = updates.description;
+  if (updates.discountType !== undefined) payload.discount_type = updates.discountType;
+  if (updates.discountValue !== undefined) payload.discount_value = updates.discountValue;
+  if (updates.minOrder !== undefined) payload.min_order = updates.minOrder;
+  if (updates.isActive !== undefined) payload.is_active = updates.isActive;
+  const { error } = await supabase.from('promos').update(payload).eq('id', promoId);
+  return !error;
+}
+
+export async function deletePromoInSupabase(promoId) {
+  const { error } = await supabase.from('promos').delete().eq('id', promoId);
+  return !error;
+}
+
+export async function updateStoreSettingsInSupabase(settings) {
+  const { error } = await supabase
+    .from('store_settings')
+    .update({
+      name: settings.name,
+      tagline: settings.tagline,
+      address: settings.address,
+      hours: settings.hours,
+      whatsapp_number: settings.whatsappNumber,
+      whatsapp_display: settings.whatsappDisplay,
+      instagram_url: settings.instagramUrl,
+      tiktok_url: settings.tiktokUrl,
+      maps_url: settings.mapsUrl,
+    })
+    .eq('id', 1);
+  return !error;
+}
+
+export async function updateUserInSupabase(userId, updates) {
+  const payload = {
+    username: updates.username,
+    phone: updates.phone,
+    email: updates.email,
+    role: updates.role,
+    initials: updates.initials,
+  };
+  if (updates.password?.trim()) {
+    payload.password_hash = updates.password.trim();
+  }
+  const { error } = await supabase.from('users').update(payload).eq('id', userId);
+  return !error;
+}
+
+export async function deleteUserInSupabase(userId) {
+  const { error } = await supabase.from('users').delete().eq('id', userId);
+  return !error;
+}

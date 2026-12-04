@@ -61,7 +61,7 @@ export function useCatalogOrder() {
     () =>
       availableModels.find((m) => m.id === selectedModelId) ||
       availableModels[0] ||
-      models[0],
+      models[0] || { id: selectedModelId, name: selectedModelId },
     [availableModels, models, selectedModelId]
   );
 
@@ -69,7 +69,7 @@ export function useCatalogOrder() {
     () =>
       availableWraps.find((w) => w.id === selectedWrapId) ||
       availableWraps[0] ||
-      wraps[0],
+      wraps[0] || { id: selectedWrapId, name: selectedWrapId },
     [availableWraps, wraps, selectedWrapId]
   );
 
@@ -247,7 +247,7 @@ export function useCatalogOrder() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleOrderSubmit = (e) => {
+  const handleOrderSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
 
@@ -287,11 +287,14 @@ export function useCatalogOrder() {
       notes,
     });
 
-    const newOrder = addOrder(payload);
-
-    const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, newOrder);
-    setLastCreatedOrder({ order: newOrder, waUrl });
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
+    try {
+      const newOrder = await addOrder(payload);
+      const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, newOrder);
+      setLastCreatedOrder({ order: newOrder, waUrl });
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
+    } catch (err) {
+      setFormError(err?.message || 'Gagal menyimpan pesanan. Silakan coba lagi.');
+    }
   };
 
   return {

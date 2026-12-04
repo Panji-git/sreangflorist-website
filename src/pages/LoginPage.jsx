@@ -16,7 +16,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     if (!identifier.trim() || !password) {
@@ -24,7 +24,7 @@ export default function LoginPage() {
       return;
     }
 
-    const res = login({ identifier, password });
+    const res = await login({ identifier, password });
     if (!res.ok) {
       setError(res.message);
       return;

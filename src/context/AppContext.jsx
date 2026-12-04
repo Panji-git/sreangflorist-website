@@ -2,16 +2,25 @@ import { useState, useMemo, useEffect } from 'react';
 import { AppContext } from './useApp';
 import {
   ADMIN_WHATSAPP,
-  FLOWER_OPTIONS,
   ACTIVE_ORDER_STATUSES,
-  BOUQUET_MODELS,
-  READY_PACKAGES,
   STORE_INFO,
-  WRAP_OPTIONS,
 } from '../data/mockData';
-import { normalizePhone } from '../shared/utils/formatters';
 import { runCircularThemeTransition } from '../shared/utils/themeTransition';
-import { supabase } from '../src/lib/supabase';
+import {
+  createOrderInSupabase,
+  createPromoInSupabase,
+  deletePromoInSupabase,
+  deleteUserInSupabase,
+  fetchAllInitialData,
+  fetchUsersFromSupabase,
+  loginWithSupabase,
+  registerWithSupabase,
+  updateOrderStatusInSupabase,
+  updatePromoInSupabase,
+  updateStoreSettingsInSupabase,
+  updateTableRowInSupabase,
+  updateUserInSupabase,
+} from '../services/supabaseDataService';
 
 function loadTheme() {
   try {
@@ -21,20 +30,35 @@ function loadTheme() {
   }
 }
 
+function loadStoredUser() {
+  try {
+    const raw = localStorage.getItem('sreang-user');
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveStoredUser(nextUser) {
+  try {
+    if (nextUser) {
+      localStorage.setItem('sreang-user', JSON.stringify(nextUser));
+    } else {
+      localStorage.removeItem('sreang-user');
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function AppProvider({ children }) {
   const [users, setUsers] = useState([]);
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(loadStoredUser);
   const [orders, setOrders] = useState([]);
-  const [models, setModels] = useState(
-    BOUQUET_MODELS.map((m) => ({ ...m, isAvailable: m.isAvailable ?? true }))
-  );
-  const [wraps, setWraps] = useState(
-    WRAP_OPTIONS.map((w) => ({ ...w, isAvailable: w.isAvailable ?? true }))
-  );
-  const [packages, setPackages] = useState(
-    READY_PACKAGES.map((p) => ({ ...p, isAvailable: p.isAvailable ?? true }))
-  );
-  const [flowers] = useState(FLOWER_OPTIONS);
+  const [models, setModels] = useState([]);
+  const [wraps, setWraps] = useState([]);
+  const [packages, setPackages] = useState([]);
+  const [flowers, setFlowers] = useState([]);
   const [sizes, setSizes] = useState([]);
   const [promos, setPromos] = useState([]);
   const [storeSettings, setStoreSettings] = useState({
@@ -43,80 +67,134 @@ export function AppProvider({ children }) {
   });
   const [theme, setTheme] = useState(loadTheme);
 
-  const updateStoreSettings = (updates) => {
-    setStoreSettings((prev) => ({
-      ...prev,
-      ...updates,
-    }));
+  useEffect(() => {
+    let active = true;
+    async function hydrate() {
+      try {
+        const data = await fetchAllInitialData();
+        if (!active) return;
+        setModels(data.models);
+        setWraps(data.wraps);
+        setFlowers(data.flowers);
+        setSizes(data.sizes);
+        setPackages(data.packages);
+        setPromos(data.promos);
+        setOrders(data.orders);
+        if (data.storeSettings) {
+          setStoreSettings((prev) => ({ ...prev, ...data.storeSettings }));
+        }
+      } catch {
+        // ignore network errors on startup
+      }
+    }
+    hydrate();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (user?.role !== 'super_admin') {
+      return undefined;
+    }
+    fetchUsersFromSupabase().then((list) => {
+      if (active) setUsers(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, [user?.role]);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
+
+  const updateStoreSettings = async (updates) => {
+    const next = { ...storeSettings, ...updates };
+    setStoreSettings(next);
+    await updateStoreSettingsInSupabase(next);
   };
 
-  const toggleModelAvailable = (modelId) => {
+  const toggleModelAvailable = async (modelId) => {
+    const target = models.find((m) => m.id === modelId);
+    const nextVal = target ? !target.isAvailable : true;
     setModels((prev) =>
-      prev.map((m) =>
-        m.id === modelId ? { ...m, isAvailable: !m.isAvailable } : m
-      )
+      prev.map((m) => (m.id === modelId ? { ...m, isAvailable: nextVal } : m))
     );
+    await updateTableRowInSupabase('bouquet_models', modelId, {
+      is_available: nextVal,
+    });
   };
 
-  const toggleWrapAvailable = (wrapId) => {
-    setWraps((prev) =>
-      prev.map((w) =>
-        w.id === wrapId ? { ...w, isAvailable: !w.isAvailable } : w
-      )
-    );
-  };
-
-  const updatePackageImage = (pkgId, imageUrl) => {
-    setPackages((prev) =>
-      prev.map((p) => (p.id === pkgId ? { ...p, imageUrl } : p))
-    );
-  };
-
-  const updatePackagePrice = (pkgId, price) => {
-    setPackages((prev) =>
-      prev.map((p) =>
-        p.id === pkgId ? { ...p, price: Math.max(0, Number(price) || 0) } : p
-      )
-    );
-  };
-
-  const togglePackageAvailable = (pkgId) => {
-    setPackages((prev) =>
-      prev.map((p) =>
-        p.id === pkgId ? { ...p, isAvailable: !p.isAvailable } : p
-      )
-    );
-  };
-
-  const updateModelImage = (modelId, imageUrl) => {
+  const updateModelImage = async (modelId, imageUrl) => {
     setModels((prev) =>
       prev.map((m) => (m.id === modelId ? { ...m, imageUrl } : m))
     );
+    await updateTableRowInSupabase('bouquet_models', modelId, {
+      image_url: imageUrl,
+    });
   };
 
-  const updateModelPrice = (modelId, basePrice) => {
+  const updateModelPrice = async (modelId, basePrice) => {
+    const clean = Math.max(0, Number(basePrice) || 0);
     setModels((prev) =>
-      prev.map((m) =>
-        m.id === modelId ? { ...m, basePrice: Math.max(0, Number(basePrice) || 0) } : m
-      )
+      prev.map((m) => (m.id === modelId ? { ...m, basePrice: clean } : m))
     );
+    await updateTableRowInSupabase('bouquet_models', modelId, {
+      base_price: clean,
+    });
   };
 
-  const updateWrapImage = (wrapId, imageUrl) => {
+  const toggleWrapAvailable = async (wrapId) => {
+    const target = wraps.find((w) => w.id === wrapId);
+    const nextVal = target ? !target.isAvailable : true;
+    setWraps((prev) =>
+      prev.map((w) => (w.id === wrapId ? { ...w, isAvailable: nextVal } : w))
+    );
+    await updateTableRowInSupabase('wraps', wrapId, { is_available: nextVal });
+  };
+
+  const updateWrapImage = async (wrapId, imageUrl) => {
     setWraps((prev) =>
       prev.map((w) => (w.id === wrapId ? { ...w, imageUrl } : w))
     );
+    await updateTableRowInSupabase('wraps', wrapId, { image_url: imageUrl });
   };
 
-  const updateWrapPrice = (wrapId, priceDelta) => {
-    setWraps((prev) =>
-      prev.map((w) =>
-        w.id === wrapId ? { ...w, priceDelta: Math.max(0, Number(priceDelta) || 0) } : w
-      )
+  const updateWrapPrice = () => {
+    // Wrap pricing is not used; kept as no-op for backward compatibility
+  };
+
+  const togglePackageAvailable = async (pkgId) => {
+    const target = packages.find((p) => p.id === pkgId);
+    const nextVal = target ? !target.isAvailable : true;
+    setPackages((prev) =>
+      prev.map((p) => (p.id === pkgId ? { ...p, isAvailable: nextVal } : p))
     );
+    await updateTableRowInSupabase('ready_packages', pkgId, {
+      is_available: nextVal,
+    });
   };
 
-  const addPromo = (promoInput) => {
+  const updatePackageImage = async (pkgId, imageUrl) => {
+    setPackages((prev) =>
+      prev.map((p) => (p.id === pkgId ? { ...p, imageUrl } : p))
+    );
+    await updateTableRowInSupabase('ready_packages', pkgId, {
+      image_url: imageUrl,
+    });
+  };
+
+  const updatePackagePrice = async (pkgId, price) => {
+    const clean = Math.max(0, Number(price) || 0);
+    setPackages((prev) =>
+      prev.map((p) => (p.id === pkgId ? { ...p, price: clean } : p))
+    );
+    await updateTableRowInSupabase('ready_packages', pkgId, { price: clean });
+  };
+
+  const addPromo = async (promoInput) => {
     const newPromo = {
       id: `promo-${Date.now()}`,
       code: promoInput.code.trim().toUpperCase(),
@@ -127,67 +205,33 @@ export function AppProvider({ children }) {
       minOrder: Math.max(0, Number(promoInput.minOrder) || 0),
       isActive: promoInput.isActive ?? true,
     };
-    setPromos((prev) => [newPromo, ...prev]);
-    return newPromo;
+    const saved = await createPromoInSupabase(newPromo);
+    const finalPromo = saved || newPromo;
+    setPromos((prev) => [finalPromo, ...prev]);
+    return finalPromo;
   };
 
-  const updatePromo = (promoId, updates) => {
-    setPromos((prev) =>
-      prev.map((p) =>
-        p.id === promoId
-          ? {
-              ...p,
-              ...updates,
-              code: (updates.code ?? p.code).trim().toUpperCase(),
-              discountValue: Math.max(
-                0,
-                Number(updates.discountValue ?? p.discountValue) || 0
-              ),
-              minOrder: Math.max(0, Number(updates.minOrder ?? p.minOrder) || 0),
-            }
-          : p
-      )
-    );
-  };
-
-  const deletePromo = (promoId) => {
-    setPromos((prev) => prev.filter((p) => p.id !== promoId));
-  };
-
-  useEffect(() => {
-    let active = true;
-    async function loadSizes() {
-      try {
-        const { data, error } = await supabase
-          .from('sizes')
-          .select('id, label, name, price_delta, min_stems, max_stems, detail')
-          .order('price_delta', { ascending: true });
-        if (!error && Array.isArray(data) && active) {
-          setSizes(
-            data.map((row) => ({
-              id: row.id,
-              label: row.label,
-              name: row.name,
-              priceDelta: Number(row.price_delta) || 0,
-              minStems: Number(row.min_stems) || 0,
-              maxStems: row.max_stems != null ? Number(row.max_stems) : null,
-              detail: row.detail || '',
-            }))
-          );
-        }
-      } catch {
-        // ignore fetch error when backend is not connected
-      }
+  const updatePromo = async (promoId, updates) => {
+    const cleanUpdates = { ...updates };
+    if (updates.code !== undefined) {
+      cleanUpdates.code = updates.code.trim().toUpperCase();
     }
-    loadSizes();
-    return () => {
-      active = false;
-    };
-  }, []);
+    if (updates.discountValue !== undefined) {
+      cleanUpdates.discountValue = Math.max(0, Number(updates.discountValue) || 0);
+    }
+    if (updates.minOrder !== undefined) {
+      cleanUpdates.minOrder = Math.max(0, Number(updates.minOrder) || 0);
+    }
+    setPromos((prev) =>
+      prev.map((p) => (p.id === promoId ? { ...p, ...cleanUpdates } : p))
+    );
+    await updatePromoInSupabase(promoId, cleanUpdates);
+  };
 
-  useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme);
-  }, [theme]);
+  const deletePromo = async (promoId) => {
+    setPromos((prev) => prev.filter((p) => p.id !== promoId));
+    await deletePromoInSupabase(promoId);
+  };
 
   const toggleTheme = (e) => {
     const nextTheme = theme === 'dark' ? 'light' : 'dark';
@@ -204,137 +248,107 @@ export function AppProvider({ children }) {
     runCircularThemeTransition(e, applyTheme);
   };
 
-  const login = ({ identifier, password }) => {
-    const trimmed = identifier.trim().toLowerCase();
-    const normalizedInputPhone = normalizePhone(identifier);
-
-    const found = users.find((u) => {
-      const matchUsername = u.username.toLowerCase() === trimmed;
-      const matchEmail = u.email.toLowerCase() === trimmed;
-      const matchPhone =
-        normalizedInputPhone.length > 0 &&
-        normalizePhone(u.phone) === normalizedInputPhone;
-      return (matchUsername || matchEmail || matchPhone) && u.password === password;
-    });
-
-    if (!found) {
-      return {
-        ok: false,
-        message: 'Username / No. HP / Email atau password tidak sesuai.',
-      };
+  const login = async ({ identifier, password }) => {
+    const res = await loginWithSupabase({ identifier, password });
+    if (res.ok && res.user) {
+      setUser(res.user);
+      saveStoredUser(res.user);
     }
-
-    setUser(found);
-    return { ok: true, user: found };
+    return res;
   };
 
-  const simulateLogin = (role) => {
-    const target = users.find((u) => u.role === role) || users[0];
-    setUser(target);
-    return target;
-  };
-
-  const register = ({ username, phone, email, password }) => {
+  const register = async ({ username, phone, email, password }) => {
     const cleanPhone = phone.startsWith('0') ? phone : `0${phone.replace(/^0+/, '')}`;
-    const initials = username
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() || '')
-      .join('');
+    const initials =
+      username
+        .trim()
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() || '')
+        .join('') || 'CS';
 
-    const newUser = {
-      id: `cust-${Date.now()}`,
+    const res = await registerWithSupabase({
       username: username.trim(),
       phone: cleanPhone,
       email: email.trim().toLowerCase(),
       password,
-      role: 'customer',
-      initials: initials || 'CS',
-    };
+      initials,
+    });
 
-    setUsers((prev) => [...prev, newUser]);
-    setUser(newUser);
-    return { ok: true, user: newUser };
+    if (res.ok && res.user) {
+      setUser(res.user);
+      saveStoredUser(res.user);
+    }
+    return res;
   };
 
   const logout = () => {
     setUser(null);
+    setUsers([]);
+    saveStoredUser(null);
   };
 
-  const updateUser = (userId, updates) => {
+  const updateUser = async (userId, updates) => {
+    const current = users.find((u) => u.id === userId);
+    const nextUsername = (updates.username ?? current?.username ?? '').trim();
+    const initials =
+      nextUsername
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part[0]?.toUpperCase() || '')
+        .join('') ||
+      current?.initials ||
+      'CS';
+
+    const cleanUpdates = {
+      username: nextUsername,
+      phone: updates.phone ?? current?.phone,
+      email: (updates.email ?? current?.email ?? '').trim().toLowerCase(),
+      role: updates.role ?? current?.role,
+      password: updates.password?.trim() || undefined,
+      initials,
+    };
+
     setUsers((prev) =>
-      prev.map((u) => {
-        if (u.id !== userId) return u;
-        const nextUsername = (updates.username ?? u.username).trim();
-        const initials = nextUsername
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((part) => part[0]?.toUpperCase() || '')
-          .join('');
-
-        return {
-          ...u,
-          username: nextUsername,
-          phone: updates.phone ?? u.phone,
-          email: (updates.email ?? u.email).trim().toLowerCase(),
-          role: updates.role ?? u.role,
-          password: updates.password?.trim() ? updates.password : u.password,
-          initials: initials || u.initials,
-        };
-      })
+      prev.map((u) => (u.id === userId ? { ...u, ...cleanUpdates } : u))
     );
-
     if (user?.id === userId) {
-      setUser((prev) =>
-        prev
-          ? {
-              ...prev,
-              username: (updates.username ?? prev.username).trim(),
-              phone: updates.phone ?? prev.phone,
-              email: (updates.email ?? prev.email).trim().toLowerCase(),
-              role: updates.role ?? prev.role,
-              password: updates.password?.trim() ? updates.password : prev.password,
-            }
-          : prev
-      );
+      const nextSelf = { ...user, ...cleanUpdates };
+      setUser(nextSelf);
+      saveStoredUser(nextSelf);
     }
+    await updateUserInSupabase(userId, cleanUpdates);
   };
 
-  const deleteUser = (userId) => {
+  const deleteUser = async (userId) => {
     setUsers((prev) => prev.filter((u) => u.id !== userId));
     if (user?.id === userId) {
       setUser(null);
+      saveStoredUser(null);
     }
+    await deleteUserInSupabase(userId);
   };
 
-  const addOrder = (orderInput) => {
-    const nextNumber = String(orders.length + 1).padStart(4, '0');
-    const newOrder = {
-      id: `SRG-${nextNumber}`,
-      customerName: user?.username || orderInput.customerName || 'Pelanggan Tamu',
-      customerPhone: user?.phone || orderInput.customerPhone || '081234567890',
-      ...orderInput,
-      status: 'Menunggu Konfirmasi',
-      createdAt: new Date().toISOString(),
-    };
-
-    setOrders((prev) => [newOrder, ...prev]);
-    return newOrder;
+  const addOrder = async (orderInput) => {
+    const createdOrder = await createOrderInSupabase(orderInput, user?.id || null);
+    setOrders((prev) => [createdOrder, ...prev]);
+    return createdOrder;
   };
 
-  const updateOrderStatus = (orderId, newStatus) => {
+  const updateOrderStatus = async (orderId, newStatus) => {
     setOrders((prev) =>
       prev.map((order) =>
         order.id === orderId ? { ...order, status: newStatus } : order
       )
     );
+    await updateOrderStatusInSupabase(orderId, newStatus);
   };
 
   const customerOrders = useMemo(() => {
     if (user?.role === 'customer') {
       return orders.filter(
         (o) =>
+          o.userId === user.id ||
           o.customerPhone === user.phone ||
           o.customerName.toLowerCase() === user.username.toLowerCase()
       );
@@ -376,7 +390,6 @@ export function AppProvider({ children }) {
     theme,
     toggleTheme,
     login,
-    simulateLogin,
     register,
     logout,
     updateUser,

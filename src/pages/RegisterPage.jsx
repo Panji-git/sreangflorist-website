@@ -18,7 +18,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
@@ -31,7 +31,11 @@ export default function RegisterPage() {
       return;
     }
 
-    register({ username, phone, email, password });
+    const res = await register({ username, phone, email, password });
+    if (!res.ok) {
+      setError(res.message || 'Pendaftaran gagal.');
+      return;
+    }
     navigate('/');
   };
 
