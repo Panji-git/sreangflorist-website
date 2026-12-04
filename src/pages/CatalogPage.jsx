@@ -8,6 +8,7 @@ import {
   ArrangementSummaryCard,
   FlowerSelector,
   OrderSummaryCard,
+  ReadyPackageSection,
   useCatalogOrder,
 } from '../features/catalog';
 
@@ -49,81 +50,8 @@ export default function CatalogPage() {
           </div>
         </div>
 
-        {/* TAB 1: KATALOG MODEL BUKET */}
-        {order.activeTab === 'buket' && (
-          <div>
-            {order.availableModels.length === 0 ? (
-              <div className="rounded-2xl border border-[#DDE6E1] bg-white p-10 text-center text-sm text-sreang-muted">
-                Belum ada model buket yang tersedia saat ini.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {order.availableModels.map((model) => {
-                  const isSelected = model.id === order.selectedModelId;
-                  return (
-                    <div
-                      key={model.id}
-                      onClick={() => order.handleSelectModelFromGrid(model.id)}
-                      role="button"
-                      tabIndex={0}
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter' || e.key === ' ') {
-                          order.handleSelectModelFromGrid(model.id);
-                        }
-                      }}
-                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-5 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
-                        isSelected
-                          ? 'border-2 border-sreang-green shadow-md'
-                          : 'border border-sreang-yellow shadow-sm'
-                      }`}
-                    >
-                      <div className="relative mb-3.5 grid h-36 w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
-                        {model.imageUrl ? (
-                          <img
-                            src={model.imageUrl}
-                            alt={model.name}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <BouquetIllustration
-                            petalColor={model.petalColor}
-                            accentColor={model.accentColor}
-                            size={120}
-                          />
-                        )}
-                        {model.popular && (
-                          <span className="absolute right-2.5 top-2.5 rounded-full bg-sreang-yellow px-2.5 py-0.5 text-[11px] font-bold text-sreang-ink">
-                            Favorit
-                          </span>
-                        )}
-                      </div>
-
-                      <h2 className="mb-1 font-serif text-lg text-sreang-green">
-                        {model.name}
-                      </h2>
-                      <p className="text-xs leading-relaxed text-sreang-muted">
-                        {model.description}
-                      </p>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-
-            <div className="mt-8 text-center">
-              <button
-                type="button"
-                onClick={() => {
-                  order.setActiveTab('kustom');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
-                className="min-w-72 cursor-pointer rounded-full bg-sreang-green px-8 py-3.5 text-base font-semibold text-white shadow-md transition hover:-translate-y-0.5 hover:bg-sreang-green-dark"
-              >
-                Pesan & Kustomisasi Buket
-              </button>
-            </div>
-          </div>
-        )}
+        {/* TAB 1: KATALOG PAKET BUKET BUNGA */}
+        {order.activeTab === 'buket' && <ReadyPackageSection />}
 
         {/* TAB 2: FORM KUSTOMISASI & PEMESANAN */}
         {order.activeTab === 'kustom' && (

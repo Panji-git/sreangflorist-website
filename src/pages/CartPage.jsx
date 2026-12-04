@@ -7,8 +7,15 @@ import BouquetIllustration from '../components/BouquetIllustration';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 
 export default function CartPage() {
-  const { customerOrders, user, models, wraps, storeSettings, findOrderByResi } =
-    useApp();
+  const {
+    customerOrders,
+    user,
+    models,
+    wraps,
+    packages,
+    storeSettings,
+    findOrderByResi,
+  } = useApp();
 
   const [resiQuery, setResiQuery] = useState('');
   const [trackedOrder, setTrackedOrder] = useState(null);
@@ -134,7 +141,8 @@ export default function CartPage() {
             <div className="flex flex-col gap-4">
               {customerOrders.map((order) => {
                 const model =
-                  models.find((m) => m.id === order.modelId) || models[0];
+                  [...models, ...packages].find((m) => m.id === order.modelId) ||
+                  models[0];
                 const wrap =
                   wraps.find((w) => w.id === order.wrapId) || wraps[0];
 

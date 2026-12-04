@@ -1,0 +1,295 @@
+import { Link } from 'react-router-dom';
+import { Calendar, Check, MessageCircle } from 'lucide-react';
+import BouquetIllustration from '../../../components/BouquetIllustration';
+import { formatRupiah } from '../../../shared/utils/formatters';
+import { useReadyPackageOrder } from '../hooks/useReadyPackageOrder';
+
+export default function ReadyPackageSection() {
+  const pkg = useReadyPackageOrder();
+
+  if (pkg.availablePackages.length === 0) {
+    return (
+      <div className="rounded-2xl border border-[#DDE6E1] bg-white p-10 text-center text-sm text-sreang-muted">
+        Belum ada paket buket bunga yang tersedia saat ini.
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-10">
+      {/* Grid 5 Paket Buket */}
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {pkg.availablePackages.map((item) => {
+          const isSelected = item.id === pkg.selectedPackage?.id;
+          return (
+            <div
+              key={item.id}
+              onClick={() => pkg.handleSelectPackage(item.id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  pkg.handleSelectPackage(item.id);
+                }
+              }}
+              className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-5 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
+                isSelected
+                  ? 'border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
+                  : 'border border-sreang-yellow shadow-sm'
+              }`}
+            >
+              <div className="relative mb-3.5 grid h-40 w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
+                {item.imageUrl ? (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <BouquetIllustration
+                    petalColor={item.petalColor}
+                    accentColor={item.accentColor}
+                    size={125}
+                  />
+                )}
+                {item.popular && (
+                  <span className="absolute right-2.5 top-2.5 rounded-full bg-sreang-yellow px-2.5 py-0.5 text-[11px] font-bold text-sreang-ink">
+                    Favorit
+                  </span>
+                )}
+                {isSelected && (
+                  <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    <Check size={12} />
+                    Dipilih
+                  </span>
+                )}
+              </div>
+
+              <h2 className="mb-1 font-serif text-lg text-sreang-green">
+                {item.name}
+              </h2>
+              <p className="mb-3 flex-1 text-xs leading-relaxed text-sreang-muted">
+                {item.description}
+              </p>
+              <div className="flex w-full items-center justify-between border-t border-dashed border-slate-200 pt-2.5 text-sm">
+                <span className="text-xs text-sreang-muted">{item.wrapName}</span>
+                <strong className="text-base text-sreang-green">
+                  {formatRupiah(item.price)}
+                </strong>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Form Pemesanan Paket Terpilih */}
+      {pkg.selectedPackage && (
+        <form
+          id="paket-order-form"
+          onSubmit={pkg.handleOrderSubmit}
+          className="mx-auto max-w-4xl space-y-6 rounded-3xl border-2 border-sreang-green/25 bg-white p-6 shadow-sm sm:p-8"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-dashed border-slate-200 pb-4">
+            <div>
+              <span className="text-xs font-bold uppercase tracking-wider text-sreang-green">
+                Paket Dipilih
+              </span>
+              <h3 className="font-serif text-xl text-sreang-ink">
+                {pkg.selectedPackage.name}
+              </h3>
+            </div>
+            <div className="text-right">
+              <div className="text-xs text-sreang-muted">Harga Paket</div>
+              <div className="text-xl font-bold text-sreang-green">
+                {formatRupiah(pkg.selectedPackage.price)}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <div>
+              <h4 className="mb-3 flex items-center gap-2 text-sm font-bold text-sreang-green">
+                <Calendar size={16} />
+                Waktu Pengambilan
+              </h4>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="pkg-pickup-date"
+                    className="mb-1.5 block text-xs font-semibold text-sreang-ink"
+                  >
+                    Tanggal
+                  </label>
+                  <input
+                    id="pkg-pickup-date"
+                    type="date"
+                    className="w-full rounded-xl border border-[#D6E0DB] bg-white px-3 py-2.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none"
+                    value={pkg.pickupDate}
+                    onChange={(e) => pkg.setPickupDate(e.target.value)}
+                    required
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="pkg-pickup-time"
+                    className="mb-1.5 block text-xs font-semibold text-sreang-ink"
+                  >
+                    Jam (WIB)
+                  </label>
+                  <input
+                    id="pkg-pickup-time"
+                    type="time"
+                    className="w-full rounded-xl border border-[#D6E0DB] bg-white px-3 py-2.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none"
+                    value={pkg.pickupTime}
+                    onChange={(e) => pkg.setPickupTime(e.target.value)}
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h4 className="mb-3 text-sm font-bold text-sreang-green">
+                Catatan Tambahan (Opsional)
+              </h4>
+              <textarea
+                rows={3}
+                className="w-full rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm text-sreang-ink focus:border-sreang-green focus:outline-none"
+                placeholder="Contoh: Isi kartu ucapan atau request pita..."
+                value={pkg.notes}
+                onChange={(e) => pkg.setNotes(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Kode Promo */}
+          <div className="rounded-2xl border border-sreang-yellow bg-sreang-cream/60 p-4">
+            <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span className="text-xs font-bold text-sreang-green">
+                Kode Promo (Opsional)
+              </span>
+              {pkg.promos.some((p) => p.isActive) && (
+                <div className="flex flex-wrap gap-1.5 text-[11px]">
+                  <span className="text-sreang-muted">Tersedia:</span>
+                  {pkg.promos
+                    .filter((p) => p.isActive)
+                    .map((p) => (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => pkg.setPromoCodeInput(p.code)}
+                        className="cursor-pointer rounded-full bg-sreang-yellow-soft px-2.5 py-0.5 font-semibold text-sreang-green"
+                      >
+                        {p.code}
+                      </button>
+                    ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              <input
+                type="text"
+                className="min-w-44 flex-1 rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2 text-sm uppercase text-sreang-ink focus:border-sreang-green focus:outline-none"
+                placeholder="Masukkan kode promo"
+                value={pkg.promoCodeInput}
+                onChange={(e) => pkg.setPromoCodeInput(e.target.value)}
+              />
+              <button
+                type="button"
+                onClick={pkg.handleApplyPromo}
+                className="cursor-pointer rounded-xl bg-sreang-green px-4 py-2 text-xs font-semibold text-white hover:bg-sreang-green-dark"
+              >
+                Terapkan
+              </button>
+              {pkg.appliedPromoCode && (
+                <button
+                  type="button"
+                  onClick={pkg.clearPromo}
+                  className="cursor-pointer rounded-xl border border-rose-300 px-3 py-2 text-xs font-semibold text-rose-600"
+                >
+                  Hapus
+                </button>
+              )}
+            </div>
+
+            {pkg.promoMessage && (
+              <p
+                className={`mt-2 text-xs font-semibold ${
+                  pkg.promoMessage.ok ? 'text-emerald-700' : 'text-rose-600'
+                }`}
+              >
+                {pkg.promoMessage.text}
+              </p>
+            )}
+          </div>
+
+          {pkg.formError && (
+            <div className="rounded-xl bg-rose-100 px-4 py-3 text-sm font-semibold text-rose-800">
+              {pkg.formError}
+            </div>
+          )}
+
+          {/* CTA Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-sreang-green px-6 py-5 text-white">
+            <div>
+              <div className="text-xs text-white/80">
+                {pkg.selectedPackage.name} • {pkg.selectedPackage.wrapName}
+              </div>
+              {pkg.discountAmount > 0 && (
+                <div className="mt-0.5 text-xs text-emerald-200">
+                  <span className="line-through opacity-80">
+                    {formatRupiah(pkg.subtotal)}
+                  </span>{' '}
+                  • Potongan {pkg.appliedPromo?.code}: -
+                  {formatRupiah(pkg.discountAmount)}
+                </div>
+              )}
+              <div className="text-2xl font-bold text-sreang-yellow">
+                Total: {formatRupiah(pkg.totalPrice)}
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-sreang-yellow px-7 py-3.5 text-base font-semibold text-sreang-ink transition hover:-translate-y-0.5 hover:brightness-95"
+            >
+              <MessageCircle size={18} />
+              Pesan Sekarang
+            </button>
+          </div>
+
+          {pkg.lastCreatedOrder && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-sreang-mint bg-sreang-mint-soft px-5 py-4">
+              <div>
+                <strong className="text-sm text-sreang-green">
+                  Pesanan {pkg.lastCreatedOrder.order.id} tersimpan di Keranjang!
+                </strong>
+                <p className="mt-0.5 text-xs text-sreang-muted">
+                  WhatsApp Admin telah dibuka. Pantau status pesanan Anda di halaman Keranjang.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                <Link
+                  to="/keranjang"
+                  className="rounded-full bg-sreang-green px-5 py-2 text-xs font-semibold text-white"
+                >
+                  Lihat Keranjang
+                </Link>
+                <a
+                  href={pkg.lastCreatedOrder.waUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="rounded-full border border-sreang-green px-5 py-2 text-xs font-semibold text-sreang-green"
+                >
+                  Buka Ulang WhatsApp
+                </a>
+              </div>
+            </div>
+          )}
+        </form>
+      )}
+    </div>
+  );
+}

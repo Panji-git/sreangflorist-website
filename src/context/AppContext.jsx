@@ -8,6 +8,7 @@ import {
   MOCK_USERS,
   ACTIVE_ORDER_STATUSES,
   BOUQUET_MODELS,
+  READY_PACKAGES,
   STORE_INFO,
   WRAP_OPTIONS,
 } from '../data/mockData';
@@ -31,6 +32,9 @@ export function AppProvider({ children }) {
   );
   const [wraps, setWraps] = useState(
     WRAP_OPTIONS.map((w) => ({ ...w, isAvailable: w.isAvailable ?? true }))
+  );
+  const [packages, setPackages] = useState(
+    READY_PACKAGES.map((p) => ({ ...p, isAvailable: p.isAvailable ?? true }))
   );
   const [flowers] = useState(FLOWER_OPTIONS);
   const [promos, setPromos] = useState(INITIAL_PROMOS);
@@ -59,6 +63,28 @@ export function AppProvider({ children }) {
     setWraps((prev) =>
       prev.map((w) =>
         w.id === wrapId ? { ...w, isAvailable: !w.isAvailable } : w
+      )
+    );
+  };
+
+  const updatePackageImage = (pkgId, imageUrl) => {
+    setPackages((prev) =>
+      prev.map((p) => (p.id === pkgId ? { ...p, imageUrl } : p))
+    );
+  };
+
+  const updatePackagePrice = (pkgId, price) => {
+    setPackages((prev) =>
+      prev.map((p) =>
+        p.id === pkgId ? { ...p, price: Math.max(0, Number(price) || 0) } : p
+      )
+    );
+  };
+
+  const togglePackageAvailable = (pkgId) => {
+    setPackages((prev) =>
+      prev.map((p) =>
+        p.id === pkgId ? { ...p, isAvailable: !p.isAvailable } : p
       )
     );
   };
@@ -311,6 +337,7 @@ export function AppProvider({ children }) {
     orders,
     models,
     wraps,
+    packages,
     flowers,
     promos,
     storeSettings,
@@ -331,6 +358,9 @@ export function AppProvider({ children }) {
     updateWrapImage,
     updateWrapPrice,
     toggleWrapAvailable,
+    updatePackageImage,
+    updatePackagePrice,
+    togglePackageAvailable,
     addPromo,
     updatePromo,
     deletePromo,
