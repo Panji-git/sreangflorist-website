@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../../../context/useApp';
 import {
   DEFAULT_PICKUP_DATE,
@@ -20,6 +20,7 @@ import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 export function useCatalogOrder() {
   const { addOrder, user, models, wraps, flowers, sizes, promos, storeSettings } =
     useApp();
+  const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const availableModels = useMemo(
@@ -250,6 +251,11 @@ export function useCatalogOrder() {
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
+
+    if (!user) {
+      navigate('/login');
+      return;
+    }
 
     if (!pickupDate || !pickupTime) {
       setFormError('Mohon tentukan tanggal dan jam pengambilan.');

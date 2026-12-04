@@ -77,7 +77,14 @@ export default function App() {
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/katalog" element={<CatalogPage />} />
-            <Route path="/keranjang" element={<CartPage />} />
+            <Route
+              path="/keranjang"
+              element={
+                <RequireRole allowedRoles={['customer']} fallback="/login">
+                  <CartPage />
+                </RequireRole>
+              }
+            />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />

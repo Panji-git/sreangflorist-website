@@ -82,14 +82,16 @@ export default function Navbar() {
               <NavLink to="/katalog" className={navLinkClass}>
                 Katalog
             </NavLink>
-          <NavLink to="/keranjang" className={navLinkClass}>
-            Keranjang
-            {activeCartCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sreang-red px-1.5 text-[11px] font-bold text-white">
-                {activeCartCount}
-              </span>
-            )}
-          </NavLink>
+          {user?.role === 'customer' && (
+            <NavLink to="/keranjang" className={navLinkClass}>
+              Keranjang
+              {activeCartCount > 0 && (
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sreang-red px-1.5 text-[11px] font-bold text-white">
+                  {activeCartCount}
+                </span>
+              )}
+            </NavLink>
+          )}
           <button
             type="button"
             className={navBtnClass}
@@ -213,9 +215,11 @@ export default function Navbar() {
             <Link to="/katalog" className={navBtnClass} onClick={() => setMenuOpen(false)}>
               Katalog
           </Link>
-        <Link to="/keranjang" className={navBtnClass} onClick={() => setMenuOpen(false)}>
-          Keranjang ({activeCartCount})
-        </Link>
+        {user?.role === 'customer' && (
+          <Link to="/keranjang" className={navBtnClass} onClick={() => setMenuOpen(false)}>
+            Keranjang ({activeCartCount})
+          </Link>
+        )}
         <button type="button" className={navBtnClass} onClick={() => handleSectionClick('keunggulan')}>
           Keunggulan
         </button>

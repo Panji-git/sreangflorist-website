@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '../../../context/useApp';
 import {
   DEFAULT_PICKUP_DATE,
@@ -14,6 +15,7 @@ import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
 export function useReadyPackageOrder() {
   const { addOrder, user, packages, promos, storeSettings } = useApp();
+  const navigate = useNavigate();
 
   const availablePackages = useMemo(
     () => packages.filter((p) => p.isAvailable !== false),
@@ -111,6 +113,11 @@ export function useReadyPackageOrder() {
   const handleOrderSubmit = async (e) => {
     e.preventDefault();
     setFormError('');
+
+    if (!user) {
+      navigate('/login');
+      return;
+    }
 
     if (!selectedPackage) {
       setFormError('Silakan pilih paket buket terlebih dahulu.');
