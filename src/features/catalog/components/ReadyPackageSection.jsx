@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Calendar, Check, Image as ImageIcon, MessageCircle } from 'lucide-react';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import { useReadyPackageOrder } from '../hooks/useReadyPackageOrder';
+import OrderConfirmWhatsAppModal from './OrderConfirmWhatsAppModal';
 
 export default function ReadyPackageSection() {
   const pkg = useReadyPackageOrder();
@@ -303,6 +304,14 @@ export default function ReadyPackageSection() {
           )}
         </form>
       )}
+
+      <OrderConfirmWhatsAppModal
+        pendingOrder={pkg.pendingOrder}
+        isSaving={pkg.isConfirmingOrder}
+        error={pkg.confirmError}
+        onConfirmSent={pkg.confirmPendingOrder}
+        onCancel={pkg.cancelPendingOrder}
+      />
     </div>
   );
 }

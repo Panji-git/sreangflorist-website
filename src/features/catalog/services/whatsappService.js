@@ -9,7 +9,7 @@ export function buildOrderWhatsAppUrl(whatsappNumber, order) {
   const message = [
     `Halo Admin Sreang Florist! Saya ingin memesan buket bunga:`,
     ``,
-    `*No. Pesanan:* ${order.id}`,
+    order.id ? `*No. Pesanan:* ${order.id}` : null,
     `*Pemesan:* ${order.customerName}`,
     `*Model Buket:* ${order.modelName}`,
     `*Jenis Wrap:* ${order.wrapName}`,
