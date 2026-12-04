@@ -182,8 +182,8 @@
 }
 
 .sb-sublink.active {
-  background-color: rgba(242, 194, 48, 0.14);
-  color: var(--sb-highlight);
+  background-color: rgba(242, 194, 48, 0.18);
+  color: #f2c230;
   font-weight: 600;
 }
 
