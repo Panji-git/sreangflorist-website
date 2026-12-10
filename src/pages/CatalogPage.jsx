@@ -24,17 +24,23 @@ export default function CatalogPage() {
           <div className="mx-auto mb-5 h-px w-56 bg-sreang-green/35" />
 
           <div className="inline-flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => order.setActiveTab('buket')}
-              className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
-                order.activeTab === 'buket'
-                  ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
-                  : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
-              }`}
-            >
-              Buket Bunga
-            </button>
+            {(order.katalog.length > 0
+              ? order.katalog
+              : [{ id: 'buket', name: 'Buket Bunga', isActive: true }]
+            ).map((kat) => (
+              <button
+                key={kat.id}
+                type="button"
+                onClick={() => order.setActiveTab(kat.id)}
+                className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
+                  order.activeTab === kat.id
+                    ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
+                    : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
+                }`}
+              >
+                {kat.name}
+              </button>
+            ))}
             <button
               type="button"
               onClick={() => order.setActiveTab('kustom')}
@@ -49,8 +55,15 @@ export default function CatalogPage() {
           </div>
         </div>
 
-        {/* TAB 1: KATALOG PAKET BUKET BUNGA */}
-        {order.activeTab === 'buket' && <ReadyPackageSection />}
+        {/* TAB 1+: KATALOG PER KATEGORI */}
+        {order.activeTab !== 'kustom' && (
+          <ReadyPackageSection
+            catalogId={order.activeTab}
+            catalogName={order.activeCategory?.name || 'Buket Bunga'}
+            isCategoryActive={order.activeCategory ? order.activeCategory.isActive !== false : true}
+            onSelectCustomTab={() => order.setActiveTab('kustom')}
+          />
+        )}
 
         {/* TAB 2: FORM KUSTOMISASI & PEMESANAN */}
         {order.activeTab === 'kustom' && (

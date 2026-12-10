@@ -18,10 +18,15 @@ import { buildUniformOrderPayload } from '../domain/orderPayloadMapper';
 import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
 export function useCatalogOrder() {
-  const { addOrder, user, models, wraps, flowers, sizes, promos, storeSettings, isLoadingInitial, showToast } =
+  const { addOrder, user, katalog, models, wraps, flowers, sizes, promos, storeSettings, isLoadingInitial, showToast } =
     useApp();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const sortedKatalog = useMemo(
+    () => [...katalog].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)),
+    [katalog]
+  );
 
   const availableModels = useMemo(
     () => models.filter((m) => m.isAvailable !== false),
@@ -36,12 +41,17 @@ export function useCatalogOrder() {
     [flowers]
   );
 
-  const activeTab = searchParams.get('tab') === 'kustom' ? 'kustom' : 'buket';
+  const defaultCatalogId = sortedKatalog[0]?.id || 'buket';
+  const activeTab = searchParams.get('tab') || defaultCatalogId;
   const setActiveTab = (tab) => {
-    setSearchParams(tab === 'kustom' ? { tab: 'kustom' } : {}, {
+    setSearchParams(tab === defaultCatalogId ? {} : { tab }, {
       replace: true,
     });
   };
+  const activeCategory = useMemo(
+    () => sortedKatalog.find((k) => k.id === activeTab) || null,
+    [sortedKatalog, activeTab]
+  );
 
   const [selectedModelId, setSelectedModelId] = useState(
     availableModels[0]?.id || 'cone-style'
@@ -347,6 +357,8 @@ export function useCatalogOrder() {
   return {
     activeTab,
     setActiveTab,
+    katalog: sortedKatalog,
+    activeCategory,
     availableModels,
     availableWraps,
     availableFlowers,

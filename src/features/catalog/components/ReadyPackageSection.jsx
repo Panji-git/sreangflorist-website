@@ -1,11 +1,16 @@
 import { Link } from 'react-router-dom';
-import { Calendar, Check, Image as ImageIcon, MessageCircle } from 'lucide-react';
+import { Calendar, Check, Image as ImageIcon, MessageCircle, PackageX } from 'lucide-react';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import { useReadyPackageOrder } from '../hooks/useReadyPackageOrder';
 import OrderConfirmWhatsAppModal from './OrderConfirmWhatsAppModal';
 
-export default function ReadyPackageSection() {
-  const pkg = useReadyPackageOrder();
+export default function ReadyPackageSection({
+  catalogId = 'buket',
+  catalogName = 'Buket Bunga',
+  isCategoryActive = true,
+  onSelectCustomTab,
+}) {
+  const pkg = useReadyPackageOrder(catalogId);
 
   if (pkg.isLoadingInitial) {
     return (
@@ -29,10 +34,29 @@ export default function ReadyPackageSection() {
     );
   }
 
-  if (pkg.packages.length === 0) {
+  if (!isCategoryActive || pkg.packages.length === 0) {
     return (
-      <div className="rounded-2xl border border-[#DDE6E1] bg-white p-10 text-center text-sm text-sreang-muted">
-        Belum ada paket buket bunga yang tersedia saat ini.
+      <div className="mx-auto max-w-xl rounded-2xl border border-sreang-yellow/50 bg-white p-10 text-center shadow-sm">
+        <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-sreang-cream text-sreang-muted">
+          <PackageX size={24} />
+        </div>
+        <h3 className="font-serif text-lg font-semibold text-sreang-green">
+          {catalogName} Tidak Tersedia
+        </h3>
+        <p className="mt-1.5 text-sm text-sreang-muted">
+          {!isCategoryActive
+            ? `Kategori ${catalogName} saat ini sedang tidak aktif.`
+            : `Belum ada produk yang tersedia untuk kategori ${catalogName} saat ini.`}
+        </p>
+        {onSelectCustomTab && (
+          <button
+            type="button"
+            onClick={onSelectCustomTab}
+            className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-sreang-green px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-sreang-green-dark"
+          >
+            Pesan Kustom Buket
+          </button>
+        )}
       </div>
     );
   }

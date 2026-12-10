@@ -13,13 +13,18 @@ import {
 } from '../domain/orderPayloadMapper';
 import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
-export function useReadyPackageOrder() {
+export function useReadyPackageOrder(catalogId = 'buket') {
   const { addOrder, user, packages, promos, storeSettings, isLoadingInitial, showToast } = useApp();
   const navigate = useNavigate();
 
+  const categoryPackages = useMemo(
+    () => packages.filter((p) => (p.catalogId || 'buket') === catalogId),
+    [packages, catalogId]
+  );
+
   const availablePackages = useMemo(
-    () => packages.filter((p) => p.isAvailable !== false),
-    [packages]
+    () => categoryPackages.filter((p) => p.isAvailable !== false),
+    [categoryPackages]
   );
 
   const [selectedPackageId, setSelectedPackageId] = useState(
@@ -189,7 +194,7 @@ export function useReadyPackageOrder() {
   };
 
   return {
-    packages,
+    packages: categoryPackages,
     availablePackages,
     isLoadingInitial,
     selectedPackage,
