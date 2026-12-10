@@ -276,7 +276,10 @@ export function useCatalogOrder() {
     setFormError('');
 
     if (!user) {
-      navigate('/login');
+      const warmMsg =
+        'Halo! Silakan masuk ke akun Anda terlebih dahulu untuk melanjutkan pemesanan bunga ya.';
+      showToast(warmMsg, 'info');
+      navigate('/login', { state: { authNotice: warmMsg } });
       return;
     }
 
