@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Loader2, MailCheck } from 'lucide-react';
+import { Loader2, Mail, MailCheck } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useApp } from '../context/useApp';
 import { requestPasswordResetOtp } from '../services/supabaseDataService';
@@ -69,15 +69,21 @@ export default function ForgotPasswordPage() {
             >
               Alamat Email Terdaftar
             </label>
-            <input
-              id="forgot-email"
-              type="email"
-              required
-              className="w-full rounded-xl border border-[#D6E0DB] bg-white px-3.5 py-2.5 text-sm text-sreang-ink placeholder:text-slate-400 focus:border-sreang-yellow focus:outline-none focus:ring-2 focus:ring-sreang-yellow/35"
-              placeholder="nadia@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <div className="relative">
+              <Mail
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+              />
+              <input
+                id="forgot-email"
+                type="email"
+                required
+                className="w-full rounded-xl border border-[#D6E0DB] bg-white py-2.5 pl-10 pr-3.5 text-sm text-sreang-ink placeholder:text-slate-400 focus:border-sreang-yellow focus:outline-none focus:ring-2 focus:ring-sreang-yellow/35"
+                placeholder="nama@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
           </div>
 
           <button

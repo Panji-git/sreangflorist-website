@@ -1,4 +1,5 @@
-import { CheckCircle2, ExternalLink, Loader2, MessageCircle, X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+import { CheckCircle2, ExternalLink, Loader2, MessageCircle, XCircle } from 'lucide-react';
 import { formatRupiah } from '../../../shared/utils/formatters';
 
 export default function OrderConfirmWhatsAppModal({
@@ -8,56 +9,74 @@ export default function OrderConfirmWhatsAppModal({
   onConfirmSent,
   onCancel,
 }) {
+  const confirmBtnRef = useRef(null);
+
+  useEffect(() => {
+    if (!pendingOrder) return undefined;
+
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
+    // Focus the primary action button as soon as the confirmation modal appears
+    confirmBtnRef.current?.focus();
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown, true);
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, [pendingOrder]);
+
   if (!pendingOrder) return null;
 
   const { payload, waUrl } = pendingOrder;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none bg-black/75 p-4 backdrop-blur-sm touch-none"
       role="dialog"
       aria-modal="true"
       aria-labelledby="wa-confirm-title"
+      onClick={(e) => e.stopPropagation()}
     >
-      <div className="w-full max-w-md rounded-2xl border border-sreang-yellow/60 bg-white p-6 text-sreang-ink shadow-2xl">
-        <div className="mb-3 flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-sreang-mint-soft text-sreang-green">
-              <MessageCircle size={20} />
-            </span>
-            <div>
-              <h3 id="wa-confirm-title" className="text-base font-bold text-sreang-green">
-                Konfirmasi Pengiriman WhatsApp
-              </h3>
-              <p className="text-xs text-sreang-muted">
-                Pesanan baru masuk ke Keranjang setelah pesan WhatsApp dikirim
-              </p>
-            </div>
+      <div className="w-full max-w-lg rounded-2xl border border-sreang-yellow/60 bg-white p-7 text-sreang-ink shadow-2xl sm:p-8">
+        <div className="mb-4 flex items-start gap-3">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sreang-mint-soft text-sreang-green">
+            <MessageCircle size={22} />
+          </span>
+          <div>
+            <h3 id="wa-confirm-title" className="text-lg font-bold text-sreang-green">
+              Konfirmasi Pengiriman WhatsApp
+            </h3>
+            <p className="mt-0.5 text-xs text-sreang-muted sm:text-sm">
+              Pesanan baru masuk ke Keranjang setelah pesan WhatsApp dikirim
+            </p>
           </div>
-          <button
-            type="button"
-            onClick={onCancel}
-            disabled={isSaving}
-            aria-label="Tutup modal"
-            className="cursor-pointer rounded-lg p-1 text-sreang-muted hover:text-sreang-ink disabled:opacity-50"
-          >
-            <X size={18} />
-          </button>
         </div>
 
-        <div className="mb-4 rounded-xl bg-sreang-cream p-3.5 text-xs">
+        <div className="mb-5 rounded-xl bg-sreang-cream p-4 text-sm">
           <div className="font-semibold text-sreang-green">
             {payload.style || payload.modelName} • {payload.wrap || payload.wrapName}
           </div>
-          <div className="mt-1 text-sreang-muted">
+          <div className="mt-1 text-xs text-sreang-muted sm:text-sm">
             {payload.sizeLabel} • {payload.flowersSummary}
           </div>
-          <div className="mt-1.5 font-bold text-sreang-ink">
+          <div className="mt-2 text-base font-bold text-sreang-ink">
             Total: {formatRupiah(payload.totalPrice)}
           </div>
         </div>
 
-        <ol className="mb-4 space-y-2 text-xs text-sreang-muted">
+        <ol className="mb-5 space-y-2.5 text-xs text-sreang-muted sm:text-sm">
           <li>
             <strong className="text-sreang-ink">1.</strong> Pastikan Anda sudah menekan
             tombol <strong>Kirim</strong> pada halaman WhatsApp yang terbuka.
@@ -75,17 +94,18 @@ export default function OrderConfirmWhatsAppModal({
           </div>
         )}
 
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-3">
           <button
+            ref={confirmBtnRef}
             type="button"
             onClick={onConfirmSent}
             disabled={isSaving}
-            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sreang-green px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sreang-green-dark disabled:cursor-not-allowed disabled:opacity-65"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sreang-green px-5 py-3 text-sm font-semibold text-white transition hover:bg-sreang-green-dark disabled:cursor-not-allowed disabled:opacity-65"
           >
             {isSaving ? (
-              <Loader2 size={16} className="animate-spin" />
+              <Loader2 size={17} className="animate-spin" />
             ) : (
-              <CheckCircle2 size={16} />
+              <CheckCircle2 size={17} />
             )}
             {isSaving ? 'Menyimpan Pesanan...' : 'Saya Sudah Mengirim Pesan'}
           </button>
@@ -94,9 +114,9 @@ export default function OrderConfirmWhatsAppModal({
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-sreang-green px-5 py-2 text-xs font-semibold text-sreang-green transition hover:bg-sreang-mint-soft"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-sreang-green bg-sreang-mint-soft/20 px-5 py-2.5 text-sm font-semibold text-sreang-green transition hover:bg-sreang-mint-soft"
           >
-            <ExternalLink size={14} />
+            <ExternalLink size={15} />
             Buka Ulang WhatsApp
           </a>
 
@@ -104,8 +124,9 @@ export default function OrderConfirmWhatsAppModal({
             type="button"
             onClick={onCancel}
             disabled={isSaving}
-            className="w-full cursor-pointer rounded-full py-1.5 text-xs font-medium text-sreang-muted hover:text-sreang-ink disabled:opacity-50"
+            className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-rose-500/50 bg-rose-500/15 px-5 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50 [[data-theme=dark]_&]:text-rose-300 [[data-theme=dark]_&]:hover:text-white"
           >
+            <XCircle size={15} />
             Batal (Jangan Simpan Pesanan)
           </button>
         </div>

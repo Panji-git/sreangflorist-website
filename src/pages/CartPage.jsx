@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { MessageCircle, ShoppingBag, Calendar, Clock, Search } from 'lucide-react';
 import { useApp } from '../context/useApp';
-import { formatRupiah, formatDateIndo } from '../data/mockData';
+import { formatRupiah, formatDateIndo } from '../shared/utils/formatters';
 import BouquetIllustration from '../components/BouquetIllustration';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 
@@ -37,7 +37,7 @@ export default function CartPage() {
       .join('\n');
 
     const text = `Halo Admin ${storeSettings.name}, saya ${
-      user?.username || 'Pelanggan'
+      user?.fullName || user?.username || 'Pelanggan'
     } ingin menanyakan pesanan saya:\n\n${summary}`;
     return `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(text)}`;
   };

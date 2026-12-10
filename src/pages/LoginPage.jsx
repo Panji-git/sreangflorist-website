@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Eye, EyeOff, Heart, Loader2, Lock, User } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useApp } from '../context/useApp';
 
@@ -10,6 +10,8 @@ const inputClass =
 export default function LoginPage() {
   const { login } = useApp();
   const navigate = useNavigate();
+  const location = useLocation();
+  const authNotice = location.state?.authNotice || '';
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -46,6 +48,13 @@ export default function LoginPage() {
       subtitle="Gunakan Username, No. HP, atau Email terdaftar"
     >
       <form onSubmit={handleSubmit} className="flex flex-col gap-3.5">
+        {authNotice && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-sreang-yellow/60 bg-sreang-yellow/20 px-3.5 py-2.5 text-xs leading-relaxed text-yellow-100">
+            <Heart size={15} className="mt-0.5 shrink-0 text-sreang-yellow" />
+            <span>{authNotice}</span>
+          </div>
+        )}
+
         {error && (
           <div className="rounded-xl border border-rose-300/50 bg-sreang-red/25 px-3 py-2.5 text-xs text-rose-100">
             {error}
@@ -59,14 +68,20 @@ export default function LoginPage() {
           >
             Username / No. HP / Email
           </label>
-          <input
-            id="login-identifier"
-            type="text"
-            className={inputClass}
-            placeholder="cth. 081234567890 atau nama pengguna"
-            value={identifier}
-            onChange={(e) => setIdentifier(e.target.value)}
-          />
+          <div className="relative">
+            <User
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
+            <input
+              id="login-identifier"
+              type="text"
+              className={`${inputClass} pl-10`}
+              placeholder="Username, No. HP, atau Email"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+            />
+          </div>
         </div>
 
         <div>
@@ -77,11 +92,15 @@ export default function LoginPage() {
             Password
           </label>
           <div className="relative">
+            <Lock
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
             <input
               id="login-password"
               type={showPassword ? 'text' : 'password'}
-              className={`${inputClass} pr-10`}
-              placeholder="Masukkan password"
+              className={`${inputClass} pl-10 pr-10`}
+              placeholder="Masukkan password Anda"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />

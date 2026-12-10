@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, TrendingDown, TrendingUp } from 'lucide-react';
 import { useApp } from '../../../context/useApp';
-import { ACTIVE_ORDER_STATUSES, WRAP_OPTIONS } from '../../../data/mockData';
+import { ACTIVE_ORDER_STATUSES } from '../../../shared/constants/orderConstants';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import OrderStatusBadge from '../../../components/OrderStatusBadge';
 import {
@@ -17,7 +17,7 @@ import {
 } from '../domain/dashboardStats';
 
 export default function AdminDashboardPage() {
-  const { orders, packages, flowers } = useApp();
+  const { orders, packages, flowers, wraps } = useApp();
 
   const activeCount = useMemo(
     () => orders.filter((o) => ACTIVE_ORDER_STATUSES.includes(o.status)).length,
@@ -342,7 +342,7 @@ export default function AdminDashboardPage() {
               Total varian wrap aktif
             </span>
             <strong className="text-sm text-[var(--ink)]">
-              {WRAP_OPTIONS.length} jenis wrap
+              {wraps.filter((w) => w.isAvailable !== false).length} jenis wrap
             </strong>
           </div>
         </div>

@@ -1,10 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { AppContext } from './useApp';
-import {
-  ADMIN_WHATSAPP,
-  ACTIVE_ORDER_STATUSES,
-  STORE_INFO,
-} from '../data/mockData';
+import { ACTIVE_ORDER_STATUSES } from '../shared/constants/orderConstants';
+import { ADMIN_WHATSAPP, STORE_INFO } from '../shared/constants/storeConstants';
 import { runCircularThemeTransition } from '../shared/utils/themeTransition';
 import {
   createOrderInSupabase,
@@ -222,13 +219,20 @@ export function AppProvider({ children }) {
 
   const toggleModelAvailable = async (modelId) => {
     const target = models.find((m) => m.id === modelId);
-    const nextVal = target ? !target.isAvailable : true;
+    const prevVal = target ? target.isAvailable !== false : true;
+    const nextVal = !prevVal;
     setModels((prev) =>
       prev.map((m) => (m.id === modelId ? { ...m, isAvailable: nextVal } : m))
     );
-    await updateTableRowInSupabase('bouquet_models', modelId, {
+    const ok = await updateTableRowInSupabase('bouquet_models', modelId, {
       is_available: nextVal,
     });
+    if (!ok) {
+      setModels((prev) =>
+        prev.map((m) => (m.id === modelId ? { ...m, isAvailable: prevVal } : m))
+      );
+      showToast('Gagal memperbarui status model di database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const updateModelImage = async (modelId, imageUrl) => {
@@ -252,11 +256,18 @@ export function AppProvider({ children }) {
 
   const toggleWrapAvailable = async (wrapId) => {
     const target = wraps.find((w) => w.id === wrapId);
-    const nextVal = target ? !target.isAvailable : true;
+    const prevVal = target ? target.isAvailable !== false : true;
+    const nextVal = !prevVal;
     setWraps((prev) =>
       prev.map((w) => (w.id === wrapId ? { ...w, isAvailable: nextVal } : w))
     );
-    await updateTableRowInSupabase('wraps', wrapId, { is_available: nextVal });
+    const ok = await updateTableRowInSupabase('wraps', wrapId, { is_available: nextVal });
+    if (!ok) {
+      setWraps((prev) =>
+        prev.map((w) => (w.id === wrapId ? { ...w, isAvailable: prevVal } : w))
+      );
+      showToast('Gagal memperbarui status wrap di database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const updateWrapImage = async (wrapId, imageUrl) => {
@@ -272,13 +283,20 @@ export function AppProvider({ children }) {
 
   const togglePackageAvailable = async (pkgId) => {
     const target = packages.find((p) => p.id === pkgId);
-    const nextVal = target ? !target.isAvailable : true;
+    const prevVal = target ? target.isAvailable !== false : true;
+    const nextVal = !prevVal;
     setPackages((prev) =>
       prev.map((p) => (p.id === pkgId ? { ...p, isAvailable: nextVal } : p))
     );
-    await updateTableRowInSupabase('ready_packages', pkgId, {
+    const ok = await updateTableRowInSupabase('ready_packages', pkgId, {
       is_available: nextVal,
     });
+    if (!ok) {
+      setPackages((prev) =>
+        prev.map((p) => (p.id === pkgId ? { ...p, isAvailable: prevVal } : p))
+      );
+      showToast('Gagal memperbarui status paket di database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const updatePackageImage = async (pkgId, imageUrl) => {
@@ -315,6 +333,7 @@ export function AppProvider({ children }) {
       description: input.description?.trim() || '',
       image_url: input.imageUrl?.trim() || '',
       is_available: input.isAvailable ?? true,
+      is_favorite: Boolean(input.isFavorite),
     };
     const row = await insertTableRowInSupabase('ready_packages', payload);
     const mapped = mapPackageRow(row || payload);
@@ -323,6 +342,7 @@ export function AppProvider({ children }) {
   };
 
   const updatePackage = async (pkgId, updates) => {
+    const previous = packages.find((p) => p.id === pkgId);
     setPackages((prev) =>
       prev.map((p) => (p.id === pkgId ? { ...p, ...updates } : p))
     );
@@ -336,12 +356,23 @@ export function AppProvider({ children }) {
     if (updates.description !== undefined) payload.description = updates.description;
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
-    await updateTableRowInSupabase('ready_packages', pkgId, payload);
+    if (updates.isFavorite !== undefined) payload.is_favorite = Boolean(updates.isFavorite);
+    const ok = await updateTableRowInSupabase('ready_packages', pkgId, payload);
+    if (!ok && previous) {
+      setPackages((prev) => prev.map((p) => (p.id === pkgId ? previous : p)));
+      showToast('Gagal menyimpan perubahan paket ke database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const deletePackage = async (pkgId) => {
     setPackages((prev) => prev.filter((p) => p.id !== pkgId));
     await deleteTableRowInSupabase('ready_packages', pkgId);
+  };
+
+  const togglePackageFavorite = async (pkgId) => {
+    const target = packages.find((p) => p.id === pkgId);
+    const nextVal = !(target?.isFavorite);
+    await updatePackage(pkgId, { isFavorite: nextVal });
   };
 
   const addModel = async (input) => {
@@ -356,6 +387,7 @@ export function AppProvider({ children }) {
       description: input.description?.trim() || '',
       image_url: input.imageUrl?.trim() || '',
       is_available: input.isAvailable ?? true,
+      is_favorite: Boolean(input.isFavorite),
     };
     const row = await insertTableRowInSupabase('bouquet_models', payload);
     const mapped = mapModelRow(row || payload);
@@ -364,6 +396,7 @@ export function AppProvider({ children }) {
   };
 
   const updateModel = async (modelId, updates) => {
+    const previous = models.find((m) => m.id === modelId);
     setModels((prev) =>
       prev.map((m) => (m.id === modelId ? { ...m, ...updates } : m))
     );
@@ -373,7 +406,18 @@ export function AppProvider({ children }) {
     if (updates.description !== undefined) payload.description = updates.description;
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
-    await updateTableRowInSupabase('bouquet_models', modelId, payload);
+    if (updates.isFavorite !== undefined) payload.is_favorite = Boolean(updates.isFavorite);
+    const ok = await updateTableRowInSupabase('bouquet_models', modelId, payload);
+    if (!ok && previous) {
+      setModels((prev) => prev.map((m) => (m.id === modelId ? previous : m)));
+      showToast('Gagal menyimpan perubahan model ke database. Cek RLS Supabase.', 'error');
+    }
+  };
+
+  const toggleModelFavorite = async (modelId) => {
+    const target = models.find((m) => m.id === modelId);
+    const nextVal = !(target?.isFavorite);
+    await updateModel(modelId, { isFavorite: nextVal });
   };
 
   const deleteModel = async (modelId) => {
@@ -399,6 +443,7 @@ export function AppProvider({ children }) {
   };
 
   const updateWrap = async (wrapId, updates) => {
+    const previous = wraps.find((w) => w.id === wrapId);
     setWraps((prev) =>
       prev.map((w) => (w.id === wrapId ? { ...w, ...updates } : w))
     );
@@ -407,7 +452,11 @@ export function AppProvider({ children }) {
     if (updates.note !== undefined) payload.note = updates.note;
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
-    await updateTableRowInSupabase('wraps', wrapId, payload);
+    const ok = await updateTableRowInSupabase('wraps', wrapId, payload);
+    if (!ok && previous) {
+      setWraps((prev) => prev.map((w) => (w.id === wrapId ? previous : w)));
+      showToast('Gagal menyimpan perubahan wrap ke database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const deleteWrap = async (wrapId) => {
@@ -434,6 +483,7 @@ export function AppProvider({ children }) {
   };
 
   const updateFlower = async (flowerId, updates) => {
+    const previous = flowers.find((f) => f.id === flowerId);
     setFlowers((prev) =>
       prev.map((f) => (f.id === flowerId ? { ...f, ...updates } : f))
     );
@@ -443,7 +493,11 @@ export function AppProvider({ children }) {
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isMix !== undefined) payload.is_mix = Boolean(updates.isMix);
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
-    await updateTableRowInSupabase('flowers', flowerId, payload);
+    const ok = await updateTableRowInSupabase('flowers', flowerId, payload);
+    if (!ok && previous) {
+      setFlowers((prev) => prev.map((f) => (f.id === flowerId ? previous : f)));
+      showToast('Gagal memperbarui status bunga di database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const deleteFlower = async (flowerId) => {
@@ -554,25 +608,27 @@ export function AppProvider({ children }) {
     if (res.ok && res.user) {
       setUser(res.user);
       saveStoredUser(res.user, res.sessionToken);
-      showToast(`Selamat datang kembali, ${res.user.username}!`, 'success');
+      showToast(`Selamat datang kembali, ${res.user.fullName || res.user.username}!`, 'success');
     } else {
       showToast(res.message || 'Login gagal.', 'error');
     }
     return res;
   };
 
-  const register = async ({ username, phone, email, password }) => {
+  const register = async ({ fullName, username, phone, email, password }) => {
+    const cleanFullName = (fullName || username || '').trim();
+    const cleanUsername = username.trim().toLowerCase().replace(/\s+/g, '');
     const cleanPhone = phone.startsWith('0') ? phone : `0${phone.replace(/^0+/, '')}`;
     const initials =
-      username
-        .trim()
+      cleanFullName
         .split(/\s+/)
         .slice(0, 2)
         .map((part) => part[0]?.toUpperCase() || '')
         .join('') || 'CS';
 
     const res = await registerWithSupabase({
-      username: username.trim(),
+      username: cleanUsername,
+      fullName: cleanFullName,
       phone: cleanPhone,
       email: email.trim().toLowerCase(),
       password,
@@ -582,7 +638,7 @@ export function AppProvider({ children }) {
     if (res.ok && res.user) {
       setUser(res.user);
       saveStoredUser(res.user, res.sessionToken);
-      showToast(`Akun ${res.user.username} berhasil dibuat!`, 'success');
+      showToast(`Akun ${res.user.fullName || res.user.username} berhasil dibuat!`, 'success');
     } else {
       showToast(res.message || 'Pendaftaran gagal.', 'error');
     }
@@ -603,13 +659,14 @@ export function AppProvider({ children }) {
     }
   };
 
-  const createUser = async ({ username, phone, email, password, role }) => {
-    const cleanUsername = username.trim();
+  const createUser = async ({ fullName, username, phone, email, password, role }) => {
+    const cleanFullName = (fullName || username || '').trim();
+    const cleanUsername = username.trim().toLowerCase().replace(/\s+/g, '');
     const cleanPhone = phone.trim().startsWith('0')
       ? phone.trim()
       : `0${phone.trim().replace(/^0+/, '')}`;
     const initials =
-      cleanUsername
+      cleanFullName
         .split(/\s+/)
         .slice(0, 2)
         .map((part) => part[0]?.toUpperCase() || '')
@@ -618,6 +675,7 @@ export function AppProvider({ children }) {
     const res = await createUserBySuperAdmin({
       requesterId: user?.id,
       username: cleanUsername,
+      fullName: cleanFullName,
       phone: cleanPhone,
       email: email.trim().toLowerCase(),
       password,
@@ -628,7 +686,7 @@ export function AppProvider({ children }) {
     if (res.ok && res.user) {
       setUsers((prev) => [res.user, ...prev]);
       showToast(
-        `Akun ${res.user.username} (${res.user.role}) berhasil dibuat.`,
+        `Akun ${res.user.fullName || res.user.username} (${res.user.role}) berhasil dibuat.`,
         'success'
       );
     } else {
@@ -639,9 +697,10 @@ export function AppProvider({ children }) {
 
   const updateUser = async (userId, updates) => {
     const current = users.find((u) => u.id === userId);
-    const nextUsername = (updates.username ?? current?.username ?? '').trim();
+    const nextUsername = (updates.username ?? current?.username ?? '').trim().toLowerCase().replace(/\s+/g, '');
+    const nextFullName = (updates.fullName ?? current?.fullName ?? nextUsername).trim();
     const initials =
-      nextUsername
+      nextFullName
         .split(/\s+/)
         .slice(0, 2)
         .map((part) => part[0]?.toUpperCase() || '')
@@ -651,6 +710,7 @@ export function AppProvider({ children }) {
 
     const cleanUpdates = {
       username: nextUsername,
+      fullName: nextFullName,
       phone: updates.phone ?? current?.phone,
       email: (updates.email ?? current?.email ?? '').trim().toLowerCase(),
       role: updates.role ?? current?.role,
@@ -672,7 +732,7 @@ export function AppProvider({ children }) {
       setUser(nextSelf);
       saveStoredUser(nextSelf);
     }
-    showToast(`Data user ${nextUsername} berhasil diperbarui.`, 'success');
+    showToast(`Data user ${nextFullName} berhasil diperbarui.`, 'success');
     return res;
   };
 
@@ -706,12 +766,69 @@ export function AppProvider({ children }) {
     await updateOrderStatusInSupabase(orderId, newStatus);
   };
 
+  const updateOrder = async (orderId, updates) => {
+    const previous = orders.find((o) => o.id === orderId);
+    const nextMerged = previous
+      ? {
+          ...previous,
+          ...updates,
+          modelName: updates.style ?? previous.modelName,
+          wrapName: updates.wrap ?? previous.wrapName,
+          sizeLabel:
+            updates.pricingMode === 'budget'
+              ? 'Custom Budget'
+              : `Size ${updates.size ?? previous.size ?? 'M'}`,
+        }
+      : null;
+
+    if (nextMerged) {
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? nextMerged : o)));
+    }
+
+    const payload = {};
+    if (updates.customerName !== undefined) payload.customer_name = updates.customerName.trim();
+    if (updates.customerPhone !== undefined) payload.customer_phone = updates.customerPhone.trim();
+    if (updates.style !== undefined) payload.style = updates.style.trim();
+    if (updates.wrap !== undefined) payload.wrap = updates.wrap.trim();
+    if (updates.size !== undefined) payload.size = updates.size;
+    if (updates.totalPrice !== undefined) {
+      const cleanTotal = Math.max(0, Number(updates.totalPrice) || 0);
+      payload.total_price = cleanTotal;
+      payload.subtotal = cleanTotal;
+    }
+    if (updates.pickupDate !== undefined) payload.pickup_date = updates.pickupDate;
+    if (updates.pickupTime !== undefined) payload.pickup_time = updates.pickupTime;
+    if (updates.notes !== undefined) payload.notes = updates.notes;
+    if (updates.status !== undefined) payload.status = updates.status;
+
+    const ok = await updateTableRowInSupabase('orders', orderId, payload);
+    if (!ok && previous) {
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? previous : o)));
+      showToast('Gagal memperbarui pesanan di database. Cek RLS Supabase.', 'error');
+      return false;
+    }
+    return true;
+  };
+
+  const deleteOrder = async (orderId) => {
+    const previous = orders;
+    setOrders((prev) => prev.filter((o) => o.id !== orderId));
+    const ok = await deleteTableRowInSupabase('orders', orderId);
+    if (!ok) {
+      setOrders(previous);
+      showToast('Gagal menghapus pesanan dari database. Cek RLS Supabase.', 'error');
+      return false;
+    }
+    return true;
+  };
+
   const customerOrders = useMemo(() => {
     if (user?.role === 'customer') {
       return orders.filter(
         (o) =>
           o.userId === user.id ||
           o.customerPhone === user.phone ||
+          o.customerName.toLowerCase() === (user.fullName || user.username).toLowerCase() ||
           o.customerName.toLowerCase() === user.username.toLowerCase()
       );
     }
@@ -769,6 +886,7 @@ export function AppProvider({ children }) {
     updateModelImage,
     updateModelPrice,
     toggleModelAvailable,
+    toggleModelFavorite,
     addModel,
     updateModel,
     deleteModel,
@@ -781,6 +899,7 @@ export function AppProvider({ children }) {
     updatePackageImage,
     updatePackagePrice,
     togglePackageAvailable,
+    togglePackageFavorite,
     addPackage,
     updatePackage,
     deletePackage,
@@ -797,6 +916,8 @@ export function AppProvider({ children }) {
     findOrderByNumber,
     addOrder,
     updateOrderStatus,
+    updateOrder,
+    deleteOrder,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

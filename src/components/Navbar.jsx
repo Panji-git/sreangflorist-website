@@ -145,7 +145,7 @@ export default function Navbar() {
                 </span>
                 <div className="leading-tight">
                   <div className="max-w-[130px] truncate text-xs font-semibold text-white">
-                    {user.username}
+                    {user.fullName || user.username}
                   </div>
                   <div className="flex items-center gap-1 whitespace-nowrap text-[11px] font-medium text-sreang-yellow">
                     <ShieldCheck size={11} className="shrink-0" />
@@ -160,7 +160,7 @@ export default function Navbar() {
                 </span>
                 <div className="leading-tight">
                   <div className="max-w-[130px] truncate text-xs font-semibold text-white">
-                    {user.username}
+                    {user.fullName || user.username}
                   </div>
                   <div className="whitespace-nowrap text-[11px] font-medium text-sreang-yellow">
                     Customer
@@ -284,7 +284,7 @@ export default function Navbar() {
           className="inline-flex w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-sreang-yellow px-4 py-2.5 text-sm font-semibold text-sreang-ink disabled:cursor-not-allowed disabled:opacity-65"
         >
           {isLoggingOut && <Loader2 size={16} className="animate-spin" />}
-          {isLoggingOut ? 'Keluar...' : `Keluar (${user.username})`}
+          {isLoggingOut ? 'Keluar...' : `Keluar (${user.fullName || user.username})`}
         </button>
       </>
     ) : (

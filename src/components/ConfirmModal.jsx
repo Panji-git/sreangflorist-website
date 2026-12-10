@@ -1,11 +1,13 @@
-import { AlertTriangle, X } from 'lucide-react';
+import { AlertTriangle, Loader2, X } from 'lucide-react';
 
 export default function ConfirmModal({
   open,
   title = 'Konfirmasi Hapus',
   message,
   confirmLabel = 'Ya, Hapus',
+  loadingLabel = 'Menghapus...',
   cancelLabel = 'Batal',
+  isLoading = false,
   onConfirm,
   onCancel,
 }) {
@@ -34,8 +36,9 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onCancel}
+            disabled={isLoading}
             aria-label="Tutup popup"
-            className="cursor-pointer rounded-lg p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+            className="cursor-pointer rounded-lg p-1 text-[var(--ink-muted)] hover:text-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             <X size={18} />
           </button>
@@ -49,16 +52,19 @@ export default function ConfirmModal({
           <button
             type="button"
             onClick={onCancel}
-            className="cursor-pointer rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--ink-muted)]"
+            disabled={isLoading}
+            className="cursor-pointer rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[var(--ink-muted)] disabled:cursor-not-allowed disabled:opacity-50"
           >
             {cancelLabel}
           </button>
           <button
             type="button"
             onClick={onConfirm}
-            className="cursor-pointer rounded-full bg-rose-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-rose-700"
+            disabled={isLoading}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-rose-600 px-5 py-2 text-xs font-semibold text-white transition hover:bg-rose-700 disabled:cursor-not-allowed disabled:opacity-70"
           >
-            {confirmLabel}
+            {isLoading && <Loader2 size={14} className="animate-spin" />}
+            {isLoading ? loadingLabel : confirmLabel}
           </button>
         </div>
       </div>

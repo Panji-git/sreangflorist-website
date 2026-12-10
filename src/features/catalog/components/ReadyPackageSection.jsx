@@ -1,63 +1,97 @@
 import { Link } from 'react-router-dom';
-import { Calendar, Check, Image as ImageIcon, MessageCircle } from 'lucide-react';
+import { Calendar, Check, Image as ImageIcon, MessageCircle, PackageX } from 'lucide-react';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import { useReadyPackageOrder } from '../hooks/useReadyPackageOrder';
 import OrderConfirmWhatsAppModal from './OrderConfirmWhatsAppModal';
 
-export default function ReadyPackageSection() {
-  const pkg = useReadyPackageOrder();
+export default function ReadyPackageSection({
+  catalogId = 'buket',
+  catalogName = 'Buket Bunga',
+  isCategoryActive = true,
+  onSelectCustomTab,
+}) {
+  const pkg = useReadyPackageOrder(catalogId);
 
   if (pkg.isLoadingInitial) {
     return (
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
         {[1, 2, 3, 4].map((n) => (
           <div
             key={n}
-            className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-5"
+            className="flex animate-pulse flex-col items-center rounded-2xl border border-sreang-yellow/40 bg-white p-3 text-center sm:p-5"
           >
-            <div className="mb-3.5 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
-            <div className="mx-auto mb-2 h-4 w-3/4 rounded bg-slate-200" />
-            <div className="mx-auto mb-3 h-3 w-1/2 rounded bg-slate-200" />
-            <div className="mx-auto h-5 w-1/3 rounded bg-slate-200" />
+            <div className="mb-2.5 aspect-[3/4] w-full rounded-xl bg-sreang-cream sm:mb-3.5" />
+            <div className="mb-1 h-5 w-3/4 rounded bg-slate-200 sm:h-7" />
+            <div className="mb-1.5 h-3 w-full rounded bg-slate-200 sm:h-3.5" />
+            <div className="mb-2.5 h-3 w-4/5 rounded bg-slate-200 sm:mb-3 sm:h-3.5" />
+            <div className="flex w-full items-center justify-between border-t border-dashed border-slate-200 pt-2 sm:pt-2.5">
+              <div className="h-3.5 w-16 rounded bg-slate-200 sm:h-4 sm:w-24" />
+              <div className="h-5 w-14 rounded bg-slate-200 sm:h-6 sm:w-20" />
+            </div>
           </div>
         ))}
       </div>
     );
   }
 
-  if (pkg.availablePackages.length === 0) {
+  if (!isCategoryActive || pkg.packages.length === 0) {
     return (
-      <div className="rounded-2xl border border-[#DDE6E1] bg-white p-10 text-center text-sm text-sreang-muted">
-        Belum ada paket buket bunga yang tersedia saat ini.
+      <div className="mx-auto max-w-xl rounded-2xl border border-sreang-yellow/50 bg-white p-10 text-center shadow-sm">
+        <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-full bg-sreang-cream text-sreang-muted">
+          <PackageX size={24} />
+        </div>
+        <h3 className="font-serif text-lg font-semibold text-sreang-green">
+          {catalogName} Tidak Tersedia
+        </h3>
+        <p className="mt-1.5 text-sm text-sreang-muted">
+          {!isCategoryActive
+            ? `Kategori ${catalogName} saat ini sedang tidak tersedia.`
+            : `Belum ada produk yang tersedia untuk kategori ${catalogName} saat ini.`}
+        </p>
+        {onSelectCustomTab && (
+          <button
+            type="button"
+            onClick={onSelectCustomTab}
+            className="mt-5 inline-flex cursor-pointer items-center gap-2 rounded-full bg-sreang-green px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-sreang-green-dark"
+          >
+            Pesan Kustom Buket
+          </button>
+        )}
       </div>
     );
   }
 
   return (
     <div className="space-y-10">
-      {/* Grid 5 Paket Buket */}
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {pkg.availablePackages.map((item) => {
-          const isSelected = item.id === pkg.selectedPackage?.id;
+      {/* Grid Paket Buket */}
+      <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+        {pkg.packages.map((item) => {
+          const isOutOfStock = item.isAvailable === false;
+          const isSelected = !isOutOfStock && item.id === pkg.selectedPackage?.id;
           return (
             <div
               key={item.id}
-              onClick={() => pkg.handleSelectPackage(item.id)}
+              onClick={() => {
+                if (!isOutOfStock) pkg.handleSelectPackage(item.id);
+              }}
               role="button"
-              tabIndex={0}
+              tabIndex={isOutOfStock ? -1 : 0}
+              aria-disabled={isOutOfStock}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
+                if (!isOutOfStock && (e.key === 'Enter' || e.key === ' ')) {
                   e.preventDefault();
                   pkg.handleSelectPackage(item.id);
                 }
               }}
-              className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-5 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
-                isSelected
-                  ? 'border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
-                  : 'border border-sreang-yellow shadow-sm'
+              className={`flex flex-col items-center rounded-2xl bg-white p-3 text-center transition sm:p-5 ${
+                isOutOfStock
+                  ? 'cursor-not-allowed border border-slate-200 bg-slate-100/80 opacity-50'
+                  : isSelected
+                    ? 'cursor-pointer border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md hover:-translate-y-0.5'
+                    : 'cursor-pointer border border-sreang-yellow shadow-sm hover:-translate-y-0.5 hover:shadow-md'
               }`}
             >
-              <div className="relative mb-3.5 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
+              <div className="relative mb-2.5 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream sm:mb-3.5">
                 {item.imageUrl ? (
                   <img
                     src={item.imageUrl}
@@ -67,28 +101,34 @@ export default function ReadyPackageSection() {
                 ) : (
                   <ImageIcon size={34} className="text-sreang-muted/40" />
                 )}
-                {item.popular && (
-                  <span className="absolute right-2.5 top-2.5 rounded-full bg-sreang-yellow px-2.5 py-0.5 text-[11px] font-bold text-sreang-ink">
+                {item.isFavorite && !isOutOfStock && (
+                  <span className="absolute right-2 top-2 rounded-full bg-sreang-yellow px-2 py-0.5 text-[10px] font-bold text-sreang-ink sm:right-2.5 sm:top-2.5 sm:px-2.5 sm:text-[11px]">
                     Favorit
                   </span>
                 )}
-                {isSelected && (
-                  <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                    <Check size={12} />
-                    Dipilih
+                {isOutOfStock ? (
+                  <span className="absolute left-2 top-2 inline-flex items-center rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-semibold text-white sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:text-[11px]">
+                    Habis
                   </span>
+                ) : (
+                  isSelected && (
+                    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2 py-0.5 text-[10px] font-semibold text-white sm:left-2.5 sm:top-2.5 sm:px-2.5 sm:text-[11px]">
+                      <Check size={11} />
+                      Dipilih
+                    </span>
+                  )
                 )}
               </div>
 
-              <h2 className="mb-1 font-serif text-lg text-sreang-green">
+              <h2 className="mb-1 font-serif text-sm text-sreang-green sm:text-lg">
                 {item.name}
               </h2>
-              <p className="mb-3 flex-1 text-xs leading-relaxed text-sreang-muted">
+              <p className="mb-2.5 line-clamp-2 flex-1 text-[11px] leading-relaxed text-sreang-muted sm:mb-3 sm:line-clamp-none sm:text-xs">
                 {item.description}
               </p>
-              <div className="flex w-full items-center justify-between border-t border-dashed border-slate-200 pt-2.5 text-sm">
-                <span className="text-xs text-sreang-muted">{item.wrapName}</span>
-                <strong className="text-base text-sreang-green">
+              <div className="flex w-full flex-col items-start justify-between gap-0.5 border-t border-dashed border-slate-200 pt-2 text-xs sm:flex-row sm:items-center sm:pt-2.5 sm:text-sm">
+                <span className="truncate text-[11px] text-sreang-muted sm:text-xs">{item.wrapName}</span>
+                <strong className="text-sm text-sreang-green sm:text-base">
                   {formatRupiah(item.price)}
                 </strong>
               </div>

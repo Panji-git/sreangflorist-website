@@ -268,7 +268,7 @@ export default function AdminLayout() {
               {user?.initials || 'A'}
             </span>
             <span className="sb-who">
-              <strong>{user?.username || 'Admin Sreang'}</strong>
+              <strong>{user?.fullName || user?.username || 'Admin Sreang'}</strong>
               <span>Pemilik toko</span>
             </span>
           </div>

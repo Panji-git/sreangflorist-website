@@ -4,6 +4,22 @@ export const DEFAULT_PICKUP_DATE = '2026-12-05';
 export const DEFAULT_PICKUP_TIME = '10:00';
 export const MIX_FLOWER_ID = 'mix-bebas';
 
+export const ORDER_STATUSES = [
+  'Menunggu Konfirmasi',
+  'Diproses',
+  'Siap Diambil',
+  'Selesai',
+  'Dibatalkan',
+];
+
+export const ACTIVE_ORDER_STATUSES = [
+  'Menunggu Konfirmasi',
+  'Diproses',
+  'Siap Diambil',
+];
+
+export const HISTORY_ORDER_STATUSES = ['Selesai', 'Dibatalkan'];
+
 export const STATUS_BADGE_MAP = {
   'Menunggu Konfirmasi': 'bg-amber-100 text-amber-800',
   Diproses: 'bg-blue-100 text-blue-800',

@@ -24,17 +24,34 @@ export default function CatalogPage() {
           <div className="mx-auto mb-5 h-px w-56 bg-sreang-green/35" />
 
           <div className="inline-flex flex-wrap justify-center gap-3">
-            <button
-              type="button"
-              onClick={() => order.setActiveTab('buket')}
-              className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
-                order.activeTab === 'buket'
-                  ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
-                  : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
-              }`}
-            >
-              Buket Bunga
-            </button>
+            {(order.katalog.length > 0
+              ? order.katalog
+              : [{ id: 'buket', name: 'Buket Bunga', isActive: true }]
+            ).map((kat) => {
+              const isInactive = kat.isActive === false;
+              const isActiveTab = order.activeTab === kat.id;
+              return (
+                <button
+                  key={kat.id}
+                  type="button"
+                  onClick={() => order.setActiveTab(kat.id)}
+                  className={`inline-flex min-w-40 cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
+                    isActiveTab
+                      ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
+                      : isInactive
+                        ? 'border-sreang-green/40 text-sreang-muted hover:border-sreang-green hover:text-sreang-green'
+                        : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
+                  }`}
+                >
+                  <span>{kat.name}</span>
+                  {isInactive && (
+                    <span className="rounded-full bg-rose-600/15 px-2 py-0.5 text-[10px] font-bold text-rose-600 [[data-theme=dark]_&]:text-rose-300">
+                      Tidak Tersedia
+                    </span>
+                  )}
+                </button>
+              );
+            })}
             <button
               type="button"
               onClick={() => order.setActiveTab('kustom')}
@@ -49,8 +66,15 @@ export default function CatalogPage() {
           </div>
         </div>
 
-        {/* TAB 1: KATALOG PAKET BUKET BUNGA */}
-        {order.activeTab === 'buket' && <ReadyPackageSection />}
+        {/* TAB 1+: KATALOG PER KATEGORI */}
+        {order.activeTab !== 'kustom' && (
+          <ReadyPackageSection
+            catalogId={order.activeTab}
+            catalogName={order.activeCategory?.name || 'Buket Bunga'}
+            isCategoryActive={order.activeCategory ? order.activeCategory.isActive !== false : true}
+            onSelectCustomTab={() => order.setActiveTab('kustom')}
+          />
+        )}
 
         {/* TAB 2: FORM KUSTOMISASI & PEMESANAN */}
         {order.activeTab === 'kustom' && (
@@ -69,23 +93,29 @@ export default function CatalogPage() {
                   ? [1, 2].map((n) => (
                       <div
                         key={n}
-                        className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-4"
+                        className="flex animate-pulse flex-col items-center rounded-2xl border border-sreang-yellow/40 bg-white p-4"
                       >
                         <div className="mb-3 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
-                        <div className="mx-auto h-4 w-2/3 rounded bg-slate-200" />
+                        <div className="h-6 w-2/3 rounded bg-slate-200" />
                       </div>
                     ))
-                  : order.availableModels.map((model) => {
-                  const active = model.id === order.selectedModelId;
+                  : order.models.map((model) => {
+                  const isOutOfStock = model.isAvailable === false;
+                  const active = !isOutOfStock && model.id === order.selectedModel?.id;
                   return (
                     <button
                       type="button"
                       key={model.id}
-                      onClick={() => order.setSelectedModelId(model.id)}
-                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
-                        active
-                          ? 'border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
-                          : 'border border-sreang-yellow shadow-sm'
+                      disabled={isOutOfStock}
+                      onClick={() => {
+                        if (!isOutOfStock) order.setSelectedModelId(model.id);
+                      }}
+                      className={`flex flex-col items-center rounded-2xl bg-white p-4 text-center transition ${
+                        isOutOfStock
+                          ? 'cursor-not-allowed border border-slate-200 bg-slate-100/80 opacity-50'
+                          : active
+                            ? 'cursor-pointer border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md hover:-translate-y-0.5'
+                            : 'cursor-pointer border border-sreang-yellow shadow-sm hover:-translate-y-0.5 hover:shadow-md'
                       }`}
                     >
                       <div className="relative mb-3 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
@@ -98,11 +128,22 @@ export default function CatalogPage() {
                         ) : (
                           <ImageIcon size={32} className="text-sreang-muted/40" />
                         )}
-                        {active && (
-                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                            <Check size={12} />
-                            Dipilih
+                        {model.isFavorite && !isOutOfStock && (
+                          <span className="absolute right-2.5 top-2.5 rounded-full bg-sreang-yellow px-2.5 py-0.5 text-[11px] font-bold text-sreang-ink">
+                            Favorit
                           </span>
+                        )}
+                        {isOutOfStock ? (
+                          <span className="absolute left-2.5 top-2.5 inline-flex items-center rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                            Habis
+                          </span>
+                        ) : (
+                          active && (
+                            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                              <Check size={12} />
+                              Dipilih
+                            </span>
+                          )
                         )}
                       </div>
                       <span className="font-serif text-base text-sreang-green">
@@ -124,24 +165,30 @@ export default function CatalogPage() {
                   ? [1, 2, 3, 4].map((n) => (
                       <div
                         key={n}
-                        className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-4"
+                        className="flex animate-pulse flex-col items-center rounded-2xl border border-sreang-yellow/40 bg-white p-4"
                       >
                         <div className="mb-3 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
-                        <div className="mx-auto mb-1.5 h-4 w-3/4 rounded bg-slate-200" />
-                        <div className="mx-auto h-3 w-1/2 rounded bg-slate-200" />
+                        <div className="h-6 w-3/4 rounded bg-slate-200" />
+                        <div className="mt-1 h-4 w-1/2 rounded bg-slate-200" />
                       </div>
                     ))
-                  : order.availableWraps.map((wrap) => {
-                  const active = wrap.id === order.selectedWrapId;
+                  : order.wraps.map((wrap) => {
+                  const isOutOfStock = wrap.isAvailable === false;
+                  const active = !isOutOfStock && wrap.id === order.selectedWrap?.id;
                   return (
                     <button
                       type="button"
                       key={wrap.id}
-                      onClick={() => order.setSelectedWrapId(wrap.id)}
-                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
-                        active
-                          ? 'border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
-                          : 'border border-sreang-yellow shadow-sm'
+                      disabled={isOutOfStock}
+                      onClick={() => {
+                        if (!isOutOfStock) order.setSelectedWrapId(wrap.id);
+                      }}
+                      className={`flex flex-col items-center rounded-2xl bg-white p-4 text-center transition ${
+                        isOutOfStock
+                          ? 'cursor-not-allowed border border-slate-200 bg-slate-100/80 opacity-50'
+                          : active
+                            ? 'cursor-pointer border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md hover:-translate-y-0.5'
+                            : 'cursor-pointer border border-sreang-yellow shadow-sm hover:-translate-y-0.5 hover:shadow-md'
                       }`}
                     >
                       <div className="relative mb-3 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
@@ -154,11 +201,17 @@ export default function CatalogPage() {
                         ) : (
                           <ImageIcon size={30} className="text-sreang-muted/40" />
                         )}
-                        {active && (
-                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                            <Check size={12} />
-                            Dipilih
+                        {isOutOfStock ? (
+                          <span className="absolute left-2.5 top-2.5 inline-flex items-center rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                            Habis
                           </span>
+                        ) : (
+                          active && (
+                            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                              <Check size={12} />
+                              Dipilih
+                            </span>
+                          )
                         )}
                       </div>
                       <span className="font-serif text-base text-sreang-green">
@@ -222,11 +275,12 @@ export default function CatalogPage() {
                     {[1, 2, 3, 4].map((n) => (
                       <div
                         key={n}
-                        className="flex animate-pulse flex-col items-center gap-2 rounded-2xl border border-sreang-yellow/40 bg-white px-3 py-4"
+                        className="flex animate-pulse flex-col items-center gap-1.5 rounded-2xl border border-sreang-yellow/40 bg-white px-3 py-4"
                       >
                         <div className="h-12 w-12 rounded-full bg-slate-200" />
-                        <div className="h-4 w-1/2 rounded bg-slate-200" />
-                        <div className="h-3 w-3/4 rounded bg-slate-200" />
+                        <div className="h-5 w-16 rounded bg-slate-200" />
+                        <div className="h-4 w-24 rounded bg-slate-200" />
+                        <div className="h-4 w-20 rounded bg-slate-200" />
                       </div>
                     ))}
                   </div>

@@ -37,17 +37,18 @@ export default function FlowerSelector({
           ? [1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-3.5"
+                className="flex animate-pulse flex-col items-center rounded-2xl border border-sreang-yellow/40 bg-white p-3.5"
               >
                 <div className="mb-2.5 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
-                <div className="mx-auto mb-1.5 h-3.5 w-3/4 rounded bg-slate-200" />
-                <div className="mx-auto h-3 w-1/2 rounded bg-slate-200" />
+                <div className="h-5 w-3/4 rounded bg-slate-200" />
+                <div className="mt-1 h-4 w-1/2 rounded bg-slate-200" />
               </div>
             ))
           : flowers.map((flower) => {
           const qty = selectedFlowers[flower.id] || 0;
-          const isSelected = qty > 0;
-          const isDisabled = !flower.isMix && isMixSelected;
+          const isOutOfStock = flower.isAvailable === false;
+          const isSelected = !isOutOfStock && qty > 0;
+          const isDisabled = isOutOfStock || (!flower.isMix && isMixSelected);
           const itemSubtotal = qty * flower.pricePerStem;
 
           return (
@@ -56,7 +57,9 @@ export default function FlowerSelector({
                 role="button"
                 tabIndex={isDisabled ? -1 : 0}
                 aria-disabled={isDisabled}
-                onClick={() => onToggleFlower(flower.id)}
+                onClick={() => {
+                  if (!isDisabled) onToggleFlower(flower.id);
+                }}
                 onKeyDown={(e) => {
                   if (!isDisabled && (e.key === 'Enter' || e.key === ' ')) {
                     e.preventDefault();
@@ -82,11 +85,17 @@ export default function FlowerSelector({
                     ) : (
                       <ImageIcon size={28} className="text-sreang-muted/40" />
                     )}
-                    {isSelected && (
-                      <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2 py-0.5 text-[10px] font-semibold text-white">
-                        <Check size={11} />
-                        Dipilih
+                    {isOutOfStock ? (
+                      <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-semibold text-white">
+                        Habis
                       </span>
+                    ) : (
+                      isSelected && (
+                        <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2 py-0.5 text-[10px] font-semibold text-white">
+                          <Check size={11} />
+                          Dipilih
+                        </span>
+                      )
                     )}
                   </div>
                   <span className="font-serif text-sm font-semibold text-sreang-green">

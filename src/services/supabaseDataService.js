@@ -22,6 +22,7 @@ export function mapModelRow(row) {
     description: row.description || '',
     imageUrl: row.image_url || '',
     popular: Boolean(row.is_popular),
+    isFavorite: Boolean(row.is_favorite),
     totalSold: Number(row.total_terjual) || 0,
     isAvailable: row.is_available !== false,
   };
@@ -73,6 +74,7 @@ export function mapPackageRow(row) {
     description: row.description || '',
     imageUrl: row.image_url || '',
     popular: Boolean(row.is_popular),
+    isFavorite: Boolean(row.is_favorite),
     totalSold: Number(row.total_terjual) || 0,
     isAvailable: row.is_available !== false,
   };
@@ -123,12 +125,12 @@ export function mapOrderRow(row) {
     createdAt: row.created_at,
     selectedFlowers: Array.isArray(row.order_flowers)
       ? row.order_flowers.map((f) => ({
-          id: f.flower_id,
-          name: f.flower_name,
-          qty: Number(f.quantity) || 1,
-          pricePerStem: Number(f.price_per_stem) || 0,
-          subtotal: Number(f.subtotal) || 0,
-        }))
+        id: f.flower_id,
+        name: f.flower_name,
+        qty: Number(f.quantity) || 1,
+        pricePerStem: Number(f.price_per_stem) || 0,
+        subtotal: Number(f.subtotal) || 0,
+      }))
       : [],
   };
 }
@@ -171,17 +173,29 @@ export async function fetchAllInitialData() {
       .order('created_at', { ascending: false }),
   ]);
 
-  const rawModels =
-    !modelsRpc.error && Array.isArray(modelsRpc.data) && modelsRpc.data.length > 0
-      ? modelsRpc.data
-      : modelsFallback.data || [];
+  const modelSalesMap = new Map(
+    (!modelsRpc.error && Array.isArray(modelsRpc.data) ? modelsRpc.data : []).map((r) => [
+      r.id,
+      r,
+    ])
+  );
+  const rawModels = (modelsFallback.data || []).map((row) => ({
+    ...row,
+    ...(modelSalesMap.get(row.id) || {}),
+    is_favorite: row.is_favorite,
+  }));
 
-  const rawPackages =
-    !packagesRpc.error &&
-    Array.isArray(packagesRpc.data) &&
-    packagesRpc.data.length > 0
-      ? packagesRpc.data
-      : packagesFallback.data || [];
+  const pkgSalesMap = new Map(
+    (!packagesRpc.error && Array.isArray(packagesRpc.data) ? packagesRpc.data : []).map((r) => [
+      r.id,
+      r,
+    ])
+  );
+  const rawPackages = (packagesFallback.data || []).map((row) => ({
+    ...row,
+    ...(pkgSalesMap.get(row.id) || {}),
+    is_favorite: row.is_favorite,
+  }));
 
   return {
     katalog: (katalogRes.data || []).map(mapKatalogRow),
@@ -193,22 +207,30 @@ export async function fetchAllInitialData() {
     promos: (promosRes.data || []).map(mapPromoRow),
     storeSettings: settingsRes.data
       ? {
-          name: settingsRes.data.name,
-          tagline: settingsRes.data.tagline || '',
-          address: settingsRes.data.address,
-          hours: settingsRes.data.hours || '',
-          whatsappNumber: settingsRes.data.whatsapp_number,
-          whatsappDisplay: settingsRes.data.whatsapp_display || '',
-          instagramHandle: settingsRes.data.instagram_handle || '@sreang.florist',
-          instagramUrl:
-            settingsRes.data.instagram_url || 'https://www.instagram.com/sreang.florist/',
-          tiktokHandle: settingsRes.data.tiktok_handle || '@sreang.florist',
-          tiktokUrl:
-            settingsRes.data.tiktok_url || 'https://www.tiktok.com/@sreang.florist',
-          mapsUrl: settingsRes.data.maps_url || '',
-        }
+        name: settingsRes.data.name,
+        tagline: settingsRes.data.tagline || '',
+        address: settingsRes.data.address,
+        hours: settingsRes.data.hours || '',
+        whatsappNumber: settingsRes.data.whatsapp_number,
+        whatsappDisplay: settingsRes.data.whatsapp_display || '',
+        instagramHandle: settingsRes.data.instagram_handle || '@sreang.florist',
+        instagramUrl:
+          settingsRes.data.instagram_url || 'https://www.instagram.com/sreang.florist/',
+        tiktokHandle: settingsRes.data.tiktok_handle || '@sreang.florist',
+        tiktokUrl:
+          settingsRes.data.tiktok_url || 'https://www.tiktok.com/@sreang.florist',
+        mapsUrl: settingsRes.data.maps_url || '',
+      }
       : null,
     orders: (ordersRes.data || []).map(mapOrderRow),
+  };
+}
+
+export function mapUserRow(row) {
+  if (!row) return null;
+  return {
+    ...row,
+    fullName: row.full_name || row.fullName || row.username || '',
   };
 }
 
@@ -218,15 +240,15 @@ export async function fetchUsersFromSupabase(requesterId) {
       p_requester_id: requesterId,
     });
     if (!rpcRes.error && Array.isArray(rpcRes.data)) {
-      return rpcRes.data;
+      return rpcRes.data.map(mapUserRow);
     }
   }
   const { data, error } = await supabase
     .from('users')
-    .select('id, username, email, phone, role, initials, created_at')
+    .select('id, username, full_name, email, phone, role, initials, created_at')
     .order('created_at', { ascending: false });
   if (error || !Array.isArray(data)) return [];
-  return data;
+  return data.map(mapUserRow);
 }
 
 export async function loginWithSupabase({ identifier, password }) {
@@ -245,11 +267,12 @@ export async function loginWithSupabase({ identifier, password }) {
     };
   }
   const { session_token: sessionToken, ...user } = userRow;
-  return { ok: true, user, sessionToken: sessionToken || null };
+  return { ok: true, user: mapUserRow(user), sessionToken: sessionToken || null };
 }
 
 export async function registerWithSupabase({
   username,
+  fullName,
   phone,
   email,
   password,
@@ -257,6 +280,7 @@ export async function registerWithSupabase({
 }) {
   const { data, error } = await supabase.rpc('register_user', {
     p_username: username,
+    p_full_name: fullName || username,
     p_email: email,
     p_phone: phone,
     p_password: password,
@@ -266,7 +290,7 @@ export async function registerWithSupabase({
     return {
       ok: false,
       message: error.message?.includes('unique')
-        ? 'Email atau No. HP sudah terdaftar.'
+        ? 'Username, Email, atau No. HP sudah terdaftar.'
         : error.message || 'Pendaftaran gagal.',
     };
   }
@@ -275,7 +299,7 @@ export async function registerWithSupabase({
     return { ok: false, message: 'Pendaftaran gagal.' };
   }
   const { session_token: sessionToken, ...user } = userRow;
-  return { ok: true, user, sessionToken: sessionToken || null };
+  return { ok: true, user: mapUserRow(user), sessionToken: sessionToken || null };
 }
 
 export async function verifySessionWithSupabase(token) {
@@ -285,7 +309,7 @@ export async function verifySessionWithSupabase(token) {
   });
   if (error) return undefined; // RPC not installed or network error
   const userRow = Array.isArray(data) ? data[0] : data;
-  return userRow || null;
+  return userRow ? mapUserRow(userRow) : null;
 }
 
 export async function logoutWithSupabase(token) {
@@ -340,8 +364,21 @@ export async function updateOrderStatusInSupabase(orderId, status) {
 }
 
 export async function updateTableRowInSupabase(table, id, payload) {
-  const { error } = await supabase.from(table).update(payload).eq('id', id);
-  return !error;
+  const { data, error } = await supabase
+    .from(table)
+    .update(payload)
+    .eq('id', id)
+    .select()
+    .maybeSingle();
+
+  if (error || !data) {
+    console.error(
+      `[Supabase UPDATE ${table}] Gagal update id=${id}:`,
+      error || '0 rows updated (periksa policy RLS UPDATE di Supabase)'
+    );
+    return false;
+  }
+  return true;
 }
 
 export async function insertTableRowInSupabase(table, payload) {
@@ -444,6 +481,7 @@ export async function updateUserInSupabase(userId, updates, requesterId) {
     p_requester_id: requesterId,
     p_user_id: userId,
     p_username: updates.username,
+    p_full_name: updates.fullName || updates.username,
     p_phone: updates.phone,
     p_email: updates.email,
     p_role: updates.role,
@@ -456,6 +494,7 @@ export async function updateUserInSupabase(userId, updates, requesterId) {
   if (rpcRes.error.code === 'PGRST202') {
     const payload = {
       username: updates.username,
+      full_name: updates.fullName || updates.username,
       phone: updates.phone,
       email: updates.email,
       role: updates.role,
@@ -474,6 +513,7 @@ export async function updateUserInSupabase(userId, updates, requesterId) {
 export async function createUserBySuperAdmin({
   requesterId,
   username,
+  fullName,
   phone,
   email,
   password,
@@ -483,6 +523,7 @@ export async function createUserBySuperAdmin({
   const rpcRes = await supabase.rpc('create_user_by_super_admin', {
     p_requester_id: requesterId,
     p_username: username,
+    p_full_name: fullName || username,
     p_email: email,
     p_phone: phone,
     p_password: password,
@@ -492,7 +533,7 @@ export async function createUserBySuperAdmin({
 
   if (!rpcRes.error) {
     const userRow = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
-    if (userRow) return { ok: true, user: userRow };
+    if (userRow) return { ok: true, user: mapUserRow(userRow) };
   }
 
   // Fallback if RPC is not installed yet
@@ -501,29 +542,30 @@ export async function createUserBySuperAdmin({
       .from('users')
       .insert({
         username,
+        full_name: fullName || username,
         email,
         phone,
         password_hash: password,
         role,
         initials,
       })
-      .select('id, username, email, phone, role, initials, created_at')
+      .select('id, username, full_name, email, phone, role, initials, created_at')
       .single();
     if (error) {
       return {
         ok: false,
         message: error.message?.includes('unique')
-          ? 'Email atau No. WhatsApp sudah terdaftar.'
+          ? 'Username, Email, atau No. WhatsApp sudah terdaftar.'
           : error.message || 'Gagal membuat user.',
       };
     }
-    return { ok: true, user: data };
+    return { ok: true, user: mapUserRow(data) };
   }
 
   return {
     ok: false,
     message: rpcRes.error?.message?.includes('unique')
-      ? 'Email atau No. WhatsApp sudah terdaftar.'
+      ? 'Username, Email, atau No. WhatsApp sudah terdaftar.'
       : rpcRes.error?.message || 'Gagal membuat user.',
   };
 }

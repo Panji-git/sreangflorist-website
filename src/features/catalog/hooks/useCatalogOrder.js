@@ -18,10 +18,15 @@ import { buildUniformOrderPayload } from '../domain/orderPayloadMapper';
 import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
 export function useCatalogOrder() {
-  const { addOrder, user, models, wraps, flowers, sizes, promos, storeSettings, isLoadingInitial, showToast } =
+  const { addOrder, user, katalog, models, wraps, flowers, sizes, promos, storeSettings, isLoadingInitial, showToast } =
     useApp();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
+
+  const sortedKatalog = useMemo(
+    () => [...katalog].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0)),
+    [katalog]
+  );
 
   const availableModels = useMemo(
     () => models.filter((m) => m.isAvailable !== false),
@@ -31,13 +36,22 @@ export function useCatalogOrder() {
     () => wraps.filter((w) => w.isAvailable !== false),
     [wraps]
   );
+  const availableFlowers = useMemo(
+    () => flowers.filter((f) => f.isAvailable !== false),
+    [flowers]
+  );
 
-  const activeTab = searchParams.get('tab') === 'kustom' ? 'kustom' : 'buket';
+  const defaultCatalogId = sortedKatalog[0]?.id || 'buket';
+  const activeTab = searchParams.get('tab') || defaultCatalogId;
   const setActiveTab = (tab) => {
-    setSearchParams(tab === 'kustom' ? { tab: 'kustom' } : {}, {
+    setSearchParams(tab === defaultCatalogId ? {} : { tab }, {
       replace: true,
     });
   };
+  const activeCategory = useMemo(
+    () => sortedKatalog.find((k) => k.id === activeTab) || null,
+    [sortedKatalog, activeTab]
+  );
 
   const [selectedModelId, setSelectedModelId] = useState(
     availableModels[0]?.id || 'cone-style'
@@ -96,8 +110,8 @@ export function useCatalogOrder() {
   const isMixSelected = Boolean(selectedFlowers[MIX_FLOWER_ID]);
 
   const selectedFlowerItems = useMemo(
-    () => buildSelectedFlowerItems(flowers, selectedFlowers),
-    [flowers, selectedFlowers]
+    () => buildSelectedFlowerItems(availableFlowers, selectedFlowers),
+    [availableFlowers, selectedFlowers]
   );
 
   const flowersTotal = useMemo(
@@ -182,6 +196,8 @@ export function useCatalogOrder() {
   const totalPrice = Math.max(0, subtotal - discountAmount);
 
   const handleToggleFlower = (flowerId) => {
+    const targetFlower = availableFlowers.find((f) => f.id === flowerId);
+    if (!targetFlower) return;
     if (flowerId === MIX_FLOWER_ID) {
       setSelectedFlowers((prev) =>
         prev[MIX_FLOWER_ID] ? {} : { [MIX_FLOWER_ID]: 1 }
@@ -195,6 +211,9 @@ export function useCatalogOrder() {
   };
 
   const handleFlowerQty = (flowerId, delta) => {
+    if (delta > 0 && !availableFlowers.some((f) => f.id === flowerId)) {
+      return;
+    }
     setSelectedFlowers((prev) => {
       const nextQty = (prev[flowerId] || 0) + delta;
       if (nextQty <= 0) {
@@ -246,6 +265,7 @@ export function useCatalogOrder() {
   };
 
   const handleSelectModelFromGrid = (modelId) => {
+    if (!availableModels.some((m) => m.id === modelId)) return;
     setSelectedModelId(modelId);
     setActiveTab('kustom');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -256,7 +276,19 @@ export function useCatalogOrder() {
     setFormError('');
 
     if (!user) {
-      navigate('/login');
+      const warmMsg =
+        'Halo! Silakan masuk ke akun Anda terlebih dahulu untuk melanjutkan pemesanan bunga ya.';
+      showToast(warmMsg, 'info');
+      navigate('/login', { state: { authNotice: warmMsg } });
+      return;
+    }
+
+    if (availableModels.length === 0 || selectedModel?.isAvailable === false) {
+      setFormError('Maaf, semua model buket sedang habis.');
+      return;
+    }
+    if (availableWraps.length === 0 || selectedWrap?.isAvailable === false) {
+      setFormError('Maaf, semua jenis wrap sedang habis.');
       return;
     }
 
@@ -275,7 +307,7 @@ export function useCatalogOrder() {
         : ['Mix Bebas'];
 
     const payload = buildUniformOrderPayload({
-      customerName: user?.username || 'Pelanggan Sreang',
+      customerName: user?.fullName || user?.username || 'Pelanggan Sreang',
       customerPhone: user?.phone || '081234567890',
       style: selectedModel.name,
       modelId: selectedModel.id,
@@ -328,9 +360,14 @@ export function useCatalogOrder() {
   return {
     activeTab,
     setActiveTab,
+    katalog: sortedKatalog,
+    activeCategory,
     availableModels,
     availableWraps,
+    availableFlowers,
     isLoadingInitial,
+    models,
+    wraps,
     flowers,
     sizes,
     promos,

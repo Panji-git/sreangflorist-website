@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Edit2, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Edit2, Plus, Star, Trash2, Upload, X } from 'lucide-react';
 import { useApp } from '../../../context/useApp';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import { uploadProductImageToSupabase } from '../../../services/supabaseDataService';
@@ -37,6 +37,7 @@ const INITIAL_FORMS = {
     description: '',
     imageUrl: '',
     isAvailable: true,
+    isFavorite: false,
   },
   model: {
     name: '',
@@ -44,6 +45,7 @@ const INITIAL_FORMS = {
     description: '',
     imageUrl: '',
     isAvailable: true,
+    isFavorite: false,
   },
   wrap: {
     name: '',
@@ -120,10 +122,12 @@ export default function AdminProductsPage() {
     updatePackage,
     deletePackage,
     togglePackageAvailable,
+    togglePackageFavorite,
     addModel,
     updateModel,
     deleteModel,
     toggleModelAvailable,
+    toggleModelFavorite,
     addWrap,
     updateWrap,
     deleteWrap,
@@ -190,6 +194,7 @@ export default function AdminProductsPage() {
         description: item.description || '',
         imageUrl: item.imageUrl || '',
         isAvailable: item.isAvailable !== false,
+        isFavorite: Boolean(item.isFavorite),
       });
     } else if (section === 'model') {
       setForm({
@@ -198,6 +203,7 @@ export default function AdminProductsPage() {
         description: item.description || '',
         imageUrl: item.imageUrl || '',
         isAvailable: item.isAvailable !== false,
+        isFavorite: Boolean(item.isFavorite),
       });
     } else if (section === 'wrap') {
       setForm({
@@ -328,28 +334,358 @@ export default function AdminProductsPage() {
 
       <div className="admin-panel overflow-x-auto">
         {isLoadingInitial ? (
-          <div className="space-y-3 py-2">
-            {[1, 2, 3, 4].map((n) => (
-              <div
-                key={n}
-                className="flex animate-pulse items-center gap-4 border-b border-[var(--line)] pb-3 last:border-b-0"
-              >
-                <div className="aspect-[3/4] w-12 rounded-lg bg-[var(--page)]" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-1/3 rounded bg-[var(--line)]" />
-                  <div className="h-3 w-1/2 rounded bg-[var(--line)]" />
-                </div>
-                <div className="h-6 w-20 rounded-full bg-[var(--line)]" />
-              </div>
-            ))}
-          </div>
+          <table className="w-full min-w-[680px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[var(--line)]">
+                <th className="px-4 py-3"><div className="h-3.5 w-10 animate-pulse rounded bg-[var(--line)]" /></th>
+                <th className="px-4 py-3"><div className="h-3.5 w-28 animate-pulse rounded bg-[var(--line)]" /></th>
+                <th className="px-4 py-3"><div className="h-3.5 w-24 animate-pulse rounded bg-[var(--line)]" /></th>
+                <th className="px-4 py-3"><div className="h-3.5 w-16 animate-pulse rounded bg-[var(--line)]" /></th>
+                <th className="px-4 py-3 text-right"><div className="ml-auto h-3.5 w-12 animate-pulse rounded bg-[var(--line)]" /></th>
+              </tr>
+            </thead>
+            <tbody>
+              {[1, 2, 3, 4].map((n) => (
+                <tr key={n} className="animate-pulse border-t border-[var(--line)]">
+                  <td className="px-4 py-3">
+                    {section !== 'ukuran' && section !== 'katalog' ? (
+                      <div className="aspect-[3/4] w-14 rounded-lg bg-[var(--page)]" />
+                    ) : (
+                      <div className="h-5 w-12 rounded bg-[var(--line)]" />
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="mb-1.5 h-4 w-40 rounded bg-[var(--line)]" />
+                    <div className="h-3 w-56 rounded bg-[var(--line)]" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="h-4 w-24 rounded bg-[var(--line)]" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="h-6 w-20 rounded-full bg-[var(--line)]" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      <div className="h-7 w-14 rounded-lg bg-[var(--line)]" />
+                      <div className="h-7 w-14 rounded-lg bg-[var(--line)]" />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         ) : (
         <>
+        {/* Mobile Cards */}
+        <div className="space-y-3 md:hidden">
+          {section === 'katalog' &&
+            katalog.map((kat) => (
+              <div
+                key={kat.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-mono text-xs text-[var(--ink-muted)]">{kat.id}</div>
+                    <div className="font-semibold text-[var(--ink)]">{kat.name}</div>
+                    <div className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                      {kat.description || '-'}
+                    </div>
+                  </div>
+                  <StatusButton
+                    active={kat.isActive !== false}
+                    onClick={() => toggleKatalogActive(kat.id)}
+                  />
+                </div>
+                <div className="mb-3 flex items-center justify-between border-t border-[var(--line)] pt-2 text-xs text-[var(--ink-muted)]">
+                  <span>
+                    {[
+                      kat.supportsReadyPackage ? 'Paket Jadi' : null,
+                      kat.supportsCustom ? 'Kustom' : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' • ') || '-'}
+                  </span>
+                  <span>Urutan: {kat.sortOrder}</span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(kat)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(kat)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'paket' &&
+            packages.map((pkg) => (
+              <div
+                key={pkg.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2.5 flex items-start gap-3">
+                  <ImageThumb src={pkg.imageUrl} alt={pkg.name} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)]">{pkg.name}</div>
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {pkg.style} • {pkg.wrapName} • Size {pkg.sizeTier}
+                    </div>
+                    <div className="mt-1 flex items-center justify-between">
+                      <span className="font-bold text-[var(--sb-highlight)]">
+                        {formatRupiah(pkg.price)}
+                      </span>
+                      <span className="text-[11px] text-[var(--ink-muted)]">
+                        Terjual: {pkg.totalSold || 0}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="mb-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-2.5">
+                  <StatusButton
+                    active={pkg.isAvailable !== false}
+                    onClick={() => togglePackageAvailable(pkg.id)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => togglePackageFavorite(pkg.id)}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                      pkg.isFavorite
+                        ? 'bg-amber-400/25 text-amber-800 [[data-theme=dark]_&]:text-amber-300'
+                        : 'border border-[var(--line)] text-[var(--ink-muted)]'
+                    }`}
+                  >
+                    <Star size={12} className={pkg.isFavorite ? 'fill-current' : ''} />
+                    {pkg.isFavorite ? 'Favorit' : 'Biasa'}
+                  </button>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(pkg)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(pkg)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'model' &&
+            models.map((m) => (
+              <div
+                key={m.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2.5 flex items-start gap-3">
+                  <ImageThumb src={m.imageUrl} alt={m.name} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)]">{m.name}</div>
+                    <div className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                      {m.description || '-'}
+                    </div>
+                    <div className="mt-1 text-[11px] text-[var(--ink-muted)]">
+                      Terjual: {m.totalSold || 0}
+                    </div>
+                  </div>
+                </div>
+                <div className="mb-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-2.5">
+                  <StatusButton
+                    active={m.isAvailable !== false}
+                    onClick={() => toggleModelAvailable(m.id)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => toggleModelFavorite(m.id)}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                      m.isFavorite
+                        ? 'bg-amber-400/25 text-amber-800 [[data-theme=dark]_&]:text-amber-300'
+                        : 'border border-[var(--line)] text-[var(--ink-muted)]'
+                    }`}
+                  >
+                    <Star size={12} className={m.isFavorite ? 'fill-current' : ''} />
+                    {m.isFavorite ? 'Favorit' : 'Biasa'}
+                  </button>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(m)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(m)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'wrap' &&
+            wraps.map((w) => (
+              <div
+                key={w.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2.5 flex items-start gap-3">
+                  <ImageThumb src={w.imageUrl} alt={w.name} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)]">{w.name}</div>
+                    <div className="mt-0.5 text-xs text-[var(--ink-muted)]">{w.note || '-'}</div>
+                    <div className="mt-2">
+                      <StatusButton
+                        active={w.isAvailable !== false}
+                        onClick={() => toggleWrapAvailable(w.id)}
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(w)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(w)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'bunga' &&
+            flowers.map((f) => (
+              <div
+                key={f.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2.5 flex items-start gap-3">
+                  <ImageThumb src={f.imageUrl} alt={f.name} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)]">
+                      {f.name}{' '}
+                      {f.isMix && (
+                        <span className="ml-1 rounded-full bg-sreang-mint-soft px-2 py-0.5 text-[10px] font-semibold text-sreang-green">
+                          Mix
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 font-bold text-[var(--sb-highlight)]">
+                      {f.isMix ? 'Fleksibel' : formatRupiah(f.pricePerStem)}
+                    </div>
+                    <div className="mt-2">
+                      <StatusButton
+                        active={f.isAvailable !== false}
+                        onClick={() =>
+                          updateFlower(f.id, { isAvailable: !(f.isAvailable !== false) })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(f)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(f)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'ukuran' &&
+            sizes.map((s) => (
+              <div
+                key={s.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-semibold text-[var(--ink)]">
+                      Size {s.label} — {s.name}
+                    </div>
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {s.maxStems ? `${s.minStems}–${s.maxStems} tangkai` : `${s.minStems}+ tangkai`}
+                    </div>
+                  </div>
+                  <div className="font-bold text-[var(--sb-highlight)]">
+                    {formatRupiah(s.priceDelta)}
+                  </div>
+                </div>
+                <div className="mb-3 text-xs text-[var(--ink-muted)]">{s.detail || '-'}</div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(s)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(s)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
         {section === 'katalog' && (
-          <table className="w-full min-w-[780px] border-collapse text-left">
+          <table className="w-full min-w-[720px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                <th className="px-4 py-3">Foto</th>
                 <th className="px-4 py-3">ID / Slug</th>
                 <th className="px-4 py-3">Nama Kategori</th>
                 <th className="px-4 py-3">Mode Tersedia</th>
@@ -361,9 +697,6 @@ export default function AdminProductsPage() {
             <tbody>
               {katalog.map((kat) => (
                 <tr key={kat.id} className="border-t border-[var(--line)] text-sm">
-                  <td className="px-4 py-3">
-                    <ImageThumb src={kat.imageUrl} alt={kat.name} />
-                  </td>
                   <td className="px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
                     {kat.id}
                   </td>
@@ -415,7 +748,12 @@ export default function AdminProductsPage() {
                   <td className="px-4 py-3">
                     <ImageThumb src={pkg.imageUrl} alt={pkg.name} />
                   </td>
-                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">{pkg.name}</td>
+                  <td className="px-4 py-3">
+                    <div className="font-semibold text-[var(--ink)]">{pkg.name}</div>
+                    <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
+                      Terjual: {pkg.totalSold || 0}
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">
                     {pkg.style} • {pkg.wrapName} • Size {pkg.sizeTier} •{' '}
                     {(pkg.jenisBunga || []).join(', ')}
@@ -424,10 +762,25 @@ export default function AdminProductsPage() {
                     {formatRupiah(pkg.price)}
                   </td>
                   <td className="px-4 py-3">
-                    <StatusButton
-                      active={pkg.isAvailable !== false}
-                      onClick={() => togglePackageAvailable(pkg.id)}
-                    />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusButton
+                        active={pkg.isAvailable !== false}
+                        onClick={() => togglePackageAvailable(pkg.id)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => togglePackageFavorite(pkg.id)}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                          pkg.isFavorite
+                            ? 'bg-amber-400/25 text-amber-800 [[data-theme=dark]_&]:text-amber-300'
+                            : 'border border-[var(--line)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        }`}
+                        title="Atur label Favorit di katalog"
+                      >
+                        <Star size={12} className={pkg.isFavorite ? 'fill-current' : ''} />
+                        {pkg.isFavorite ? 'Favorit' : 'Biasa'}
+                      </button>
+                    </div>
                   </td>
                   <td className="px-4 py-3">{renderActions(pkg)}</td>
                 </tr>
@@ -453,15 +806,35 @@ export default function AdminProductsPage() {
                   <td className="px-4 py-3">
                     <ImageThumb src={m.imageUrl} alt={m.name} />
                   </td>
-                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">{m.name}</td>
+                  <td className="px-4 py-3">
+                    <div className="font-semibold text-[var(--ink)]">{m.name}</div>
+                    <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
+                      Terjual: {m.totalSold || 0}
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">
                     {m.description || '-'}
                   </td>
                   <td className="px-4 py-3">
-                    <StatusButton
-                      active={m.isAvailable !== false}
-                      onClick={() => toggleModelAvailable(m.id)}
-                    />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusButton
+                        active={m.isAvailable !== false}
+                        onClick={() => toggleModelAvailable(m.id)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => toggleModelFavorite(m.id)}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                          m.isFavorite
+                            ? 'bg-amber-400/25 text-amber-800 [[data-theme=dark]_&]:text-amber-300'
+                            : 'border border-[var(--line)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        }`}
+                        title="Atur label Favorit di katalog"
+                      >
+                        <Star size={12} className={m.isFavorite ? 'fill-current' : ''} />
+                        {m.isFavorite ? 'Favorit' : 'Biasa'}
+                      </button>
+                    </div>
                   </td>
                   <td className="px-4 py-3">{renderActions(m)}</td>
                 </tr>
@@ -575,6 +948,7 @@ export default function AdminProductsPage() {
             </tbody>
           </table>
         )}
+        </div>
         </>
         )}
       </div>
@@ -841,7 +1215,7 @@ export default function AdminProductsPage() {
                 </>
               )}
 
-              {(section === 'katalog' || section === 'paket' || section === 'model' || section === 'wrap' || section === 'bunga') && (
+              {(section === 'paket' || section === 'model' || section === 'wrap' || section === 'bunga') && (
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-[var(--ink-muted)]">
                     Gambar Produk (Rasio 3:4)
@@ -909,6 +1283,19 @@ export default function AdminProductsPage() {
                     }}
                   />
                 </div>
+              )}
+
+              {(section === 'paket' || section === 'model') && (
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--ink)]">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.isFavorite)}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, isFavorite: e.target.checked }))
+                    }
+                  />
+                  Tampilkan label Favorit di katalog customer
+                </label>
               )}
 
               <div className="flex justify-end gap-2 pt-2">

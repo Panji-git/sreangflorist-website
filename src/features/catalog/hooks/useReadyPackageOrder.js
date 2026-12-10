@@ -13,13 +13,18 @@ import {
 } from '../domain/orderPayloadMapper';
 import { buildOrderWhatsAppUrl } from '../services/whatsappService';
 
-export function useReadyPackageOrder() {
+export function useReadyPackageOrder(catalogId = 'buket') {
   const { addOrder, user, packages, promos, storeSettings, isLoadingInitial, showToast } = useApp();
   const navigate = useNavigate();
 
+  const categoryPackages = useMemo(
+    () => packages.filter((p) => (p.catalogId || 'buket') === catalogId),
+    [packages, catalogId]
+  );
+
   const availablePackages = useMemo(
-    () => packages.filter((p) => p.isAvailable !== false),
-    [packages]
+    () => categoryPackages.filter((p) => p.isAvailable !== false),
+    [categoryPackages]
   );
 
   const [selectedPackageId, setSelectedPackageId] = useState(
@@ -106,6 +111,7 @@ export function useReadyPackageOrder() {
   };
 
   const handleSelectPackage = (pkgId) => {
+    if (!availablePackages.some((p) => p.id === pkgId)) return;
     setSelectedPackageId(pkgId);
     const formEl = document.getElementById('paket-order-form');
     if (formEl) {
@@ -118,7 +124,10 @@ export function useReadyPackageOrder() {
     setFormError('');
 
     if (!user) {
-      navigate('/login');
+      const warmMsg =
+        'Halo! Silakan masuk ke akun Anda terlebih dahulu untuk melanjutkan pemesanan bunga ya.';
+      showToast(warmMsg, 'info');
+      navigate('/login', { state: { authNotice: warmMsg } });
       return;
     }
 
@@ -133,7 +142,7 @@ export function useReadyPackageOrder() {
 
     const mapped = resolvePackageMapping(selectedPackage);
     const payload = buildUniformOrderPayload({
-      customerName: user?.username || 'Pelanggan Sreang',
+      customerName: user?.fullName || user?.username || 'Pelanggan Sreang',
       customerPhone: user?.phone || '081234567890',
       style: mapped.style,
       modelId: mapped.modelId,
@@ -188,6 +197,7 @@ export function useReadyPackageOrder() {
   };
 
   return {
+    packages: categoryPackages,
     availablePackages,
     isLoadingInitial,
     selectedPackage,

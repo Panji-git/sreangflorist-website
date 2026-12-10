@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
+import OtpInput from '../components/OtpInput';
 import { useApp } from '../context/useApp';
 import { verifyOtpAndResetPassword } from '../services/supabaseDataService';
 
@@ -95,32 +96,31 @@ export default function ResetPasswordPage() {
             >
               Alamat Email
             </label>
-            <input
-              id="reset-email"
-              type="email"
-              className={inputClass}
-              placeholder="nadia@example.com"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
+            <div className="relative">
+              <Mail
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+              />
+              <input
+                id="reset-email"
+                type="email"
+                className={`${inputClass} pl-10`}
+                placeholder="nama@email.com"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+              />
+            </div>
           </div>
 
           <div>
-            <label
-              htmlFor="reset-otp"
-              className="mb-1.5 block text-xs font-medium text-white/90"
-            >
+            <span className="mb-1.5 block text-xs font-medium text-white/90">
               Kode OTP (6 Digit dari Email)
-            </label>
-            <input
-              id="reset-otp"
-              type="text"
-              inputMode="numeric"
-              maxLength={8}
-              className={`${inputClass} tracking-widest`}
-              placeholder="123456"
+            </span>
+            <OtpInput
               value={otp}
-              onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+              onChange={setOtp}
+              length={6}
+              disabled={isSubmitting}
             />
           </div>
 
@@ -132,11 +132,15 @@ export default function ResetPasswordPage() {
               Password Baru
             </label>
             <div className="relative">
+              <Lock
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+              />
               <input
                 id="reset-pass"
                 type={showPassword ? 'text' : 'password'}
-                className={`${inputClass} pr-10`}
-                placeholder="Minimal 8 karakter"
+                className={`${inputClass} pl-10 pr-10`}
+                placeholder="Masukkan password baru (min. 8 karakter)"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
               />
@@ -158,14 +162,20 @@ export default function ResetPasswordPage() {
             >
               Konfirmasi Password Baru
             </label>
-            <input
-              id="reset-confirm"
-              type={showPassword ? 'text' : 'password'}
-              className={inputClass}
-              placeholder="Ulangi password baru"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-            />
+            <div className="relative">
+              <ShieldCheck
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+              />
+              <input
+                id="reset-confirm"
+                type={showPassword ? 'text' : 'password'}
+                className={`${inputClass} pl-10`}
+                placeholder="Ulangi password baru Anda"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+              />
+            </div>
           </div>
 
           <button

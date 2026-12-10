@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { AtSign, Eye, EyeOff, Loader2, Lock, Mail, Phone, ShieldCheck, User } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useApp } from '../context/useApp';
 
@@ -11,11 +11,14 @@ export default function RegisterPage() {
   const { register } = useApp();
   const navigate = useNavigate();
 
+  const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -23,18 +26,26 @@ export default function RegisterPage() {
     e.preventDefault();
     setError('');
 
-    if (!username.trim() || !phone.trim() || !email.trim() || !password) {
+    if (!fullName.trim() || !username.trim() || !phone.trim() || !email.trim() || !password || !confirmPassword) {
       setError('Semua kolom wajib diisi.');
+      return;
+    }
+    if (/\s/.test(username.trim())) {
+      setError('Username tidak boleh mengandung spasi.');
       return;
     }
     if (password.length < 8) {
       setError('Password minimal 8 karakter.');
       return;
     }
+    if (password !== confirmPassword) {
+      setError('Konfirmasi password tidak cocok dengan password.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      const res = await register({ username, phone, email, password });
+      const res = await register({ fullName, username, phone, email, password });
       if (!res.ok) {
         setError(res.message || 'Pendaftaran gagal.');
         return;
@@ -59,19 +70,48 @@ export default function RegisterPage() {
 
         <div>
           <label
+            htmlFor="reg-fullname"
+            className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
+          >
+            NAMA LENGKAP <span className="text-rose-400">*</span>
+          </label>
+          <div className="relative">
+            <User
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
+            <input
+              id="reg-fullname"
+              type="text"
+              className={`${inputClass} pl-10`}
+              placeholder="Masukkan nama lengkap Anda"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+          </div>
+        </div>
+
+        <div>
+          <label
             htmlFor="reg-username"
             className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
           >
-            USERNAME / NAMA LENGKAP
+            USERNAME <span className="text-rose-400">*</span>
           </label>
-          <input
-            id="reg-username"
-            type="text"
-            className={inputClass}
-            placeholder="cth. Nadia Saraswati"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
+          <div className="relative">
+            <AtSign
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
+            <input
+              id="reg-username"
+              type="text"
+              className={`${inputClass} pl-10`}
+              placeholder="username_anda"
+              value={username}
+              onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))}
+            />
+          </div>
         </div>
 
         <div>
@@ -79,20 +119,26 @@ export default function RegisterPage() {
             htmlFor="reg-phone"
             className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
           >
-            NO. HP / WHATSAPP
+            NO. HP / WHATSAPP <span className="text-rose-400">*</span>
           </label>
           <div className="flex gap-2">
             <span className="inline-flex items-center justify-center rounded-xl bg-white px-3 text-sm font-semibold text-sreang-ink">
               +62
             </span>
-            <input
-              id="reg-phone"
-              type="tel"
-              className={inputClass}
-              placeholder="812 3456 7890"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
+            <div className="relative flex-1">
+              <Phone
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+              />
+              <input
+                id="reg-phone"
+                type="tel"
+                className={`${inputClass} pl-10`}
+                placeholder="812 3456 7890"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
           </div>
         </div>
 
@@ -101,16 +147,22 @@ export default function RegisterPage() {
             htmlFor="reg-email"
             className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
           >
-            ALAMAT EMAIL
+            ALAMAT EMAIL <span className="text-rose-400">*</span>
           </label>
-          <input
-            id="reg-email"
-            type="email"
-            className={inputClass}
-            placeholder="nadia@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <div className="relative">
+            <Mail
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
+            <input
+              id="reg-email"
+              type="email"
+              className={`${inputClass} pl-10`}
+              placeholder="nama@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
         </div>
 
         <div>
@@ -119,16 +171,20 @@ export default function RegisterPage() {
               htmlFor="reg-password"
               className="text-[11px] font-semibold tracking-wider text-white/90"
             >
-              PASSWORD
+              PASSWORD <span className="text-rose-400">*</span>
             </label>
             <span className="text-[11px] text-white/70">Min. 8 karakter</span>
           </div>
           <div className="relative">
+            <Lock
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
             <input
               id="reg-password"
               type={showPassword ? 'text' : 'password'}
-              className={`${inputClass} pr-10`}
-              placeholder="Minimal 8 karakter"
+              className={`${inputClass} pl-10 pr-10`}
+              placeholder="Masukkan password (min. 8 karakter)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -139,6 +195,37 @@ export default function RegisterPage() {
               className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-sreang-muted hover:text-sreang-ink"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="reg-confirm-password"
+            className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
+          >
+            KONFIRMASI PASSWORD <span className="text-rose-400">*</span>
+          </label>
+          <div className="relative">
+            <ShieldCheck
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
+            <input
+              id="reg-confirm-password"
+              type={showConfirmPassword ? 'text' : 'password'}
+              className={`${inputClass} pl-10 pr-10`}
+              placeholder="Ulangi password Anda"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+              aria-label="Tampilkan konfirmasi password"
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-sreang-muted hover:text-sreang-ink"
+            >
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>
