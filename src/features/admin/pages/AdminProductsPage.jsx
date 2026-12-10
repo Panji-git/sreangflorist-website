@@ -348,10 +348,10 @@ export default function AdminProductsPage() {
               {[1, 2, 3, 4].map((n) => (
                 <tr key={n} className="animate-pulse border-t border-[var(--line)]">
                   <td className="px-4 py-3">
-                    {section !== 'ukuran' ? (
+                    {section !== 'ukuran' && section !== 'katalog' ? (
                       <div className="aspect-[3/4] w-14 rounded-lg bg-[var(--page)]" />
                     ) : (
-                      <div className="h-5 w-8 rounded bg-[var(--line)]" />
+                      <div className="h-5 w-12 rounded bg-[var(--line)]" />
                     )}
                   </td>
                   <td className="px-4 py-3">
@@ -377,10 +377,9 @@ export default function AdminProductsPage() {
         ) : (
         <>
         {section === 'katalog' && (
-          <table className="w-full min-w-[780px] border-collapse text-left">
+          <table className="w-full min-w-[720px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                <th className="px-4 py-3">Foto</th>
                 <th className="px-4 py-3">ID / Slug</th>
                 <th className="px-4 py-3">Nama Kategori</th>
                 <th className="px-4 py-3">Mode Tersedia</th>
@@ -392,9 +391,6 @@ export default function AdminProductsPage() {
             <tbody>
               {katalog.map((kat) => (
                 <tr key={kat.id} className="border-t border-[var(--line)] text-sm">
-                  <td className="px-4 py-3">
-                    <ImageThumb src={kat.imageUrl} alt={kat.name} />
-                  </td>
                   <td className="px-4 py-3 font-mono text-xs text-[var(--ink-muted)]">
                     {kat.id}
                   </td>
@@ -912,7 +908,7 @@ export default function AdminProductsPage() {
                 </>
               )}
 
-              {(section === 'katalog' || section === 'paket' || section === 'model' || section === 'wrap' || section === 'bunga') && (
+              {(section === 'paket' || section === 'model' || section === 'wrap' || section === 'bunga') && (
                 <div>
                   <label className="mb-1.5 block text-xs font-semibold text-[var(--ink-muted)]">
                     Gambar Produk (Rasio 3:4)
