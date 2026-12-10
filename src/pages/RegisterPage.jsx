@@ -73,7 +73,7 @@ export default function RegisterPage() {
             htmlFor="reg-fullname"
             className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
           >
-            NAMA LENGKAP
+            NAMA LENGKAP <span className="text-rose-400">*</span>
           </label>
           <div className="relative">
             <User
@@ -96,7 +96,7 @@ export default function RegisterPage() {
             htmlFor="reg-username"
             className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
           >
-            USERNAME
+            USERNAME <span className="text-rose-400">*</span>
           </label>
           <div className="relative">
             <AtSign
@@ -119,7 +119,7 @@ export default function RegisterPage() {
             htmlFor="reg-phone"
             className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
           >
-            NO. HP / WHATSAPP
+            NO. HP / WHATSAPP <span className="text-rose-400">*</span>
           </label>
           <div className="flex gap-2">
             <span className="inline-flex items-center justify-center rounded-xl bg-white px-3 text-sm font-semibold text-sreang-ink">
@@ -147,7 +147,7 @@ export default function RegisterPage() {
             htmlFor="reg-email"
             className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
           >
-            ALAMAT EMAIL
+            ALAMAT EMAIL <span className="text-rose-400">*</span>
           </label>
           <div className="relative">
             <Mail
@@ -171,7 +171,7 @@ export default function RegisterPage() {
               htmlFor="reg-password"
               className="text-[11px] font-semibold tracking-wider text-white/90"
             >
-              PASSWORD
+              PASSWORD <span className="text-rose-400">*</span>
             </label>
             <span className="text-[11px] text-white/70">Min. 8 karakter</span>
           </div>
@@ -204,7 +204,7 @@ export default function RegisterPage() {
             htmlFor="reg-confirm-password"
             className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
           >
-            KONFIRMASI PASSWORD
+            KONFIRMASI PASSWORD <span className="text-rose-400">*</span>
           </label>
           <div className="relative">
             <ShieldCheck
