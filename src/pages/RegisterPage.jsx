@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { AtSign, Eye, EyeOff, Loader2, Lock, Mail, Phone, ShieldCheck, User } from 'lucide-react';
 import AuthLayout from '../components/AuthLayout';
 import { useApp } from '../context/useApp';
 
@@ -75,14 +75,20 @@ export default function RegisterPage() {
           >
             NAMA LENGKAP
           </label>
-          <input
-            id="reg-fullname"
-            type="text"
-            className={inputClass}
-            placeholder="cth. Nadia Saraswati"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-          />
+          <div className="relative">
+            <User
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
+            <input
+              id="reg-fullname"
+              type="text"
+              className={`${inputClass} pl-10`}
+              placeholder="Masukkan nama lengkap Anda"
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+            />
+          </div>
         </div>
 
         <div>
@@ -92,14 +98,20 @@ export default function RegisterPage() {
           >
             USERNAME
           </label>
-          <input
-            id="reg-username"
-            type="text"
-            className={inputClass}
-            placeholder="cth. nadia.saraswati"
-            value={username}
-            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))}
-          />
+          <div className="relative">
+            <AtSign
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
+            <input
+              id="reg-username"
+              type="text"
+              className={`${inputClass} pl-10`}
+              placeholder="username_anda"
+              value={username}
+              onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))}
+            />
+          </div>
         </div>
 
         <div>
@@ -113,14 +125,20 @@ export default function RegisterPage() {
             <span className="inline-flex items-center justify-center rounded-xl bg-white px-3 text-sm font-semibold text-sreang-ink">
               +62
             </span>
-            <input
-              id="reg-phone"
-              type="tel"
-              className={inputClass}
-              placeholder="812 3456 7890"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
+            <div className="relative flex-1">
+              <Phone
+                size={16}
+                className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+              />
+              <input
+                id="reg-phone"
+                type="tel"
+                className={`${inputClass} pl-10`}
+                placeholder="812 3456 7890"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+            </div>
           </div>
         </div>
 
@@ -131,14 +149,20 @@ export default function RegisterPage() {
           >
             ALAMAT EMAIL
           </label>
-          <input
-            id="reg-email"
-            type="email"
-            className={inputClass}
-            placeholder="nadia@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+          <div className="relative">
+            <Mail
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
+            <input
+              id="reg-email"
+              type="email"
+              className={`${inputClass} pl-10`}
+              placeholder="nama@email.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </div>
         </div>
 
         <div>
@@ -152,11 +176,15 @@ export default function RegisterPage() {
             <span className="text-[11px] text-white/70">Min. 8 karakter</span>
           </div>
           <div className="relative">
+            <Lock
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
             <input
               id="reg-password"
               type={showPassword ? 'text' : 'password'}
-              className={`${inputClass} pr-10`}
-              placeholder="Minimal 8 karakter"
+              className={`${inputClass} pl-10 pr-10`}
+              placeholder="Masukkan password (min. 8 karakter)"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -179,10 +207,14 @@ export default function RegisterPage() {
             KONFIRMASI PASSWORD
           </label>
           <div className="relative">
+            <ShieldCheck
+              size={16}
+              className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sreang-muted"
+            />
             <input
               id="reg-confirm-password"
               type={showConfirmPassword ? 'text' : 'password'}
-              className={`${inputClass} pr-10`}
+              className={`${inputClass} pl-10 pr-10`}
               placeholder="Ulangi password Anda"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
