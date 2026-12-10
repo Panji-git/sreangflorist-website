@@ -45,7 +45,7 @@ export default function ReadyPackageSection({
         </h3>
         <p className="mt-1.5 text-sm text-sreang-muted">
           {!isCategoryActive
-            ? `Kategori ${catalogName} saat ini sedang tidak aktif.`
+            ? `Kategori ${catalogName} saat ini sedang tidak tersedia.`
             : `Belum ada produk yang tersedia untuk kategori ${catalogName} saat ini.`}
         </p>
         {onSelectCustomTab && (

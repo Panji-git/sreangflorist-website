@@ -27,20 +27,31 @@ export default function CatalogPage() {
             {(order.katalog.length > 0
               ? order.katalog
               : [{ id: 'buket', name: 'Buket Bunga', isActive: true }]
-            ).map((kat) => (
-              <button
-                key={kat.id}
-                type="button"
-                onClick={() => order.setActiveTab(kat.id)}
-                className={`min-w-40 cursor-pointer rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
-                  order.activeTab === kat.id
-                    ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
-                    : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
-                }`}
-              >
-                {kat.name}
-              </button>
-            ))}
+            ).map((kat) => {
+              const isInactive = kat.isActive === false;
+              const isActiveTab = order.activeTab === kat.id;
+              return (
+                <button
+                  key={kat.id}
+                  type="button"
+                  onClick={() => order.setActiveTab(kat.id)}
+                  className={`inline-flex min-w-40 cursor-pointer items-center justify-center gap-2 rounded-full border-2 px-6 py-2.5 text-sm font-semibold transition ${
+                    isActiveTab
+                      ? 'border-sreang-green bg-sreang-green text-white shadow-sm'
+                      : isInactive
+                        ? 'border-sreang-green/40 text-sreang-muted hover:border-sreang-green hover:text-sreang-green'
+                        : 'border-sreang-green text-sreang-green hover:bg-sreang-green hover:text-white'
+                  }`}
+                >
+                  <span>{kat.name}</span>
+                  {isInactive && (
+                    <span className="rounded-full bg-rose-600/15 px-2 py-0.5 text-[10px] font-bold text-rose-600 [[data-theme=dark]_&]:text-rose-300">
+                      Tidak Tersedia
+                    </span>
+                  )}
+                </button>
+              );
+            })}
             <button
               type="button"
               onClick={() => order.setActiveTab('kustom')}
