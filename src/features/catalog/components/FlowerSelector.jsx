@@ -37,11 +37,11 @@ export default function FlowerSelector({
           ? [1, 2, 3, 4].map((n) => (
               <div
                 key={n}
-                className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-3.5"
+                className="flex animate-pulse flex-col items-center rounded-2xl border border-sreang-yellow/40 bg-white p-3.5"
               >
                 <div className="mb-2.5 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
-                <div className="mx-auto mb-1.5 h-3.5 w-3/4 rounded bg-slate-200" />
-                <div className="mx-auto h-3 w-1/2 rounded bg-slate-200" />
+                <div className="h-5 w-3/4 rounded bg-slate-200" />
+                <div className="mt-1 h-4 w-1/2 rounded bg-slate-200" />
               </div>
             ))
           : flowers.map((flower) => {

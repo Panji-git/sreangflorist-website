@@ -9,16 +9,20 @@ export default function ReadyPackageSection() {
 
   if (pkg.isLoadingInitial) {
     return (
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-        {[1, 2, 3, 4].map((n) => (
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {[1, 2, 3].map((n) => (
           <div
             key={n}
-            className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-5"
+            className="flex animate-pulse flex-col items-center rounded-2xl border border-sreang-yellow/40 bg-white p-5 text-center"
           >
             <div className="mb-3.5 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
-            <div className="mx-auto mb-2 h-4 w-3/4 rounded bg-slate-200" />
-            <div className="mx-auto mb-3 h-3 w-1/2 rounded bg-slate-200" />
-            <div className="mx-auto h-5 w-1/3 rounded bg-slate-200" />
+            <div className="mb-1 h-7 w-3/4 rounded bg-slate-200" />
+            <div className="mb-1.5 h-3.5 w-full rounded bg-slate-200" />
+            <div className="mb-3 h-3.5 w-4/5 rounded bg-slate-200" />
+            <div className="flex w-full items-center justify-between border-t border-dashed border-slate-200 pt-2.5">
+              <div className="h-4 w-24 rounded bg-slate-200" />
+              <div className="h-6 w-20 rounded bg-slate-200" />
+            </div>
           </div>
         ))}
       </div>

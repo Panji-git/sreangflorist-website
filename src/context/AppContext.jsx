@@ -1,10 +1,7 @@
 import { useState, useMemo, useEffect, useCallback } from 'react';
 import { AppContext } from './useApp';
-import {
-  ADMIN_WHATSAPP,
-  ACTIVE_ORDER_STATUSES,
-  STORE_INFO,
-} from '../data/mockData';
+import { ACTIVE_ORDER_STATUSES } from '../shared/constants/orderConstants';
+import { ADMIN_WHATSAPP, STORE_INFO } from '../shared/constants/storeConstants';
 import { runCircularThemeTransition } from '../shared/utils/themeTransition';
 import {
   createOrderInSupabase,

@@ -2,11 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ChevronDown, Download, FileSpreadsheet, RotateCcw } from 'lucide-react';
 import { useApp } from '../context/useApp';
-import {
-  HISTORY_ORDER_STATUSES,
-  formatRupiah,
-  formatDateIndo,
-} from '../data/mockData';
+import { HISTORY_ORDER_STATUSES } from '../shared/constants/orderConstants';
+import { formatRupiah, formatDateIndo } from '../shared/utils/formatters';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 import { exportOrdersToCsv, exportOrdersToExcel } from '../features/admin';
 

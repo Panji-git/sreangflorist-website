@@ -69,10 +69,10 @@ export default function CatalogPage() {
                   ? [1, 2].map((n) => (
                       <div
                         key={n}
-                        className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-4"
+                        className="flex animate-pulse flex-col items-center rounded-2xl border border-sreang-yellow/40 bg-white p-4"
                       >
                         <div className="mb-3 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
-                        <div className="mx-auto h-4 w-2/3 rounded bg-slate-200" />
+                        <div className="h-6 w-2/3 rounded bg-slate-200" />
                       </div>
                     ))
                   : order.models.map((model) => {
@@ -136,11 +136,11 @@ export default function CatalogPage() {
                   ? [1, 2, 3, 4].map((n) => (
                       <div
                         key={n}
-                        className="animate-pulse rounded-2xl border border-sreang-yellow/40 bg-white p-4"
+                        className="flex animate-pulse flex-col items-center rounded-2xl border border-sreang-yellow/40 bg-white p-4"
                       >
                         <div className="mb-3 aspect-[3/4] w-full rounded-xl bg-sreang-cream" />
-                        <div className="mx-auto mb-1.5 h-4 w-3/4 rounded bg-slate-200" />
-                        <div className="mx-auto h-3 w-1/2 rounded bg-slate-200" />
+                        <div className="h-6 w-3/4 rounded bg-slate-200" />
+                        <div className="mt-1 h-4 w-1/2 rounded bg-slate-200" />
                       </div>
                     ))
                   : order.wraps.map((wrap) => {
@@ -246,11 +246,12 @@ export default function CatalogPage() {
                     {[1, 2, 3, 4].map((n) => (
                       <div
                         key={n}
-                        className="flex animate-pulse flex-col items-center gap-2 rounded-2xl border border-sreang-yellow/40 bg-white px-3 py-4"
+                        className="flex animate-pulse flex-col items-center gap-1.5 rounded-2xl border border-sreang-yellow/40 bg-white px-3 py-4"
                       >
                         <div className="h-12 w-12 rounded-full bg-slate-200" />
-                        <div className="h-4 w-1/2 rounded bg-slate-200" />
-                        <div className="h-3 w-3/4 rounded bg-slate-200" />
+                        <div className="h-5 w-16 rounded bg-slate-200" />
+                        <div className="h-4 w-24 rounded bg-slate-200" />
+                        <div className="h-4 w-20 rounded bg-slate-200" />
                       </div>
                     ))}
                   </div>

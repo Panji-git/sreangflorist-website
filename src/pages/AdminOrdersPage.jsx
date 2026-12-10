@@ -4,16 +4,14 @@ import { Search, ArrowRight } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
   ACTIVE_ORDER_STATUSES,
-  BOUQUET_MODELS,
   ORDER_STATUSES,
-  formatRupiah,
-  formatDateIndo,
-} from '../data/mockData';
+} from '../shared/constants/orderConstants';
+import { formatRupiah, formatDateIndo } from '../shared/utils/formatters';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 import CustomSelect from '../components/CustomSelect';
 
 export default function AdminOrdersPage() {
-  const { orders, updateOrderStatus } = useApp();
+  const { orders, models, updateOrderStatus } = useApp();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
 
@@ -84,7 +82,7 @@ export default function AdminOrdersPage() {
         </div>
         <div className="admin-card">
           <span>Model buket aktif</span>
-          <strong>{BOUQUET_MODELS.length}</strong>
+          <strong>{models.filter((m) => m.isAvailable !== false).length}</strong>
         </div>
       </div>
 

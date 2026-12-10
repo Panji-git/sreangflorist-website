@@ -328,21 +328,46 @@ export default function AdminProductsPage() {
 
       <div className="admin-panel overflow-x-auto">
         {isLoadingInitial ? (
-          <div className="space-y-3 py-2">
-            {[1, 2, 3, 4].map((n) => (
-              <div
-                key={n}
-                className="flex animate-pulse items-center gap-4 border-b border-[var(--line)] pb-3 last:border-b-0"
-              >
-                <div className="aspect-[3/4] w-12 rounded-lg bg-[var(--page)]" />
-                <div className="flex-1 space-y-2">
-                  <div className="h-4 w-1/3 rounded bg-[var(--line)]" />
-                  <div className="h-3 w-1/2 rounded bg-[var(--line)]" />
-                </div>
-                <div className="h-6 w-20 rounded-full bg-[var(--line)]" />
-              </div>
-            ))}
-          </div>
+          <table className="w-full min-w-[680px] border-collapse text-left">
+            <thead>
+              <tr className="border-b border-[var(--line)]">
+                <th className="px-4 py-3"><div className="h-3.5 w-10 animate-pulse rounded bg-[var(--line)]" /></th>
+                <th className="px-4 py-3"><div className="h-3.5 w-28 animate-pulse rounded bg-[var(--line)]" /></th>
+                <th className="px-4 py-3"><div className="h-3.5 w-24 animate-pulse rounded bg-[var(--line)]" /></th>
+                <th className="px-4 py-3"><div className="h-3.5 w-16 animate-pulse rounded bg-[var(--line)]" /></th>
+                <th className="px-4 py-3 text-right"><div className="ml-auto h-3.5 w-12 animate-pulse rounded bg-[var(--line)]" /></th>
+              </tr>
+            </thead>
+            <tbody>
+              {[1, 2, 3, 4].map((n) => (
+                <tr key={n} className="animate-pulse border-t border-[var(--line)]">
+                  <td className="px-4 py-3">
+                    {section !== 'ukuran' ? (
+                      <div className="aspect-[3/4] w-14 rounded-lg bg-[var(--page)]" />
+                    ) : (
+                      <div className="h-5 w-8 rounded bg-[var(--line)]" />
+                    )}
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="mb-1.5 h-4 w-40 rounded bg-[var(--line)]" />
+                    <div className="h-3 w-56 rounded bg-[var(--line)]" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="h-4 w-24 rounded bg-[var(--line)]" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="h-6 w-20 rounded-full bg-[var(--line)]" />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex justify-end gap-2">
+                      <div className="h-7 w-14 rounded-lg bg-[var(--line)]" />
+                      <div className="h-7 w-14 rounded-lg bg-[var(--line)]" />
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         ) : (
         <>
         {section === 'katalog' && (
