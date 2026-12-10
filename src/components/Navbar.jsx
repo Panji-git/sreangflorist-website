@@ -58,6 +58,9 @@ export default function Navbar() {
           <img
             src={logoImg}
             alt="Sreang Florist"
+            width="176"
+            height="176"
+            decoding="async"
             className="h-44 w-44 max-w-none object-cover"
           />
         </Link>

@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import {
   BrowserRouter,
   Routes,
@@ -11,24 +11,41 @@ import { AppProvider } from './context/AppContext';
 import { useApp } from './context/useApp';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
-import AdminLayout from './components/AdminLayout';
 import ToastContainer from './components/ToastContainer';
 import HomePage from './pages/HomePage';
-import CatalogPage from './pages/CatalogPage';
-import CartPage from './pages/CartPage';
-import LoginPage from './pages/LoginPage';
-import RegisterPage from './pages/RegisterPage';
-import ForgotPasswordPage from './pages/ForgotPasswordPage';
-import ResetPasswordPage from './pages/ResetPasswordPage';
-import AdminOrdersPage from './pages/AdminOrdersPage';
-import AdminHistoryPage from './pages/AdminHistoryPage';
-import {
-  AdminCustomersPage,
-  AdminDashboardPage,
-  AdminProductsPage,
-  AdminPromoPage,
-  AdminSettingsPage,
-} from './pages/AdminSectionPages';
+
+const AdminLayout = lazy(() => import('./components/AdminLayout'));
+const CatalogPage = lazy(() => import('./pages/CatalogPage'));
+const CartPage = lazy(() => import('./pages/CartPage'));
+const LoginPage = lazy(() => import('./pages/LoginPage'));
+const RegisterPage = lazy(() => import('./pages/RegisterPage'));
+const ForgotPasswordPage = lazy(() => import('./pages/ForgotPasswordPage'));
+const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'));
+const AdminOrdersPage = lazy(() => import('./pages/AdminOrdersPage'));
+const AdminHistoryPage = lazy(() => import('./pages/AdminHistoryPage'));
+const AdminCustomersPage = lazy(() =>
+  import('./pages/AdminSectionPages').then((m) => ({ default: m.AdminCustomersPage }))
+);
+const AdminDashboardPage = lazy(() =>
+  import('./pages/AdminSectionPages').then((m) => ({ default: m.AdminDashboardPage }))
+);
+const AdminProductsPage = lazy(() =>
+  import('./pages/AdminSectionPages').then((m) => ({ default: m.AdminProductsPage }))
+);
+const AdminPromoPage = lazy(() =>
+  import('./pages/AdminSectionPages').then((m) => ({ default: m.AdminPromoPage }))
+);
+const AdminSettingsPage = lazy(() =>
+  import('./pages/AdminSectionPages').then((m) => ({ default: m.AdminSettingsPage }))
+);
+
+function RouteFallback() {
+  return (
+    <div className="grid min-h-[40vh] place-items-center text-sm text-sreang-muted">
+      Memuat halaman...
+    </div>
+  );
+}
 
 function PublicLayout() {
   const location = useLocation();
@@ -75,7 +92,8 @@ export default function App() {
       <BrowserRouter>
         <ScrollToTop />
         <ToastContainer />
-        <Routes>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
           <Route element={<PublicLayout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/katalog" element={<CatalogPage />} />
@@ -126,7 +144,8 @@ export default function App() {
           </Route>
 
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </AppProvider>
   );

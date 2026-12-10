@@ -44,17 +44,20 @@ export default function HomePage() {
         id="beranda"
         className="relative overflow-hidden px-5 pb-32 pt-24 text-center sm:pb-36 sm:pt-28"
       >
-        <div
+        <img
+          src={heroBg}
+          alt=""
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-center will-change-transform"
+          fetchPriority="high"
+          decoding="async"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover will-change-transform"
           style={{
-            backgroundImage: `url(${heroBg})`,
             transform: `translate3d(0, ${scrollY * 0.35}px, 0) scale(1.1)`,
           }}
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-sreang-cream/85 via-sreang-cream/45 to-transparent"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-sreang-cream/92 via-sreang-cream/75 to-sreang-cream/40"
         />
         <div
           aria-hidden="true"
@@ -72,7 +75,7 @@ export default function HomePage() {
             Sampaikan <em className="text-sreang-green">Rasa</em> Terdalam Lewat{' '}
             <em className="text-sreang-green">Rangkaian</em> Bunga Terbaik
           </h1>
-          <p className="mx-auto mb-7 max-w-2xl text-sm leading-relaxed text-sreang-muted sm:text-base">
+          <p className="mx-auto mb-7 max-w-2xl text-sm leading-relaxed text-[#2B3932] [[data-theme=dark]_&]:text-sreang-ink sm:text-base">
             Kami percaya setiap bunga memiliki bahasanya sendiri. Dirangkai khusus
             dengan sentuhan artistik untuk mewakili ucapan, cinta, dan perhatian
             tulusmu kepada orang-orang tersayang.
