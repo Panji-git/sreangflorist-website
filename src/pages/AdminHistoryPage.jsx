@@ -36,6 +36,7 @@ export default function AdminHistoryPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState(null);
   const [deletingOrder, setDeletingOrder] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState(INITIAL_ORDER_FORM);
   const exportMenuRef = useRef(null);
@@ -159,12 +160,17 @@ export default function AdminHistoryPage() {
   };
 
   const handleConfirmDelete = async () => {
-    if (!deletingOrder) return;
-    const ok = await deleteOrder(deletingOrder.id);
-    if (ok) {
-      showToast(`Laporan ${deletingOrder.id} berhasil dihapus.`, 'success');
+    if (!deletingOrder || isDeleting) return;
+    setIsDeleting(true);
+    try {
+      const ok = await deleteOrder(deletingOrder.id);
+      if (ok) {
+        showToast(`Laporan ${deletingOrder.id} berhasil dihapus.`, 'success');
+      }
+    } finally {
+      setIsDeleting(false);
+      setDeletingOrder(null);
     }
-    setDeletingOrder(null);
   };
 
   const inputCls =
@@ -557,9 +563,13 @@ export default function AdminHistoryPage() {
         title="Hapus Laporan Pesanan?"
         message={`Laporan "${deletingOrder?.id || ''}" atas nama ${deletingOrder?.customerName || ''} akan dihapus permanen dari database.`}
         confirmLabel="Hapus"
+        loadingLabel="Menghapus..."
+        isLoading={isDeleting}
         danger
         onConfirm={handleConfirmDelete}
-        onCancel={() => setDeletingOrder(null)}
+        onCancel={() => {
+          if (!isDeleting) setDeletingOrder(null);
+        }}
       />
     </section>
   );
