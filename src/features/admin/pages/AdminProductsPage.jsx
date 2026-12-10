@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Edit2, Plus, Trash2, Upload, X } from 'lucide-react';
+import { Edit2, Plus, Star, Trash2, Upload, X } from 'lucide-react';
 import { useApp } from '../../../context/useApp';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import { uploadProductImageToSupabase } from '../../../services/supabaseDataService';
@@ -37,6 +37,7 @@ const INITIAL_FORMS = {
     description: '',
     imageUrl: '',
     isAvailable: true,
+    isFavorite: false,
   },
   model: {
     name: '',
@@ -44,6 +45,7 @@ const INITIAL_FORMS = {
     description: '',
     imageUrl: '',
     isAvailable: true,
+    isFavorite: false,
   },
   wrap: {
     name: '',
@@ -120,10 +122,12 @@ export default function AdminProductsPage() {
     updatePackage,
     deletePackage,
     togglePackageAvailable,
+    togglePackageFavorite,
     addModel,
     updateModel,
     deleteModel,
     toggleModelAvailable,
+    toggleModelFavorite,
     addWrap,
     updateWrap,
     deleteWrap,
@@ -190,6 +194,7 @@ export default function AdminProductsPage() {
         description: item.description || '',
         imageUrl: item.imageUrl || '',
         isAvailable: item.isAvailable !== false,
+        isFavorite: Boolean(item.isFavorite),
       });
     } else if (section === 'model') {
       setForm({
@@ -198,6 +203,7 @@ export default function AdminProductsPage() {
         description: item.description || '',
         imageUrl: item.imageUrl || '',
         isAvailable: item.isAvailable !== false,
+        isFavorite: Boolean(item.isFavorite),
       });
     } else if (section === 'wrap') {
       setForm({
@@ -440,7 +446,12 @@ export default function AdminProductsPage() {
                   <td className="px-4 py-3">
                     <ImageThumb src={pkg.imageUrl} alt={pkg.name} />
                   </td>
-                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">{pkg.name}</td>
+                  <td className="px-4 py-3">
+                    <div className="font-semibold text-[var(--ink)]">{pkg.name}</div>
+                    <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
+                      Terjual: {pkg.totalSold || 0}
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">
                     {pkg.style} • {pkg.wrapName} • Size {pkg.sizeTier} •{' '}
                     {(pkg.jenisBunga || []).join(', ')}
@@ -449,10 +460,25 @@ export default function AdminProductsPage() {
                     {formatRupiah(pkg.price)}
                   </td>
                   <td className="px-4 py-3">
-                    <StatusButton
-                      active={pkg.isAvailable !== false}
-                      onClick={() => togglePackageAvailable(pkg.id)}
-                    />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusButton
+                        active={pkg.isAvailable !== false}
+                        onClick={() => togglePackageAvailable(pkg.id)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => togglePackageFavorite(pkg.id)}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                          pkg.isFavorite
+                            ? 'bg-amber-400/25 text-amber-800 [[data-theme=dark]_&]:text-amber-300'
+                            : 'border border-[var(--line)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        }`}
+                        title="Atur label Favorit di katalog"
+                      >
+                        <Star size={12} className={pkg.isFavorite ? 'fill-current' : ''} />
+                        {pkg.isFavorite ? 'Favorit' : 'Biasa'}
+                      </button>
+                    </div>
                   </td>
                   <td className="px-4 py-3">{renderActions(pkg)}</td>
                 </tr>
@@ -478,15 +504,35 @@ export default function AdminProductsPage() {
                   <td className="px-4 py-3">
                     <ImageThumb src={m.imageUrl} alt={m.name} />
                   </td>
-                  <td className="px-4 py-3 font-semibold text-[var(--ink)]">{m.name}</td>
+                  <td className="px-4 py-3">
+                    <div className="font-semibold text-[var(--ink)]">{m.name}</div>
+                    <div className="mt-0.5 text-[11px] text-[var(--ink-muted)]">
+                      Terjual: {m.totalSold || 0}
+                    </div>
+                  </td>
                   <td className="px-4 py-3 text-xs text-[var(--ink-muted)]">
                     {m.description || '-'}
                   </td>
                   <td className="px-4 py-3">
-                    <StatusButton
-                      active={m.isAvailable !== false}
-                      onClick={() => toggleModelAvailable(m.id)}
-                    />
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusButton
+                        active={m.isAvailable !== false}
+                        onClick={() => toggleModelAvailable(m.id)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => toggleModelFavorite(m.id)}
+                        className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                          m.isFavorite
+                            ? 'bg-amber-400/25 text-amber-800 [[data-theme=dark]_&]:text-amber-300'
+                            : 'border border-[var(--line)] text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                        }`}
+                        title="Atur label Favorit di katalog"
+                      >
+                        <Star size={12} className={m.isFavorite ? 'fill-current' : ''} />
+                        {m.isFavorite ? 'Favorit' : 'Biasa'}
+                      </button>
+                    </div>
                   </td>
                   <td className="px-4 py-3">{renderActions(m)}</td>
                 </tr>
@@ -934,6 +980,19 @@ export default function AdminProductsPage() {
                     }}
                   />
                 </div>
+              )}
+
+              {(section === 'paket' || section === 'model') && (
+                <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--ink)]">
+                  <input
+                    type="checkbox"
+                    checked={Boolean(form.isFavorite)}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, isFavorite: e.target.checked }))
+                    }
+                  />
+                  Tampilkan label Favorit di katalog customer
+                </label>
               )}
 
               <div className="flex justify-end gap-2 pt-2">

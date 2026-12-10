@@ -128,6 +128,11 @@ export default function CatalogPage() {
                         ) : (
                           <ImageIcon size={32} className="text-sreang-muted/40" />
                         )}
+                        {model.isFavorite && !isOutOfStock && (
+                          <span className="absolute right-2.5 top-2.5 rounded-full bg-sreang-yellow px-2.5 py-0.5 text-[11px] font-bold text-sreang-ink">
+                            Favorit
+                          </span>
+                        )}
                         {isOutOfStock ? (
                           <span className="absolute left-2.5 top-2.5 inline-flex items-center rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
                             Habis

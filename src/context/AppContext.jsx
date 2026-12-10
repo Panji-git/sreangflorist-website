@@ -333,6 +333,7 @@ export function AppProvider({ children }) {
       description: input.description?.trim() || '',
       image_url: input.imageUrl?.trim() || '',
       is_available: input.isAvailable ?? true,
+      is_favorite: Boolean(input.isFavorite),
     };
     const row = await insertTableRowInSupabase('ready_packages', payload);
     const mapped = mapPackageRow(row || payload);
@@ -355,6 +356,7 @@ export function AppProvider({ children }) {
     if (updates.description !== undefined) payload.description = updates.description;
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
+    if (updates.isFavorite !== undefined) payload.is_favorite = Boolean(updates.isFavorite);
     const ok = await updateTableRowInSupabase('ready_packages', pkgId, payload);
     if (!ok && previous) {
       setPackages((prev) => prev.map((p) => (p.id === pkgId ? previous : p)));
@@ -365,6 +367,12 @@ export function AppProvider({ children }) {
   const deletePackage = async (pkgId) => {
     setPackages((prev) => prev.filter((p) => p.id !== pkgId));
     await deleteTableRowInSupabase('ready_packages', pkgId);
+  };
+
+  const togglePackageFavorite = async (pkgId) => {
+    const target = packages.find((p) => p.id === pkgId);
+    const nextVal = !(target?.isFavorite);
+    await updatePackage(pkgId, { isFavorite: nextVal });
   };
 
   const addModel = async (input) => {
@@ -379,6 +387,7 @@ export function AppProvider({ children }) {
       description: input.description?.trim() || '',
       image_url: input.imageUrl?.trim() || '',
       is_available: input.isAvailable ?? true,
+      is_favorite: Boolean(input.isFavorite),
     };
     const row = await insertTableRowInSupabase('bouquet_models', payload);
     const mapped = mapModelRow(row || payload);
@@ -397,11 +406,18 @@ export function AppProvider({ children }) {
     if (updates.description !== undefined) payload.description = updates.description;
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
+    if (updates.isFavorite !== undefined) payload.is_favorite = Boolean(updates.isFavorite);
     const ok = await updateTableRowInSupabase('bouquet_models', modelId, payload);
     if (!ok && previous) {
       setModels((prev) => prev.map((m) => (m.id === modelId ? previous : m)));
       showToast('Gagal menyimpan perubahan model ke database. Cek RLS Supabase.', 'error');
     }
+  };
+
+  const toggleModelFavorite = async (modelId) => {
+    const target = models.find((m) => m.id === modelId);
+    const nextVal = !(target?.isFavorite);
+    await updateModel(modelId, { isFavorite: nextVal });
   };
 
   const deleteModel = async (modelId) => {
@@ -807,6 +823,7 @@ export function AppProvider({ children }) {
     updateModelImage,
     updateModelPrice,
     toggleModelAvailable,
+    toggleModelFavorite,
     addModel,
     updateModel,
     deleteModel,
@@ -819,6 +836,7 @@ export function AppProvider({ children }) {
     updatePackageImage,
     updatePackagePrice,
     togglePackageAvailable,
+    togglePackageFavorite,
     addPackage,
     updatePackage,
     deletePackage,

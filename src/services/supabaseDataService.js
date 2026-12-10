@@ -22,6 +22,7 @@ export function mapModelRow(row) {
     description: row.description || '',
     imageUrl: row.image_url || '',
     popular: Boolean(row.is_popular),
+    isFavorite: Boolean(row.is_favorite),
     totalSold: Number(row.total_terjual) || 0,
     isAvailable: row.is_available !== false,
   };
@@ -73,6 +74,7 @@ export function mapPackageRow(row) {
     description: row.description || '',
     imageUrl: row.image_url || '',
     popular: Boolean(row.is_popular),
+    isFavorite: Boolean(row.is_favorite),
     totalSold: Number(row.total_terjual) || 0,
     isAvailable: row.is_available !== false,
   };
@@ -171,17 +173,29 @@ export async function fetchAllInitialData() {
       .order('created_at', { ascending: false }),
   ]);
 
-  const rawModels =
-    !modelsRpc.error && Array.isArray(modelsRpc.data) && modelsRpc.data.length > 0
-      ? modelsRpc.data
-      : modelsFallback.data || [];
+  const modelSalesMap = new Map(
+    (!modelsRpc.error && Array.isArray(modelsRpc.data) ? modelsRpc.data : []).map((r) => [
+      r.id,
+      r,
+    ])
+  );
+  const rawModels = (modelsFallback.data || []).map((row) => ({
+    ...row,
+    ...(modelSalesMap.get(row.id) || {}),
+    is_favorite: row.is_favorite,
+  }));
 
-  const rawPackages =
-    !packagesRpc.error &&
-      Array.isArray(packagesRpc.data) &&
-      packagesRpc.data.length > 0
-      ? packagesRpc.data
-      : packagesFallback.data || [];
+  const pkgSalesMap = new Map(
+    (!packagesRpc.error && Array.isArray(packagesRpc.data) ? packagesRpc.data : []).map((r) => [
+      r.id,
+      r,
+    ])
+  );
+  const rawPackages = (packagesFallback.data || []).map((row) => ({
+    ...row,
+    ...(pkgSalesMap.get(row.id) || {}),
+    is_favorite: row.is_favorite,
+  }));
 
   return {
     katalog: (katalogRes.data || []).map(mapKatalogRow),
