@@ -11,11 +11,14 @@ export default function RegisterPage() {
   const { register } = useApp();
   const navigate = useNavigate();
 
+  const [fullName, setFullName] = useState('');
   const [username, setUsername] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -23,18 +26,26 @@ export default function RegisterPage() {
     e.preventDefault();
     setError('');
 
-    if (!username.trim() || !phone.trim() || !email.trim() || !password) {
+    if (!fullName.trim() || !username.trim() || !phone.trim() || !email.trim() || !password || !confirmPassword) {
       setError('Semua kolom wajib diisi.');
+      return;
+    }
+    if (/\s/.test(username.trim())) {
+      setError('Username tidak boleh mengandung spasi.');
       return;
     }
     if (password.length < 8) {
       setError('Password minimal 8 karakter.');
       return;
     }
+    if (password !== confirmPassword) {
+      setError('Konfirmasi password tidak cocok dengan password.');
+      return;
+    }
 
     setIsSubmitting(true);
     try {
-      const res = await register({ username, phone, email, password });
+      const res = await register({ fullName, username, phone, email, password });
       if (!res.ok) {
         setError(res.message || 'Pendaftaran gagal.');
         return;
@@ -59,18 +70,35 @@ export default function RegisterPage() {
 
         <div>
           <label
+            htmlFor="reg-fullname"
+            className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
+          >
+            NAMA LENGKAP
+          </label>
+          <input
+            id="reg-fullname"
+            type="text"
+            className={inputClass}
+            placeholder="cth. Nadia Saraswati"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+          />
+        </div>
+
+        <div>
+          <label
             htmlFor="reg-username"
             className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
           >
-            USERNAME / NAMA LENGKAP
+            USERNAME
           </label>
           <input
             id="reg-username"
             type="text"
             className={inputClass}
-            placeholder="cth. Nadia Saraswati"
+            placeholder="cth. nadia.saraswati"
             value={username}
-            onChange={(e) => setUsername(e.target.value)}
+            onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ''))}
           />
         </div>
 
@@ -139,6 +167,33 @@ export default function RegisterPage() {
               className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-sreang-muted hover:text-sreang-ink"
             >
               {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <label
+            htmlFor="reg-confirm-password"
+            className="mb-1.5 block text-[11px] font-semibold tracking-wider text-white/90"
+          >
+            KONFIRMASI PASSWORD
+          </label>
+          <div className="relative">
+            <input
+              id="reg-confirm-password"
+              type={showConfirmPassword ? 'text' : 'password'}
+              className={`${inputClass} pr-10`}
+              placeholder="Ulangi password Anda"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword((prev) => !prev)}
+              aria-label="Tampilkan konfirmasi password"
+              className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-sreang-muted hover:text-sreang-ink"
+            >
+              {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
             </button>
           </div>
         </div>

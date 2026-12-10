@@ -226,21 +226,29 @@ export async function fetchAllInitialData() {
   };
 }
 
+export function mapUserRow(row) {
+  if (!row) return null;
+  return {
+    ...row,
+    fullName: row.full_name || row.fullName || row.username || '',
+  };
+}
+
 export async function fetchUsersFromSupabase(requesterId) {
   if (requesterId) {
     const rpcRes = await supabase.rpc('get_users_for_super_admin', {
       p_requester_id: requesterId,
     });
     if (!rpcRes.error && Array.isArray(rpcRes.data)) {
-      return rpcRes.data;
+      return rpcRes.data.map(mapUserRow);
     }
   }
   const { data, error } = await supabase
     .from('users')
-    .select('id, username, email, phone, role, initials, created_at')
+    .select('id, username, full_name, email, phone, role, initials, created_at')
     .order('created_at', { ascending: false });
   if (error || !Array.isArray(data)) return [];
-  return data;
+  return data.map(mapUserRow);
 }
 
 export async function loginWithSupabase({ identifier, password }) {
@@ -259,11 +267,12 @@ export async function loginWithSupabase({ identifier, password }) {
     };
   }
   const { session_token: sessionToken, ...user } = userRow;
-  return { ok: true, user, sessionToken: sessionToken || null };
+  return { ok: true, user: mapUserRow(user), sessionToken: sessionToken || null };
 }
 
 export async function registerWithSupabase({
   username,
+  fullName,
   phone,
   email,
   password,
@@ -271,6 +280,7 @@ export async function registerWithSupabase({
 }) {
   const { data, error } = await supabase.rpc('register_user', {
     p_username: username,
+    p_full_name: fullName || username,
     p_email: email,
     p_phone: phone,
     p_password: password,
@@ -280,7 +290,7 @@ export async function registerWithSupabase({
     return {
       ok: false,
       message: error.message?.includes('unique')
-        ? 'Email atau No. HP sudah terdaftar.'
+        ? 'Username, Email, atau No. HP sudah terdaftar.'
         : error.message || 'Pendaftaran gagal.',
     };
   }
@@ -289,7 +299,7 @@ export async function registerWithSupabase({
     return { ok: false, message: 'Pendaftaran gagal.' };
   }
   const { session_token: sessionToken, ...user } = userRow;
-  return { ok: true, user, sessionToken: sessionToken || null };
+  return { ok: true, user: mapUserRow(user), sessionToken: sessionToken || null };
 }
 
 export async function verifySessionWithSupabase(token) {
@@ -299,7 +309,7 @@ export async function verifySessionWithSupabase(token) {
   });
   if (error) return undefined; // RPC not installed or network error
   const userRow = Array.isArray(data) ? data[0] : data;
-  return userRow || null;
+  return userRow ? mapUserRow(userRow) : null;
 }
 
 export async function logoutWithSupabase(token) {
@@ -471,6 +481,7 @@ export async function updateUserInSupabase(userId, updates, requesterId) {
     p_requester_id: requesterId,
     p_user_id: userId,
     p_username: updates.username,
+    p_full_name: updates.fullName || updates.username,
     p_phone: updates.phone,
     p_email: updates.email,
     p_role: updates.role,
@@ -483,6 +494,7 @@ export async function updateUserInSupabase(userId, updates, requesterId) {
   if (rpcRes.error.code === 'PGRST202') {
     const payload = {
       username: updates.username,
+      full_name: updates.fullName || updates.username,
       phone: updates.phone,
       email: updates.email,
       role: updates.role,
@@ -501,6 +513,7 @@ export async function updateUserInSupabase(userId, updates, requesterId) {
 export async function createUserBySuperAdmin({
   requesterId,
   username,
+  fullName,
   phone,
   email,
   password,
@@ -510,6 +523,7 @@ export async function createUserBySuperAdmin({
   const rpcRes = await supabase.rpc('create_user_by_super_admin', {
     p_requester_id: requesterId,
     p_username: username,
+    p_full_name: fullName || username,
     p_email: email,
     p_phone: phone,
     p_password: password,
@@ -519,7 +533,7 @@ export async function createUserBySuperAdmin({
 
   if (!rpcRes.error) {
     const userRow = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
-    if (userRow) return { ok: true, user: userRow };
+    if (userRow) return { ok: true, user: mapUserRow(userRow) };
   }
 
   // Fallback if RPC is not installed yet
@@ -528,29 +542,30 @@ export async function createUserBySuperAdmin({
       .from('users')
       .insert({
         username,
+        full_name: fullName || username,
         email,
         phone,
         password_hash: password,
         role,
         initials,
       })
-      .select('id, username, email, phone, role, initials, created_at')
+      .select('id, username, full_name, email, phone, role, initials, created_at')
       .single();
     if (error) {
       return {
         ok: false,
         message: error.message?.includes('unique')
-          ? 'Email atau No. WhatsApp sudah terdaftar.'
+          ? 'Username, Email, atau No. WhatsApp sudah terdaftar.'
           : error.message || 'Gagal membuat user.',
       };
     }
-    return { ok: true, user: data };
+    return { ok: true, user: mapUserRow(data) };
   }
 
   return {
     ok: false,
     message: rpcRes.error?.message?.includes('unique')
-      ? 'Email atau No. WhatsApp sudah terdaftar.'
+      ? 'Username, Email, atau No. WhatsApp sudah terdaftar.'
       : rpcRes.error?.message || 'Gagal membuat user.',
   };
 }

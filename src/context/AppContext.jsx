@@ -608,25 +608,27 @@ export function AppProvider({ children }) {
     if (res.ok && res.user) {
       setUser(res.user);
       saveStoredUser(res.user, res.sessionToken);
-      showToast(`Selamat datang kembali, ${res.user.username}!`, 'success');
+      showToast(`Selamat datang kembali, ${res.user.fullName || res.user.username}!`, 'success');
     } else {
       showToast(res.message || 'Login gagal.', 'error');
     }
     return res;
   };
 
-  const register = async ({ username, phone, email, password }) => {
+  const register = async ({ fullName, username, phone, email, password }) => {
+    const cleanFullName = (fullName || username || '').trim();
+    const cleanUsername = username.trim().toLowerCase().replace(/\s+/g, '');
     const cleanPhone = phone.startsWith('0') ? phone : `0${phone.replace(/^0+/, '')}`;
     const initials =
-      username
-        .trim()
+      cleanFullName
         .split(/\s+/)
         .slice(0, 2)
         .map((part) => part[0]?.toUpperCase() || '')
         .join('') || 'CS';
 
     const res = await registerWithSupabase({
-      username: username.trim(),
+      username: cleanUsername,
+      fullName: cleanFullName,
       phone: cleanPhone,
       email: email.trim().toLowerCase(),
       password,
@@ -636,7 +638,7 @@ export function AppProvider({ children }) {
     if (res.ok && res.user) {
       setUser(res.user);
       saveStoredUser(res.user, res.sessionToken);
-      showToast(`Akun ${res.user.username} berhasil dibuat!`, 'success');
+      showToast(`Akun ${res.user.fullName || res.user.username} berhasil dibuat!`, 'success');
     } else {
       showToast(res.message || 'Pendaftaran gagal.', 'error');
     }
@@ -657,13 +659,14 @@ export function AppProvider({ children }) {
     }
   };
 
-  const createUser = async ({ username, phone, email, password, role }) => {
-    const cleanUsername = username.trim();
+  const createUser = async ({ fullName, username, phone, email, password, role }) => {
+    const cleanFullName = (fullName || username || '').trim();
+    const cleanUsername = username.trim().toLowerCase().replace(/\s+/g, '');
     const cleanPhone = phone.trim().startsWith('0')
       ? phone.trim()
       : `0${phone.trim().replace(/^0+/, '')}`;
     const initials =
-      cleanUsername
+      cleanFullName
         .split(/\s+/)
         .slice(0, 2)
         .map((part) => part[0]?.toUpperCase() || '')
@@ -672,6 +675,7 @@ export function AppProvider({ children }) {
     const res = await createUserBySuperAdmin({
       requesterId: user?.id,
       username: cleanUsername,
+      fullName: cleanFullName,
       phone: cleanPhone,
       email: email.trim().toLowerCase(),
       password,
@@ -682,7 +686,7 @@ export function AppProvider({ children }) {
     if (res.ok && res.user) {
       setUsers((prev) => [res.user, ...prev]);
       showToast(
-        `Akun ${res.user.username} (${res.user.role}) berhasil dibuat.`,
+        `Akun ${res.user.fullName || res.user.username} (${res.user.role}) berhasil dibuat.`,
         'success'
       );
     } else {
@@ -693,9 +697,10 @@ export function AppProvider({ children }) {
 
   const updateUser = async (userId, updates) => {
     const current = users.find((u) => u.id === userId);
-    const nextUsername = (updates.username ?? current?.username ?? '').trim();
+    const nextUsername = (updates.username ?? current?.username ?? '').trim().toLowerCase().replace(/\s+/g, '');
+    const nextFullName = (updates.fullName ?? current?.fullName ?? nextUsername).trim();
     const initials =
-      nextUsername
+      nextFullName
         .split(/\s+/)
         .slice(0, 2)
         .map((part) => part[0]?.toUpperCase() || '')
@@ -705,6 +710,7 @@ export function AppProvider({ children }) {
 
     const cleanUpdates = {
       username: nextUsername,
+      fullName: nextFullName,
       phone: updates.phone ?? current?.phone,
       email: (updates.email ?? current?.email ?? '').trim().toLowerCase(),
       role: updates.role ?? current?.role,
@@ -726,7 +732,7 @@ export function AppProvider({ children }) {
       setUser(nextSelf);
       saveStoredUser(nextSelf);
     }
-    showToast(`Data user ${nextUsername} berhasil diperbarui.`, 'success');
+    showToast(`Data user ${nextFullName} berhasil diperbarui.`, 'success');
     return res;
   };
 
@@ -822,6 +828,7 @@ export function AppProvider({ children }) {
         (o) =>
           o.userId === user.id ||
           o.customerPhone === user.phone ||
+          o.customerName.toLowerCase() === (user.fullName || user.username).toLowerCase() ||
           o.customerName.toLowerCase() === user.username.toLowerCase()
       );
     }

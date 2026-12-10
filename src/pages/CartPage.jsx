@@ -37,7 +37,7 @@ export default function CartPage() {
       .join('\n');
 
     const text = `Halo Admin ${storeSettings.name}, saya ${
-      user?.username || 'Pelanggan'
+      user?.fullName || user?.username || 'Pelanggan'
     } ingin menanyakan pesanan saya:\n\n${summary}`;
     return `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(text)}`;
   };

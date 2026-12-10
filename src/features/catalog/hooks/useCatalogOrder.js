@@ -304,7 +304,7 @@ export function useCatalogOrder() {
         : ['Mix Bebas'];
 
     const payload = buildUniformOrderPayload({
-      customerName: user?.username || 'Pelanggan Sreang',
+      customerName: user?.fullName || user?.username || 'Pelanggan Sreang',
       customerPhone: user?.phone || '081234567890',
       style: selectedModel.name,
       modelId: selectedModel.id,

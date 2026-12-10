@@ -139,7 +139,7 @@ export function useReadyPackageOrder(catalogId = 'buket') {
 
     const mapped = resolvePackageMapping(selectedPackage);
     const payload = buildUniformOrderPayload({
-      customerName: user?.username || 'Pelanggan Sreang',
+      customerName: user?.fullName || user?.username || 'Pelanggan Sreang',
       customerPhone: user?.phone || '081234567890',
       style: mapped.style,
       modelId: mapped.modelId,

@@ -12,6 +12,7 @@ export default function AdminCustomersPage() {
   const [editingUser, setEditingUser] = useState(null);
   const [deletingUser, setDeletingUser] = useState(null);
   const [formState, setFormState] = useState({
+    fullName: '',
     username: '',
     phone: '',
     email: '',
@@ -27,6 +28,7 @@ export default function AdminCustomersPage() {
   const openCreateModal = () => {
     setEditingUser(null);
     setFormState({
+      fullName: '',
       username: '',
       phone: '',
       email: '',
@@ -41,6 +43,7 @@ export default function AdminCustomersPage() {
   const openEditModal = (target) => {
     setEditingUser(target);
     setFormState({
+      fullName: target.fullName || target.username || '',
       username: target.username || '',
       phone: target.phone || '',
       email: target.email || '',
@@ -60,8 +63,8 @@ export default function AdminCustomersPage() {
   const handleSave = async (e) => {
     e.preventDefault();
     setFormError('');
-    if (!formState.username.trim() || !formState.phone.trim() || !formState.email.trim()) {
-      setFormError('Username, No. WhatsApp, dan Email wajib diisi.');
+    if (!formState.fullName.trim() || !formState.username.trim() || !formState.phone.trim() || !formState.email.trim()) {
+      setFormError('Nama Lengkap, Username, No. WhatsApp, dan Email wajib diisi.');
       return;
     }
     if (!editingUser && !formState.password) {
@@ -132,6 +135,7 @@ export default function AdminCustomersPage() {
           ) : (
             users.map((u) => {
               const stats = userStats.get(u.phone) ||
+                userStats.get(u.fullName) ||
                 userStats.get(u.username) || { totalOrders: 0, totalSpent: 0 };
               const isSelf = u.id === currentUser?.id;
 
@@ -146,8 +150,8 @@ export default function AdminCustomersPage() {
                         {u.initials}
                       </span>
                       <div>
-                        <div className="font-semibold text-[var(--ink)]">{u.username}</div>
-                        <div className="text-xs text-[var(--ink-muted)]">{u.phone}</div>
+                        <div className="font-semibold text-[var(--ink)]">{u.fullName || u.username}</div>
+                        <div className="text-xs text-[var(--ink-muted)]">@{u.username} • {u.phone}</div>
                       </div>
                     </div>
                     <span
@@ -224,6 +228,7 @@ export default function AdminCustomersPage() {
               ) : (
                 users.map((u) => {
                   const stats = userStats.get(u.phone) ||
+                    userStats.get(u.fullName) ||
                     userStats.get(u.username) || { totalOrders: 0, totalSpent: 0 };
                   const isSelf = u.id === currentUser?.id;
 
@@ -237,9 +242,14 @@ export default function AdminCustomersPage() {
                           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#f2c230] text-xs font-bold text-[#1f3d32]">
                             {u.initials}
                           </span>
-                          <span className="font-semibold text-[var(--ink)]">
-                            {u.username}
-                          </span>
+                          <div>
+                            <div className="font-semibold text-[var(--ink)]">
+                              {u.fullName || u.username}
+                            </div>
+                            <div className="text-xs text-[var(--ink-muted)]">
+                              @{u.username}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="px-4 py-3.5 text-[var(--ink-muted)]">
@@ -336,18 +346,38 @@ export default function AdminCustomersPage() {
                 </div>
               )}
 
-              <div>
-                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
-                  Username / Nama Lengkap
-                </label>
-                <input
-                  type="text"
-                  className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
-                  value={formState.username}
-                  onChange={(e) =>
-                    setFormState((p) => ({ ...p, username: e.target.value }))
-                  }
-                />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Nama Lengkap
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="cth. Nadia Saraswati"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                    value={formState.fullName}
+                    onChange={(e) =>
+                      setFormState((p) => ({ ...p, fullName: e.target.value }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Username
+                  </label>
+                  <input
+                    type="text"
+                    placeholder="cth. nadia.saraswati"
+                    className="w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none"
+                    value={formState.username}
+                    onChange={(e) =>
+                      setFormState((p) => ({
+                        ...p,
+                        username: e.target.value.toLowerCase().replace(/\s+/g, ''),
+                      }))
+                    }
+                  />
+                </div>
               </div>
 
               <div>
