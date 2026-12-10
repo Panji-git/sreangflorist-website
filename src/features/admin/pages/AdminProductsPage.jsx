@@ -376,6 +376,312 @@ export default function AdminProductsPage() {
           </table>
         ) : (
         <>
+        {/* Mobile Cards */}
+        <div className="space-y-3 md:hidden">
+          {section === 'katalog' &&
+            katalog.map((kat) => (
+              <div
+                key={kat.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-mono text-xs text-[var(--ink-muted)]">{kat.id}</div>
+                    <div className="font-semibold text-[var(--ink)]">{kat.name}</div>
+                    <div className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                      {kat.description || '-'}
+                    </div>
+                  </div>
+                  <StatusButton
+                    active={kat.isActive !== false}
+                    onClick={() => toggleKatalogActive(kat.id)}
+                  />
+                </div>
+                <div className="mb-3 flex items-center justify-between border-t border-[var(--line)] pt-2 text-xs text-[var(--ink-muted)]">
+                  <span>
+                    {[
+                      kat.supportsReadyPackage ? 'Paket Jadi' : null,
+                      kat.supportsCustom ? 'Kustom' : null,
+                    ]
+                      .filter(Boolean)
+                      .join(' • ') || '-'}
+                  </span>
+                  <span>Urutan: {kat.sortOrder}</span>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(kat)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(kat)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'paket' &&
+            packages.map((pkg) => (
+              <div
+                key={pkg.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2.5 flex items-start gap-3">
+                  <ImageThumb src={pkg.imageUrl} alt={pkg.name} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)]">{pkg.name}</div>
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {pkg.style} • {pkg.wrapName} • Size {pkg.sizeTier}
+                    </div>
+                    <div className="mt-1 flex items-center justify-between">
+                      <span className="font-bold text-[var(--sb-highlight)]">
+                        {formatRupiah(pkg.price)}
+                      </span>
+                      <span className="text-[11px] text-[var(--ink-muted)]">
+                        Terjual: {pkg.totalSold || 0}
+                      </span>
+                    </div>
+                  </div>
+                </div>
+                <div className="mb-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-2.5">
+                  <StatusButton
+                    active={pkg.isAvailable !== false}
+                    onClick={() => togglePackageAvailable(pkg.id)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => togglePackageFavorite(pkg.id)}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                      pkg.isFavorite
+                        ? 'bg-amber-400/25 text-amber-800 [[data-theme=dark]_&]:text-amber-300'
+                        : 'border border-[var(--line)] text-[var(--ink-muted)]'
+                    }`}
+                  >
+                    <Star size={12} className={pkg.isFavorite ? 'fill-current' : ''} />
+                    {pkg.isFavorite ? 'Favorit' : 'Biasa'}
+                  </button>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(pkg)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(pkg)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'model' &&
+            models.map((m) => (
+              <div
+                key={m.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2.5 flex items-start gap-3">
+                  <ImageThumb src={m.imageUrl} alt={m.name} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)]">{m.name}</div>
+                    <div className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                      {m.description || '-'}
+                    </div>
+                    <div className="mt-1 text-[11px] text-[var(--ink-muted)]">
+                      Terjual: {m.totalSold || 0}
+                    </div>
+                  </div>
+                </div>
+                <div className="mb-3 flex flex-wrap items-center gap-2 border-t border-[var(--line)] pt-2.5">
+                  <StatusButton
+                    active={m.isAvailable !== false}
+                    onClick={() => toggleModelAvailable(m.id)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => toggleModelFavorite(m.id)}
+                    className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold transition ${
+                      m.isFavorite
+                        ? 'bg-amber-400/25 text-amber-800 [[data-theme=dark]_&]:text-amber-300'
+                        : 'border border-[var(--line)] text-[var(--ink-muted)]'
+                    }`}
+                  >
+                    <Star size={12} className={m.isFavorite ? 'fill-current' : ''} />
+                    {m.isFavorite ? 'Favorit' : 'Biasa'}
+                  </button>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(m)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(m)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'wrap' &&
+            wraps.map((w) => (
+              <div
+                key={w.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2.5 flex items-start gap-3">
+                  <ImageThumb src={w.imageUrl} alt={w.name} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)]">{w.name}</div>
+                    <div className="mt-0.5 text-xs text-[var(--ink-muted)]">{w.note || '-'}</div>
+                    <div className="mt-2">
+                      <StatusButton
+                        active={w.isAvailable !== false}
+                        onClick={() => toggleWrapAvailable(w.id)}
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(w)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(w)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'bunga' &&
+            flowers.map((f) => (
+              <div
+                key={f.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2.5 flex items-start gap-3">
+                  <ImageThumb src={f.imageUrl} alt={f.name} />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-semibold text-[var(--ink)]">
+                      {f.name}{' '}
+                      {f.isMix && (
+                        <span className="ml-1 rounded-full bg-sreang-mint-soft px-2 py-0.5 text-[10px] font-semibold text-sreang-green">
+                          Mix
+                        </span>
+                      )}
+                    </div>
+                    <div className="mt-0.5 font-bold text-[var(--sb-highlight)]">
+                      {f.isMix ? 'Fleksibel' : formatRupiah(f.pricePerStem)}
+                    </div>
+                    <div className="mt-2">
+                      <StatusButton
+                        active={f.isAvailable !== false}
+                        onClick={() =>
+                          updateFlower(f.id, { isAvailable: !(f.isAvailable !== false) })
+                        }
+                      />
+                    </div>
+                  </div>
+                </div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(f)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(f)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+
+          {section === 'ukuran' &&
+            sizes.map((s) => (
+              <div
+                key={s.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-semibold text-[var(--ink)]">
+                      Size {s.label} — {s.name}
+                    </div>
+                    <div className="text-xs text-[var(--ink-muted)]">
+                      {s.maxStems ? `${s.minStems}–${s.maxStems} tangkai` : `${s.minStems}+ tangkai`}
+                    </div>
+                  </div>
+                  <div className="font-bold text-[var(--sb-highlight)]">
+                    {formatRupiah(s.priceDelta)}
+                  </div>
+                </div>
+                <div className="mb-3 text-xs text-[var(--ink-muted)]">{s.detail || '-'}</div>
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(s)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-medium text-[var(--ink)]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingItem(s)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-medium text-rose-500"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))}
+        </div>
+
+        <div className="hidden overflow-x-auto md:block">
         {section === 'katalog' && (
           <table className="w-full min-w-[720px] border-collapse text-left">
             <thead>
@@ -642,6 +948,7 @@ export default function AdminProductsPage() {
             </tbody>
           </table>
         )}
+        </div>
         </>
         )}
       </div>

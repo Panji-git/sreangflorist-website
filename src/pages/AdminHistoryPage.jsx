@@ -298,9 +298,73 @@ export default function AdminHistoryPage() {
         </div>
       </div>
 
-      {/* History Table */}
+      {/* History Table / Mobile Cards */}
       <div className="admin-panel">
-        <div className="overflow-x-auto">
+        {/* Mobile Cards */}
+        <div className="space-y-3 md:hidden">
+          {historyOrders.length === 0 ? (
+            <div className="py-8 text-center text-sm text-[var(--ink-muted)]">
+              Belum ada riwayat pesanan pada rentang tanggal tersebut.
+            </div>
+          ) : (
+            historyOrders.map((order) => (
+              <div
+                key={order.id}
+                className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+              >
+                <div className="mb-2 flex items-start justify-between gap-2">
+                  <div>
+                    <div className="font-bold text-[var(--sb-highlight)]">{order.id}</div>
+                    <div className="font-semibold text-[var(--ink)]">{order.customerName}</div>
+                    <div className="text-xs text-[var(--ink-muted)]">{order.customerPhone}</div>
+                  </div>
+                  <OrderStatusBadge status={order.status} />
+                </div>
+
+                <div className="mb-3 space-y-1 border-t border-[var(--line)] pt-2.5 text-xs">
+                  <div className="font-semibold text-[var(--ink)]">
+                    {order.modelName} • {order.wrapName}
+                  </div>
+                  <div className="text-[var(--ink-muted)]">
+                    {order.pricingMode === 'budget'
+                      ? `Custom Budget (${formatRupiah(order.customBudget)})`
+                      : order.sizeLabel}
+                  </div>
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="text-[var(--ink-muted)]">
+                      {formatDateIndo(order.pickupDate)} • {order.pickupTime} WIB
+                    </span>
+                    <span className="text-sm font-bold text-[var(--ink)]">
+                      {formatRupiah(order.totalPrice)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openEditModal(order)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]"
+                  >
+                    <Edit2 size={13} />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDeletingOrder(order)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-semibold text-rose-500 transition hover:bg-rose-500/10"
+                  >
+                    <Trash2 size={13} />
+                    Hapus
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">

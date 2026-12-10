@@ -123,7 +123,83 @@ export default function AdminCustomersPage() {
       </div>
 
       <div className="admin-panel">
-        <div className="overflow-x-auto">
+        {/* Mobile Cards */}
+        <div className="space-y-3 md:hidden">
+          {users.length === 0 ? (
+            <div className="py-8 text-center text-sm text-[var(--ink-muted)]">
+              Belum ada data user.
+            </div>
+          ) : (
+            users.map((u) => {
+              const stats = userStats.get(u.phone) ||
+                userStats.get(u.username) || { totalOrders: 0, totalSpent: 0 };
+              const isSelf = u.id === currentUser?.id;
+
+              return (
+                <div
+                  key={u.id}
+                  className="rounded-xl border border-[var(--line)] bg-[var(--page)] p-4 text-sm"
+                >
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f2c230] text-xs font-bold text-[#1f3d32]">
+                        {u.initials}
+                      </span>
+                      <div>
+                        <div className="font-semibold text-[var(--ink)]">{u.username}</div>
+                        <div className="text-xs text-[var(--ink-muted)]">{u.phone}</div>
+                      </div>
+                    </div>
+                    <span
+                      className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        u.role === 'super_admin'
+                          ? 'bg-purple-500/20 text-purple-400'
+                          : u.role === 'admin'
+                            ? 'bg-[#f2c230]/20 text-[var(--sb-highlight)]'
+                            : 'bg-[#86c8b0]/20 text-[#86c8b0]'
+                      }`}
+                    >
+                      {u.role}
+                    </span>
+                  </div>
+
+                  <div className="mb-3 space-y-1 border-t border-[var(--line)] pt-2.5 text-xs">
+                    <div className="truncate text-[var(--ink-muted)]">{u.email}</div>
+                    <div className="flex items-center justify-between pt-0.5">
+                      <span className="text-[var(--ink-muted)]">{stats.totalOrders} pesanan</span>
+                      <span className="font-bold text-[var(--sb-highlight)]">
+                        {formatRupiah(stats.totalSpent)}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(u)}
+                      className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230] hover:text-[var(--sb-highlight)]"
+                    >
+                      <Pencil size={13} />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSelf}
+                      onClick={() => handleDeleteUser(u)}
+                      className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-rose-500/30 bg-[var(--card)] px-3 py-2 text-xs font-semibold text-rose-500 transition hover:bg-rose-500/10 disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      <Trash2 size={13} />
+                      Hapus
+                    </button>
+                  </div>
+                </div>
+              );
+            })
+          )}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto md:block">
           <table className="w-full min-w-[760px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--line)] text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
