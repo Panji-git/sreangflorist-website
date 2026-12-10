@@ -193,7 +193,7 @@
 
 .footer__social-platform {
   font-size: 0.72rem;
-  color: rgba(255, 255, 255, 0.78);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .footer__social-handle {
@@ -334,7 +334,7 @@
   flex-wrap: wrap;
   gap: 12px;
   font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.74);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .footer__copyright,

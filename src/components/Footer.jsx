@@ -61,7 +61,10 @@ function PolaroidCard({ src, alt, caption, modifierClass }) {
           <img
             src={src}
             alt={alt}
+            width="240"
+            height="320"
             loading="lazy"
+            decoding="async"
             className="footer__polaroid-img"
             onError={() => setHasError(true)}
           />
