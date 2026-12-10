@@ -123,12 +123,12 @@ export function mapOrderRow(row) {
     createdAt: row.created_at,
     selectedFlowers: Array.isArray(row.order_flowers)
       ? row.order_flowers.map((f) => ({
-          id: f.flower_id,
-          name: f.flower_name,
-          qty: Number(f.quantity) || 1,
-          pricePerStem: Number(f.price_per_stem) || 0,
-          subtotal: Number(f.subtotal) || 0,
-        }))
+        id: f.flower_id,
+        name: f.flower_name,
+        qty: Number(f.quantity) || 1,
+        pricePerStem: Number(f.price_per_stem) || 0,
+        subtotal: Number(f.subtotal) || 0,
+      }))
       : [],
   };
 }
@@ -178,8 +178,8 @@ export async function fetchAllInitialData() {
 
   const rawPackages =
     !packagesRpc.error &&
-    Array.isArray(packagesRpc.data) &&
-    packagesRpc.data.length > 0
+      Array.isArray(packagesRpc.data) &&
+      packagesRpc.data.length > 0
       ? packagesRpc.data
       : packagesFallback.data || [];
 
@@ -193,20 +193,20 @@ export async function fetchAllInitialData() {
     promos: (promosRes.data || []).map(mapPromoRow),
     storeSettings: settingsRes.data
       ? {
-          name: settingsRes.data.name,
-          tagline: settingsRes.data.tagline || '',
-          address: settingsRes.data.address,
-          hours: settingsRes.data.hours || '',
-          whatsappNumber: settingsRes.data.whatsapp_number,
-          whatsappDisplay: settingsRes.data.whatsapp_display || '',
-          instagramHandle: settingsRes.data.instagram_handle || '@sreang.florist',
-          instagramUrl:
-            settingsRes.data.instagram_url || 'https://www.instagram.com/sreang.florist/',
-          tiktokHandle: settingsRes.data.tiktok_handle || '@sreang.florist',
-          tiktokUrl:
-            settingsRes.data.tiktok_url || 'https://www.tiktok.com/@sreang.florist',
-          mapsUrl: settingsRes.data.maps_url || '',
-        }
+        name: settingsRes.data.name,
+        tagline: settingsRes.data.tagline || '',
+        address: settingsRes.data.address,
+        hours: settingsRes.data.hours || '',
+        whatsappNumber: settingsRes.data.whatsapp_number,
+        whatsappDisplay: settingsRes.data.whatsapp_display || '',
+        instagramHandle: settingsRes.data.instagram_handle || '@sreang.florist',
+        instagramUrl:
+          settingsRes.data.instagram_url || 'https://www.instagram.com/sreang.florist/',
+        tiktokHandle: settingsRes.data.tiktok_handle || '@sreang.florist',
+        tiktokUrl:
+          settingsRes.data.tiktok_url || 'https://www.tiktok.com/@sreang.florist',
+        mapsUrl: settingsRes.data.maps_url || '',
+      }
       : null,
     orders: (ordersRes.data || []).map(mapOrderRow),
   };

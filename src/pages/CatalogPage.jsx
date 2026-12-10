@@ -175,7 +175,7 @@ export default function CatalogPage() {
 
             {/* 3. Pilih Jenis Bunga */}
             <FlowerSelector
-              flowers={order.flowers}
+              flowers={order.availableFlowers}
               isLoading={order.isLoadingInitial}
               selectedFlowers={order.selectedFlowers}
               isMixSelected={order.isMixSelected}

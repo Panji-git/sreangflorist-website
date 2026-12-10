@@ -31,6 +31,10 @@ export function useCatalogOrder() {
     () => wraps.filter((w) => w.isAvailable !== false),
     [wraps]
   );
+  const availableFlowers = useMemo(
+    () => flowers.filter((f) => f.isAvailable !== false),
+    [flowers]
+  );
 
   const activeTab = searchParams.get('tab') === 'kustom' ? 'kustom' : 'buket';
   const setActiveTab = (tab) => {
@@ -96,8 +100,8 @@ export function useCatalogOrder() {
   const isMixSelected = Boolean(selectedFlowers[MIX_FLOWER_ID]);
 
   const selectedFlowerItems = useMemo(
-    () => buildSelectedFlowerItems(flowers, selectedFlowers),
-    [flowers, selectedFlowers]
+    () => buildSelectedFlowerItems(availableFlowers, selectedFlowers),
+    [availableFlowers, selectedFlowers]
   );
 
   const flowersTotal = useMemo(
@@ -182,6 +186,8 @@ export function useCatalogOrder() {
   const totalPrice = Math.max(0, subtotal - discountAmount);
 
   const handleToggleFlower = (flowerId) => {
+    const targetFlower = availableFlowers.find((f) => f.id === flowerId);
+    if (!targetFlower) return;
     if (flowerId === MIX_FLOWER_ID) {
       setSelectedFlowers((prev) =>
         prev[MIX_FLOWER_ID] ? {} : { [MIX_FLOWER_ID]: 1 }
@@ -195,6 +201,9 @@ export function useCatalogOrder() {
   };
 
   const handleFlowerQty = (flowerId, delta) => {
+    if (delta > 0 && !availableFlowers.some((f) => f.id === flowerId)) {
+      return;
+    }
     setSelectedFlowers((prev) => {
       const nextQty = (prev[flowerId] || 0) + delta;
       if (nextQty <= 0) {
@@ -330,6 +339,7 @@ export function useCatalogOrder() {
     setActiveTab,
     availableModels,
     availableWraps,
+    availableFlowers,
     isLoadingInitial,
     flowers,
     sizes,
