@@ -760,6 +760,62 @@ export function AppProvider({ children }) {
     await updateOrderStatusInSupabase(orderId, newStatus);
   };
 
+  const updateOrder = async (orderId, updates) => {
+    const previous = orders.find((o) => o.id === orderId);
+    const nextMerged = previous
+      ? {
+          ...previous,
+          ...updates,
+          modelName: updates.style ?? previous.modelName,
+          wrapName: updates.wrap ?? previous.wrapName,
+          sizeLabel:
+            updates.pricingMode === 'budget'
+              ? 'Custom Budget'
+              : `Size ${updates.size ?? previous.size ?? 'M'}`,
+        }
+      : null;
+
+    if (nextMerged) {
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? nextMerged : o)));
+    }
+
+    const payload = {};
+    if (updates.customerName !== undefined) payload.customer_name = updates.customerName.trim();
+    if (updates.customerPhone !== undefined) payload.customer_phone = updates.customerPhone.trim();
+    if (updates.style !== undefined) payload.style = updates.style.trim();
+    if (updates.wrap !== undefined) payload.wrap = updates.wrap.trim();
+    if (updates.size !== undefined) payload.size = updates.size;
+    if (updates.totalPrice !== undefined) {
+      const cleanTotal = Math.max(0, Number(updates.totalPrice) || 0);
+      payload.total_price = cleanTotal;
+      payload.subtotal = cleanTotal;
+    }
+    if (updates.pickupDate !== undefined) payload.pickup_date = updates.pickupDate;
+    if (updates.pickupTime !== undefined) payload.pickup_time = updates.pickupTime;
+    if (updates.notes !== undefined) payload.notes = updates.notes;
+    if (updates.status !== undefined) payload.status = updates.status;
+
+    const ok = await updateTableRowInSupabase('orders', orderId, payload);
+    if (!ok && previous) {
+      setOrders((prev) => prev.map((o) => (o.id === orderId ? previous : o)));
+      showToast('Gagal memperbarui pesanan di database. Cek RLS Supabase.', 'error');
+      return false;
+    }
+    return true;
+  };
+
+  const deleteOrder = async (orderId) => {
+    const previous = orders;
+    setOrders((prev) => prev.filter((o) => o.id !== orderId));
+    const ok = await deleteTableRowInSupabase('orders', orderId);
+    if (!ok) {
+      setOrders(previous);
+      showToast('Gagal menghapus pesanan dari database. Cek RLS Supabase.', 'error');
+      return false;
+    }
+    return true;
+  };
+
   const customerOrders = useMemo(() => {
     if (user?.role === 'customer') {
       return orders.filter(
@@ -853,6 +909,8 @@ export function AppProvider({ children }) {
     findOrderByNumber,
     addOrder,
     updateOrderStatus,
+    updateOrder,
+    deleteOrder,
   };
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
