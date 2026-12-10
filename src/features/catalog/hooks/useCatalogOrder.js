@@ -255,6 +255,7 @@ export function useCatalogOrder() {
   };
 
   const handleSelectModelFromGrid = (modelId) => {
+    if (!availableModels.some((m) => m.id === modelId)) return;
     setSelectedModelId(modelId);
     setActiveTab('kustom');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -266,6 +267,15 @@ export function useCatalogOrder() {
 
     if (!user) {
       navigate('/login');
+      return;
+    }
+
+    if (availableModels.length === 0 || selectedModel?.isAvailable === false) {
+      setFormError('Maaf, semua model buket sedang habis.');
+      return;
+    }
+    if (availableWraps.length === 0 || selectedWrap?.isAvailable === false) {
+      setFormError('Maaf, semua jenis wrap sedang habis.');
       return;
     }
 
@@ -341,6 +351,8 @@ export function useCatalogOrder() {
     availableWraps,
     availableFlowers,
     isLoadingInitial,
+    models,
+    wraps,
     flowers,
     sizes,
     promos,

@@ -222,13 +222,20 @@ export function AppProvider({ children }) {
 
   const toggleModelAvailable = async (modelId) => {
     const target = models.find((m) => m.id === modelId);
-    const nextVal = target ? !target.isAvailable : true;
+    const prevVal = target ? target.isAvailable !== false : true;
+    const nextVal = !prevVal;
     setModels((prev) =>
       prev.map((m) => (m.id === modelId ? { ...m, isAvailable: nextVal } : m))
     );
-    await updateTableRowInSupabase('bouquet_models', modelId, {
+    const ok = await updateTableRowInSupabase('bouquet_models', modelId, {
       is_available: nextVal,
     });
+    if (!ok) {
+      setModels((prev) =>
+        prev.map((m) => (m.id === modelId ? { ...m, isAvailable: prevVal } : m))
+      );
+      showToast('Gagal memperbarui status model di database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const updateModelImage = async (modelId, imageUrl) => {
@@ -252,11 +259,18 @@ export function AppProvider({ children }) {
 
   const toggleWrapAvailable = async (wrapId) => {
     const target = wraps.find((w) => w.id === wrapId);
-    const nextVal = target ? !target.isAvailable : true;
+    const prevVal = target ? target.isAvailable !== false : true;
+    const nextVal = !prevVal;
     setWraps((prev) =>
       prev.map((w) => (w.id === wrapId ? { ...w, isAvailable: nextVal } : w))
     );
-    await updateTableRowInSupabase('wraps', wrapId, { is_available: nextVal });
+    const ok = await updateTableRowInSupabase('wraps', wrapId, { is_available: nextVal });
+    if (!ok) {
+      setWraps((prev) =>
+        prev.map((w) => (w.id === wrapId ? { ...w, isAvailable: prevVal } : w))
+      );
+      showToast('Gagal memperbarui status wrap di database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const updateWrapImage = async (wrapId, imageUrl) => {
@@ -272,13 +286,20 @@ export function AppProvider({ children }) {
 
   const togglePackageAvailable = async (pkgId) => {
     const target = packages.find((p) => p.id === pkgId);
-    const nextVal = target ? !target.isAvailable : true;
+    const prevVal = target ? target.isAvailable !== false : true;
+    const nextVal = !prevVal;
     setPackages((prev) =>
       prev.map((p) => (p.id === pkgId ? { ...p, isAvailable: nextVal } : p))
     );
-    await updateTableRowInSupabase('ready_packages', pkgId, {
+    const ok = await updateTableRowInSupabase('ready_packages', pkgId, {
       is_available: nextVal,
     });
+    if (!ok) {
+      setPackages((prev) =>
+        prev.map((p) => (p.id === pkgId ? { ...p, isAvailable: prevVal } : p))
+      );
+      showToast('Gagal memperbarui status paket di database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const updatePackageImage = async (pkgId, imageUrl) => {
@@ -323,6 +344,7 @@ export function AppProvider({ children }) {
   };
 
   const updatePackage = async (pkgId, updates) => {
+    const previous = packages.find((p) => p.id === pkgId);
     setPackages((prev) =>
       prev.map((p) => (p.id === pkgId ? { ...p, ...updates } : p))
     );
@@ -336,7 +358,11 @@ export function AppProvider({ children }) {
     if (updates.description !== undefined) payload.description = updates.description;
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
-    await updateTableRowInSupabase('ready_packages', pkgId, payload);
+    const ok = await updateTableRowInSupabase('ready_packages', pkgId, payload);
+    if (!ok && previous) {
+      setPackages((prev) => prev.map((p) => (p.id === pkgId ? previous : p)));
+      showToast('Gagal menyimpan perubahan paket ke database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const deletePackage = async (pkgId) => {
@@ -364,6 +390,7 @@ export function AppProvider({ children }) {
   };
 
   const updateModel = async (modelId, updates) => {
+    const previous = models.find((m) => m.id === modelId);
     setModels((prev) =>
       prev.map((m) => (m.id === modelId ? { ...m, ...updates } : m))
     );
@@ -373,7 +400,11 @@ export function AppProvider({ children }) {
     if (updates.description !== undefined) payload.description = updates.description;
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
-    await updateTableRowInSupabase('bouquet_models', modelId, payload);
+    const ok = await updateTableRowInSupabase('bouquet_models', modelId, payload);
+    if (!ok && previous) {
+      setModels((prev) => prev.map((m) => (m.id === modelId ? previous : m)));
+      showToast('Gagal menyimpan perubahan model ke database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const deleteModel = async (modelId) => {
@@ -399,6 +430,7 @@ export function AppProvider({ children }) {
   };
 
   const updateWrap = async (wrapId, updates) => {
+    const previous = wraps.find((w) => w.id === wrapId);
     setWraps((prev) =>
       prev.map((w) => (w.id === wrapId ? { ...w, ...updates } : w))
     );
@@ -407,7 +439,11 @@ export function AppProvider({ children }) {
     if (updates.note !== undefined) payload.note = updates.note;
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
-    await updateTableRowInSupabase('wraps', wrapId, payload);
+    const ok = await updateTableRowInSupabase('wraps', wrapId, payload);
+    if (!ok && previous) {
+      setWraps((prev) => prev.map((w) => (w.id === wrapId ? previous : w)));
+      showToast('Gagal menyimpan perubahan wrap ke database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const deleteWrap = async (wrapId) => {
@@ -434,6 +470,7 @@ export function AppProvider({ children }) {
   };
 
   const updateFlower = async (flowerId, updates) => {
+    const previous = flowers.find((f) => f.id === flowerId);
     setFlowers((prev) =>
       prev.map((f) => (f.id === flowerId ? { ...f, ...updates } : f))
     );
@@ -443,7 +480,11 @@ export function AppProvider({ children }) {
     if (updates.imageUrl !== undefined) payload.image_url = updates.imageUrl;
     if (updates.isMix !== undefined) payload.is_mix = Boolean(updates.isMix);
     if (updates.isAvailable !== undefined) payload.is_available = updates.isAvailable;
-    await updateTableRowInSupabase('flowers', flowerId, payload);
+    const ok = await updateTableRowInSupabase('flowers', flowerId, payload);
+    if (!ok && previous) {
+      setFlowers((prev) => prev.map((f) => (f.id === flowerId ? previous : f)));
+      showToast('Gagal memperbarui status bunga di database. Cek RLS Supabase.', 'error');
+    }
   };
 
   const deleteFlower = async (flowerId) => {

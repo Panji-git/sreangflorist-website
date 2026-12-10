@@ -25,7 +25,7 @@ export default function ReadyPackageSection() {
     );
   }
 
-  if (pkg.availablePackages.length === 0) {
+  if (pkg.packages.length === 0) {
     return (
       <div className="rounded-2xl border border-[#DDE6E1] bg-white p-10 text-center text-sm text-sreang-muted">
         Belum ada paket buket bunga yang tersedia saat ini.
@@ -37,24 +37,30 @@ export default function ReadyPackageSection() {
     <div className="space-y-10">
       {/* Grid 5 Paket Buket */}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {pkg.availablePackages.map((item) => {
-          const isSelected = item.id === pkg.selectedPackage?.id;
+        {pkg.packages.map((item) => {
+          const isOutOfStock = item.isAvailable === false;
+          const isSelected = !isOutOfStock && item.id === pkg.selectedPackage?.id;
           return (
             <div
               key={item.id}
-              onClick={() => pkg.handleSelectPackage(item.id)}
+              onClick={() => {
+                if (!isOutOfStock) pkg.handleSelectPackage(item.id);
+              }}
               role="button"
-              tabIndex={0}
+              tabIndex={isOutOfStock ? -1 : 0}
+              aria-disabled={isOutOfStock}
               onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
+                if (!isOutOfStock && (e.key === 'Enter' || e.key === ' ')) {
                   e.preventDefault();
                   pkg.handleSelectPackage(item.id);
                 }
               }}
-              className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-5 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
-                isSelected
-                  ? 'border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
-                  : 'border border-sreang-yellow shadow-sm'
+              className={`flex flex-col items-center rounded-2xl bg-white p-5 text-center transition ${
+                isOutOfStock
+                  ? 'cursor-not-allowed border border-slate-200 bg-slate-100/80 opacity-50'
+                  : isSelected
+                    ? 'cursor-pointer border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md hover:-translate-y-0.5'
+                    : 'cursor-pointer border border-sreang-yellow shadow-sm hover:-translate-y-0.5 hover:shadow-md'
               }`}
             >
               <div className="relative mb-3.5 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
@@ -67,16 +73,22 @@ export default function ReadyPackageSection() {
                 ) : (
                   <ImageIcon size={34} className="text-sreang-muted/40" />
                 )}
-                {item.popular && (
+                {item.popular && !isOutOfStock && (
                   <span className="absolute right-2.5 top-2.5 rounded-full bg-sreang-yellow px-2.5 py-0.5 text-[11px] font-bold text-sreang-ink">
                     Favorit
                   </span>
                 )}
-                {isSelected && (
-                  <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                    <Check size={12} />
-                    Dipilih
+                {isOutOfStock ? (
+                  <span className="absolute left-2.5 top-2.5 inline-flex items-center rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                    Habis
                   </span>
+                ) : (
+                  isSelected && (
+                    <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                      <Check size={12} />
+                      Dipilih
+                    </span>
+                  )
                 )}
               </div>
 

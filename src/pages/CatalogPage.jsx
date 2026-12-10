@@ -75,17 +75,23 @@ export default function CatalogPage() {
                         <div className="mx-auto h-4 w-2/3 rounded bg-slate-200" />
                       </div>
                     ))
-                  : order.availableModels.map((model) => {
-                  const active = model.id === order.selectedModelId;
+                  : order.models.map((model) => {
+                  const isOutOfStock = model.isAvailable === false;
+                  const active = !isOutOfStock && model.id === order.selectedModel?.id;
                   return (
                     <button
                       type="button"
                       key={model.id}
-                      onClick={() => order.setSelectedModelId(model.id)}
-                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
-                        active
-                          ? 'border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
-                          : 'border border-sreang-yellow shadow-sm'
+                      disabled={isOutOfStock}
+                      onClick={() => {
+                        if (!isOutOfStock) order.setSelectedModelId(model.id);
+                      }}
+                      className={`flex flex-col items-center rounded-2xl bg-white p-4 text-center transition ${
+                        isOutOfStock
+                          ? 'cursor-not-allowed border border-slate-200 bg-slate-100/80 opacity-50'
+                          : active
+                            ? 'cursor-pointer border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md hover:-translate-y-0.5'
+                            : 'cursor-pointer border border-sreang-yellow shadow-sm hover:-translate-y-0.5 hover:shadow-md'
                       }`}
                     >
                       <div className="relative mb-3 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
@@ -98,11 +104,17 @@ export default function CatalogPage() {
                         ) : (
                           <ImageIcon size={32} className="text-sreang-muted/40" />
                         )}
-                        {active && (
-                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                            <Check size={12} />
-                            Dipilih
+                        {isOutOfStock ? (
+                          <span className="absolute left-2.5 top-2.5 inline-flex items-center rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                            Habis
                           </span>
+                        ) : (
+                          active && (
+                            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                              <Check size={12} />
+                              Dipilih
+                            </span>
+                          )
                         )}
                       </div>
                       <span className="font-serif text-base text-sreang-green">
@@ -131,17 +143,23 @@ export default function CatalogPage() {
                         <div className="mx-auto h-3 w-1/2 rounded bg-slate-200" />
                       </div>
                     ))
-                  : order.availableWraps.map((wrap) => {
-                  const active = wrap.id === order.selectedWrapId;
+                  : order.wraps.map((wrap) => {
+                  const isOutOfStock = wrap.isAvailable === false;
+                  const active = !isOutOfStock && wrap.id === order.selectedWrap?.id;
                   return (
                     <button
                       type="button"
                       key={wrap.id}
-                      onClick={() => order.setSelectedWrapId(wrap.id)}
-                      className={`flex cursor-pointer flex-col items-center rounded-2xl bg-white p-4 text-center transition hover:-translate-y-0.5 hover:shadow-md ${
-                        active
-                          ? 'border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md'
-                          : 'border border-sreang-yellow shadow-sm'
+                      disabled={isOutOfStock}
+                      onClick={() => {
+                        if (!isOutOfStock) order.setSelectedWrapId(wrap.id);
+                      }}
+                      className={`flex flex-col items-center rounded-2xl bg-white p-4 text-center transition ${
+                        isOutOfStock
+                          ? 'cursor-not-allowed border border-slate-200 bg-slate-100/80 opacity-50'
+                          : active
+                            ? 'cursor-pointer border-2 border-sreang-green bg-sreang-mint-soft/30 shadow-md hover:-translate-y-0.5'
+                            : 'cursor-pointer border border-sreang-yellow shadow-sm hover:-translate-y-0.5 hover:shadow-md'
                       }`}
                     >
                       <div className="relative mb-3 grid aspect-[3/4] w-full place-items-center overflow-hidden rounded-xl bg-sreang-cream">
@@ -154,11 +172,17 @@ export default function CatalogPage() {
                         ) : (
                           <ImageIcon size={30} className="text-sreang-muted/40" />
                         )}
-                        {active && (
-                          <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
-                            <Check size={12} />
-                            Dipilih
+                        {isOutOfStock ? (
+                          <span className="absolute left-2.5 top-2.5 inline-flex items-center rounded-full bg-rose-600 px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                            Habis
                           </span>
+                        ) : (
+                          active && (
+                            <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-sreang-green px-2.5 py-0.5 text-[11px] font-semibold text-white">
+                              <Check size={12} />
+                              Dipilih
+                            </span>
+                          )
                         )}
                       </div>
                       <span className="font-serif text-base text-sreang-green">
@@ -175,7 +199,7 @@ export default function CatalogPage() {
 
             {/* 3. Pilih Jenis Bunga */}
             <FlowerSelector
-              flowers={order.availableFlowers}
+              flowers={order.flowers}
               isLoading={order.isLoadingInitial}
               selectedFlowers={order.selectedFlowers}
               isMixSelected={order.isMixSelected}

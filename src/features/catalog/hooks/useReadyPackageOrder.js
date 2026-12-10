@@ -106,6 +106,7 @@ export function useReadyPackageOrder() {
   };
 
   const handleSelectPackage = (pkgId) => {
+    if (!availablePackages.some((p) => p.id === pkgId)) return;
     setSelectedPackageId(pkgId);
     const formEl = document.getElementById('paket-order-form');
     if (formEl) {
@@ -188,6 +189,7 @@ export function useReadyPackageOrder() {
   };
 
   return {
+    packages,
     availablePackages,
     isLoadingInitial,
     selectedPackage,

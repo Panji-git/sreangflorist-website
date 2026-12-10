@@ -340,8 +340,21 @@ export async function updateOrderStatusInSupabase(orderId, status) {
 }
 
 export async function updateTableRowInSupabase(table, id, payload) {
-  const { error } = await supabase.from(table).update(payload).eq('id', id);
-  return !error;
+  const { data, error } = await supabase
+    .from(table)
+    .update(payload)
+    .eq('id', id)
+    .select()
+    .maybeSingle();
+
+  if (error || !data) {
+    console.error(
+      `[Supabase UPDATE ${table}] Gagal update id=${id}:`,
+      error || '0 rows updated (periksa policy RLS UPDATE di Supabase)'
+    );
+    return false;
+  }
+  return true;
 }
 
 export async function insertTableRowInSupabase(table, payload) {
