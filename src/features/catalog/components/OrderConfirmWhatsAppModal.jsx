@@ -15,9 +15,6 @@ export default function OrderConfirmWhatsAppModal({
   useEffect(() => {
     if (!pendingOrder) return undefined;
 
-    // Focus the primary action button as soon as the confirmation modal appears
-    confirmBtnRef.current?.focus({ preventScroll: true });
-
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -37,13 +34,15 @@ export default function OrderConfirmWhatsAppModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[9999] overflow-y-auto bg-black/75 backdrop-blur-sm"
+      style={{ WebkitOverflowScrolling: 'touch' }}
       role="dialog"
       aria-modal="true"
       aria-labelledby="wa-confirm-title"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="my-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-sreang-yellow/60 bg-white p-6 text-sreang-ink shadow-2xl sm:p-8">
+      <div className="flex min-h-full items-center justify-center p-4">
+        <div className="w-full max-w-lg rounded-2xl border border-sreang-yellow/60 bg-white p-6 text-sreang-ink shadow-2xl sm:p-8">
         <div className="mb-4 flex items-start gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sreang-mint-soft text-sreang-green">
             <MessageCircle size={22} />
@@ -123,6 +122,7 @@ export default function OrderConfirmWhatsAppModal({
             <XCircle size={15} />
             Batal (Jangan Simpan Pesanan)
           </button>
+        </div>
         </div>
       </div>
     </div>,
