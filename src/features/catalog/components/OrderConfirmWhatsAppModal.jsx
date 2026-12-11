@@ -15,11 +15,6 @@ export default function OrderConfirmWhatsAppModal({
   useEffect(() => {
     if (!pendingOrder) return undefined;
 
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
-    document.body.style.overflow = 'hidden';
-    document.documentElement.style.overflow = 'hidden';
-
     // Focus the primary action button as soon as the confirmation modal appears
     confirmBtnRef.current?.focus({ preventScroll: true });
 
@@ -32,8 +27,6 @@ export default function OrderConfirmWhatsAppModal({
     window.addEventListener('keydown', handleKeyDown, true);
 
     return () => {
-      document.body.style.overflow = prevBodyOverflow;
-      document.documentElement.style.overflow = prevHtmlOverflow;
       window.removeEventListener('keydown', handleKeyDown, true);
     };
   }, [pendingOrder]);
@@ -44,13 +37,13 @@ export default function OrderConfirmWhatsAppModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none bg-black/75 p-4 backdrop-blur-sm touch-none"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/75 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="wa-confirm-title"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-sreang-yellow/60 bg-white p-6 text-sreang-ink shadow-2xl touch-auto sm:p-8">
+      <div className="my-auto max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-2xl border border-sreang-yellow/60 bg-white p-6 text-sreang-ink shadow-2xl sm:p-8">
         <div className="mb-4 flex items-start gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sreang-mint-soft text-sreang-green">
             <MessageCircle size={22} />
