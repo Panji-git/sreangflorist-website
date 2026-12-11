@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { CheckCircle2, ExternalLink, Loader2, MessageCircle, XCircle } from 'lucide-react';
 import { formatRupiah } from '../../../shared/utils/formatters';
 
@@ -20,7 +21,7 @@ export default function OrderConfirmWhatsAppModal({
     document.documentElement.style.overflow = 'hidden';
 
     // Focus the primary action button as soon as the confirmation modal appears
-    confirmBtnRef.current?.focus();
+    confirmBtnRef.current?.focus({ preventScroll: true });
 
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
@@ -41,7 +42,7 @@ export default function OrderConfirmWhatsAppModal({
 
   const { payload, waUrl } = pendingOrder;
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-[100] flex items-center justify-center overflow-hidden overscroll-none bg-black/75 p-4 backdrop-blur-sm touch-none"
       role="dialog"
@@ -49,7 +50,7 @@ export default function OrderConfirmWhatsAppModal({
       aria-labelledby="wa-confirm-title"
       onClick={(e) => e.stopPropagation()}
     >
-      <div className="w-full max-w-lg rounded-2xl border border-sreang-yellow/60 bg-white p-7 text-sreang-ink shadow-2xl sm:p-8">
+      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto overscroll-contain rounded-2xl border border-sreang-yellow/60 bg-white p-6 text-sreang-ink shadow-2xl touch-auto sm:p-8">
         <div className="mb-4 flex items-start gap-3">
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-sreang-mint-soft text-sreang-green">
             <MessageCircle size={22} />
@@ -131,6 +132,7 @@ export default function OrderConfirmWhatsAppModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
