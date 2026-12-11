@@ -34,7 +34,7 @@ export default function OrderConfirmWhatsAppModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[9999] overflow-y-auto bg-black/75 backdrop-blur-sm"
+      className="fixed inset-0 z-[9999] overflow-y-auto bg-black/75"
       style={{ WebkitOverflowScrolling: 'touch' }}
       role="dialog"
       aria-modal="true"
