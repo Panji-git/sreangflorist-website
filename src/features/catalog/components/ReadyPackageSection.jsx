@@ -1,8 +1,7 @@
 import { Link } from 'react-router-dom';
-import { Calendar, Check, Image as ImageIcon, MessageCircle, PackageX } from 'lucide-react';
+import { Calendar, Check, Image as ImageIcon, Loader2, MessageCircle, PackageX } from 'lucide-react';
 import { formatRupiah } from '../../../shared/utils/formatters';
 import { useReadyPackageOrder } from '../hooks/useReadyPackageOrder';
-import OrderConfirmWhatsAppModal from './OrderConfirmWhatsAppModal';
 
 export default function ReadyPackageSection({
   catalogId = 'buket',
@@ -307,10 +306,15 @@ export default function ReadyPackageSection({
 
             <button
               type="submit"
-              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-sreang-yellow px-7 py-3.5 text-base font-semibold text-sreang-ink transition hover:-translate-y-0.5 hover:brightness-95"
+              disabled={pkg.isSubmitting}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-sreang-yellow px-7 py-3.5 text-base font-semibold text-sreang-ink transition hover:-translate-y-0.5 hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              <MessageCircle size={18} />
-              Pesan Sekarang
+              {pkg.isSubmitting ? (
+                <Loader2 size={18} className="animate-spin" />
+              ) : (
+                <MessageCircle size={18} />
+              )}
+              {pkg.isSubmitting ? 'Menyimpan Pesanan...' : 'Pesan Sekarang'}
             </button>
           </div>
 
@@ -344,14 +348,6 @@ export default function ReadyPackageSection({
           )}
         </form>
       )}
-
-      <OrderConfirmWhatsAppModal
-        pendingOrder={pkg.pendingOrder}
-        isSaving={pkg.isConfirmingOrder}
-        error={pkg.confirmError}
-        onConfirmSent={pkg.confirmPendingOrder}
-        onCancel={pkg.cancelPendingOrder}
-      />
     </div>
   );
 }

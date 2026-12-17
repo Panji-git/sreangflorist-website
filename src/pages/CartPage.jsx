@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, ShoppingBag, Calendar, Clock, Search } from 'lucide-react';
+import { CheckCircle2, Loader2, MessageCircle, ShoppingBag, Calendar, Clock, Search } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import { formatRupiah, formatDateIndo } from '../shared/utils/formatters';
 import BouquetIllustration from '../components/BouquetIllustration';
@@ -15,11 +15,44 @@ export default function CartPage() {
     packages,
     storeSettings,
     findOrderByNumber,
+    updateOrder,
+    showToast,
   } = useApp();
 
   const [orderQuery, setOrderQuery] = useState('');
   const [trackedOrder, setTrackedOrder] = useState(null);
   const [orderSearched, setOrderSearched] = useState(false);
+  const [confirmingOrderId, setConfirmingOrderId] = useState(null);
+
+  const handleConfirmOrder = async (order) => {
+    if (confirmingOrderId) return;
+    setConfirmingOrderId(order.id);
+    try {
+      const marker = '[Dikonfirmasi Customer]';
+      const existingNotes = (order.notes || '').trim();
+      const nextNotes = existingNotes.includes(marker)
+        ? existingNotes
+        : existingNotes
+          ? `${existingNotes} ${marker}`
+          : marker;
+      const ok = await updateOrder(order.id, { notes: nextNotes });
+      if (ok) {
+        showToast(
+          `Pesanan ${order.id} berhasil dikonfirmasi! Menunggu diproses admin.`,
+          'success'
+        );
+      }
+    } finally {
+      setConfirmingOrderId(null);
+    }
+  };
+
+  const buildSingleOrderWaUrl = (order) => {
+    const text = `Halo Admin ${storeSettings.name}, saya ${
+      user?.fullName || user?.username || 'Pelanggan'
+    } ingin mengonfirmasi pesanan ${order.id}: ${order.modelName} (${order.wrapName}, ${order.sizeLabel}) - Total ${formatRupiah(order.totalPrice)}.`;
+    return `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(text)}`;
+  };
 
   const handleTrackOrder = (e) => {
     e.preventDefault();
@@ -145,6 +178,13 @@ export default function CartPage() {
                   models[0];
                 const wrap =
                   wraps.find((w) => w.id === order.wrapId) || wraps[0];
+                const isWaitingConfirmation = order.status === 'Menunggu Konfirmasi';
+                const isCustomerConfirmed = (order.notes || '').includes(
+                  '[Dikonfirmasi Customer]'
+                );
+                const cleanNotes = (order.notes || '')
+                  .replace('[Dikonfirmasi Customer]', '')
+                  .trim();
 
                 return (
                   <article
@@ -153,7 +193,7 @@ export default function CartPage() {
                   >
                     <div className="flex min-w-0 items-center gap-4">
                       <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-sreang-yellow bg-sreang-cream">
-                        {model.imageUrl ? (
+                        {model?.imageUrl ? (
                           <img
                             src={model.imageUrl}
                             alt={model.name}
@@ -161,9 +201,9 @@ export default function CartPage() {
                           />
                         ) : (
                           <BouquetIllustration
-                            petalColor={model.petalColor}
-                            accentColor={model.accentColor}
-                            wrapColor={wrap.swatch}
+                            petalColor={model?.petalColor}
+                            accentColor={model?.accentColor}
+                            wrapColor={wrap?.swatch}
                             size={68}
                           />
                         )}
@@ -175,6 +215,12 @@ export default function CartPage() {
                             {order.id}
                           </span>
                           <OrderStatusBadge status={order.status} />
+                          {isWaitingConfirmation && isCustomerConfirmed && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                              <CheckCircle2 size={12} />
+                              Sudah Dikonfirmasi
+                            </span>
+                          )}
                         </div>
 
                         <div className="mb-2 flex flex-wrap gap-2">
@@ -207,16 +253,16 @@ export default function CartPage() {
                           )}
                         </div>
 
-                        {order.notes && (
+                        {cleanNotes && (
                           <p className="mt-1 text-xs text-sreang-muted">
-                            Catatan: {order.notes}
+                            Catatan: {cleanNotes}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex flex-row flex-wrap gap-2 border-t border-dashed border-[#D3E0DA] pt-3 md:min-w-48 md:flex-col md:border-l md:border-t-0 md:pl-5 md:pt-0">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sreang-green px-3.5 py-1.5 text-xs font-medium text-white">
+                    <div className="flex flex-row flex-wrap gap-2 border-t border-dashed border-[#D3E0DA] pt-3 md:min-w-52 md:flex-col md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-sreang-green px-3.5 py-1.5 text-xs font-medium text-white">
                         <Calendar size={13} />
                         {formatDateIndo(order.pickupDate)}
                       </span>
@@ -224,6 +270,35 @@ export default function CartPage() {
                         <Clock size={13} />
                         {order.pickupTime} WIB
                       </span>
+
+                      {isWaitingConfirmation && !isCustomerConfirmed && (
+                        <div className="mt-1 flex w-full flex-wrap gap-2 md:flex-col">
+                          <button
+                            type="button"
+                            onClick={() => handleConfirmOrder(order)}
+                            disabled={confirmingOrderId === order.id}
+                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-sreang-yellow px-4 py-2 text-xs font-bold text-sreang-ink transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-65"
+                          >
+                            {confirmingOrderId === order.id ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <CheckCircle2 size={14} />
+                            )}
+                            {confirmingOrderId === order.id
+                              ? 'Mengonfirmasi...'
+                              : 'Konfirmasi Pesanan'}
+                          </button>
+                          <a
+                            href={buildSingleOrderWaUrl(order)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-sreang-green px-4 py-1.5 text-xs font-semibold text-sreang-green transition hover:bg-sreang-mint-soft"
+                          >
+                            <MessageCircle size={13} />
+                            Chat Admin
+                          </a>
+                        </div>
+                      )}
                     </div>
                   </article>
                 );
