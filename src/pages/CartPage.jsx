@@ -15,6 +15,7 @@ export default function CartPage() {
     wraps,
     packages,
     storeSettings,
+    isLoadingInitial,
     findOrderByNumber,
     updateOrderStatus,
     showToast,
@@ -165,7 +166,40 @@ export default function CartPage() {
           )}
         </form>
 
-        {customerOrders.length === 0 ? (
+        {isLoadingInitial ? (
+          <div className="flex flex-col gap-4">
+            {[1, 2].map((n) => (
+              <div
+                key={n}
+                className="grid animate-pulse grid-cols-1 items-center gap-4 rounded-2xl border border-sreang-green/30 bg-white p-5 shadow-sm md:grid-cols-[1fr_auto_auto]"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="h-20 w-20 shrink-0 rounded-xl bg-sreang-cream" />
+                  <div className="flex-1 space-y-2">
+                    <div className="flex gap-2">
+                      <div className="h-5 w-20 rounded bg-slate-200" />
+                      <div className="h-5 w-32 rounded-full bg-slate-200" />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <div className="h-6 w-24 rounded-full bg-slate-200" />
+                      <div className="h-6 w-32 rounded-full bg-slate-200" />
+                      <div className="h-6 w-16 rounded-full bg-slate-200" />
+                    </div>
+                    <div className="h-5 w-24 rounded bg-slate-200" />
+                  </div>
+                </div>
+                <div className="flex gap-2 md:min-w-44 md:flex-col md:border-l md:border-dashed md:border-[#D3E0DA] md:pl-5">
+                  <div className="h-7 w-32 rounded-full bg-slate-200" />
+                  <div className="h-7 w-24 rounded-full bg-slate-200" />
+                </div>
+                <div className="flex gap-2 md:min-w-48 md:flex-col md:border-l md:border-dashed md:border-[#D3E0DA] md:pl-5">
+                  <div className="h-8 w-full rounded-full bg-slate-200" />
+                  <div className="h-8 w-full rounded-full bg-slate-200" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : customerOrders.length === 0 ? (
           <div className="rounded-2xl border border-[#DDE6E1] bg-white px-6 py-14 text-center">
             <ShoppingBag size={42} className="mx-auto mb-3 text-sreang-green" />
             <h2 className="mb-2 text-xl font-bold">Keranjang Masih Kosong</h2>

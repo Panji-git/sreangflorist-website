@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowLeft, ChevronDown, Download, Edit2, FileSpreadsheet, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Download, Edit2, Eye, FileSpreadsheet, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
   DEFAULT_PICKUP_DATE,
@@ -12,6 +12,7 @@ import { formatRupiah, formatDateIndo } from '../shared/utils/formatters';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 import CustomSelect from '../components/CustomSelect';
 import ConfirmModal from '../components/ConfirmModal';
+import OrderDetailModal from '../components/OrderDetailModal';
 import RupiahInput from '../components/RupiahInput';
 import { exportOrdersToCsv, exportOrdersToExcel } from '../features/admin';
 
@@ -29,13 +30,14 @@ const INITIAL_ORDER_FORM = {
 };
 
 export default function AdminHistoryPage() {
-  const { orders, models, wraps, sizes, addOrder, updateOrder, updateOrderStatus, deleteOrder, showToast } = useApp();
+  const { orders, models, wraps, sizes, isLoadingInitial, addOrder, updateOrder, updateOrderStatus, deleteOrder, showToast } = useApp();
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingOrder, setEditingOrder] = useState(null);
   const [deletingOrder, setDeletingOrder] = useState(null);
+  const [detailOrder, setDetailOrder] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [form, setForm] = useState(INITIAL_ORDER_FORM);
@@ -302,7 +304,32 @@ export default function AdminHistoryPage() {
       <div className="admin-panel">
         {/* Mobile Cards */}
         <div className="space-y-3 md:hidden">
-          {historyOrders.length === 0 ? (
+          {isLoadingInitial ? (
+            [1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="animate-pulse rounded-xl border border-[var(--line)] bg-[var(--page)] p-4"
+              >
+                <div className="mb-2 flex items-start justify-between">
+                  <div className="space-y-1.5">
+                    <div className="h-4 w-20 rounded bg-[var(--line)]" />
+                    <div className="h-4 w-32 rounded bg-[var(--line)]" />
+                    <div className="h-3 w-24 rounded bg-[var(--line)]" />
+                  </div>
+                  <div className="h-6 w-24 rounded-full bg-[var(--line)]" />
+                </div>
+                <div className="mb-3 space-y-1.5 border-t border-[var(--line)] pt-2.5">
+                  <div className="h-3.5 w-48 rounded bg-[var(--line)]" />
+                  <div className="h-3 w-36 rounded bg-[var(--line)]" />
+                </div>
+                <div className="flex gap-2">
+                  <div className="h-8 flex-1 rounded-lg bg-[var(--line)]" />
+                  <div className="h-8 flex-1 rounded-lg bg-[var(--line)]" />
+                  <div className="h-8 flex-1 rounded-lg bg-[var(--line)]" />
+                </div>
+              </div>
+            ))
+          ) : historyOrders.length === 0 ? (
             <div className="py-8 text-center text-sm text-[var(--ink-muted)]">
               Belum ada riwayat pesanan pada rentang tanggal tersebut.
             </div>
@@ -348,6 +375,14 @@ export default function AdminHistoryPage() {
                 <div className="flex gap-2">
                   <button
                     type="button"
+                    onClick={() => setDetailOrder(order)}
+                    className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]"
+                  >
+                    <Eye size={13} />
+                    Detail
+                  </button>
+                  <button
+                    type="button"
                     onClick={() => openEditModal(order)}
                     className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]"
                   >
@@ -383,7 +418,34 @@ export default function AdminHistoryPage() {
               </tr>
             </thead>
             <tbody>
-              {historyOrders.length === 0 ? (
+              {isLoadingInitial ? (
+                [1, 2, 3, 4].map((n) => (
+                  <tr key={n} className="animate-pulse border-t border-[var(--line)]">
+                    <td className="px-4 py-3.5"><div className="h-4 w-20 rounded bg-[var(--line)]" /></td>
+                    <td className="px-4 py-3.5">
+                      <div className="mb-1.5 h-4 w-28 rounded bg-[var(--line)]" />
+                      <div className="h-3 w-24 rounded bg-[var(--line)]" />
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <div className="mb-1.5 h-4 w-48 rounded bg-[var(--line)]" />
+                      <div className="h-3 w-36 rounded bg-[var(--line)]" />
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <div className="mb-1.5 h-4 w-28 rounded bg-[var(--line)]" />
+                      <div className="h-3 w-16 rounded bg-[var(--line)]" />
+                    </td>
+                    <td className="px-4 py-3.5"><div className="h-4 w-20 rounded bg-[var(--line)]" /></td>
+                    <td className="px-4 py-3.5"><div className="h-6 w-24 rounded-full bg-[var(--line)]" /></td>
+                    <td className="px-4 py-3.5">
+                      <div className="flex justify-end gap-2">
+                        <div className="h-7 w-16 rounded-lg bg-[var(--line)]" />
+                        <div className="h-7 w-14 rounded-lg bg-[var(--line)]" />
+                        <div className="h-7 w-16 rounded-lg bg-[var(--line)]" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : historyOrders.length === 0 ? (
                 <tr>
                   <td
                     colSpan={7}
@@ -436,6 +498,14 @@ export default function AdminHistoryPage() {
                     </td>
                     <td className="px-4 py-3.5">
                       <div className="flex justify-end gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setDetailOrder(order)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink)] transition hover:border-[#f2c230]"
+                        >
+                          <Eye size={13} />
+                          Detail
+                        </button>
                         <button
                           type="button"
                           onClick={() => openEditModal(order)}
@@ -631,6 +701,11 @@ export default function AdminHistoryPage() {
           </div>
         </div>
       )}
+
+      <OrderDetailModal
+        order={detailOrder}
+        onClose={() => setDetailOrder(null)}
+      />
 
       <ConfirmModal
         open={Boolean(deletingOrder)}

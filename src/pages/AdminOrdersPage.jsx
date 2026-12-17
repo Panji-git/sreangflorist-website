@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, ArrowRight } from 'lucide-react';
+import { Search, ArrowRight, Eye } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
   ACTIVE_ORDER_STATUSES,
@@ -9,11 +9,13 @@ import {
 import { formatRupiah, formatDateIndo } from '../shared/utils/formatters';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 import CustomSelect from '../components/CustomSelect';
+import OrderDetailModal from '../components/OrderDetailModal';
 
 export default function AdminOrdersPage() {
-  const { orders, models, updateOrderStatus } = useApp();
+  const { orders, models, updateOrderStatus, isLoadingInitial } = useApp();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [detailOrder, setDetailOrder] = useState(null);
 
   const activeCount = useMemo(
     () => orders.filter((o) => ACTIVE_ORDER_STATUSES.includes(o.status)).length,
@@ -123,7 +125,32 @@ export default function AdminOrdersPage() {
 
         {/* Mobile Cards */}
         <div className="space-y-3 md:hidden">
-          {activeOrders.length === 0 ? (
+          {isLoadingInitial ? (
+            [1, 2, 3].map((n) => (
+              <div
+                key={n}
+                className="animate-pulse rounded-xl border border-[var(--line)] bg-[var(--page)] p-4"
+              >
+                <div className="mb-2 flex items-start justify-between">
+                  <div className="space-y-1.5">
+                    <div className="h-4 w-20 rounded bg-[var(--line)]" />
+                    <div className="h-4 w-32 rounded bg-[var(--line)]" />
+                    <div className="h-3 w-24 rounded bg-[var(--line)]" />
+                  </div>
+                  <div className="h-6 w-28 rounded-full bg-[var(--line)]" />
+                </div>
+                <div className="mb-3 space-y-1.5 border-t border-[var(--line)] pt-2.5">
+                  <div className="h-3.5 w-48 rounded bg-[var(--line)]" />
+                  <div className="h-3 w-36 rounded bg-[var(--line)]" />
+                  <div className="flex justify-between pt-1">
+                    <div className="h-3 w-28 rounded bg-[var(--line)]" />
+                    <div className="h-4 w-20 rounded bg-[var(--line)]" />
+                  </div>
+                </div>
+                <div className="h-9 w-full rounded-xl bg-[var(--line)]" />
+              </div>
+            ))
+          ) : activeOrders.length === 0 ? (
             <div className="py-8 text-center text-sm text-[var(--ink-muted)]">
               Tidak ada pesanan aktif yang sesuai filter.
             </div>
@@ -171,17 +198,27 @@ export default function AdminOrdersPage() {
                   <label className="mb-1 block text-[11px] font-semibold text-[var(--ink-muted)]">
                     Ubah Status
                   </label>
-                  <CustomSelect
-                    ariaLabel={`Ubah status ${order.id}`}
-                    className="w-full"
-                    buttonClassName="px-3 py-2 text-xs"
-                    value={order.status}
-                    onChange={(val) => updateOrderStatus(order.id, val)}
-                    options={ORDER_STATUSES.map((st) => ({
-                      value: st,
-                      label: st,
-                    }))}
-                  />
+                  <div className="flex items-center gap-2">
+                    <CustomSelect
+                      ariaLabel={`Ubah status ${order.id}`}
+                      className="flex-1"
+                      buttonClassName="px-3 py-2 text-xs"
+                      value={order.status}
+                      onChange={(val) => updateOrderStatus(order.id, val)}
+                      options={ORDER_STATUSES.map((st) => ({
+                        value: st,
+                        label: st,
+                      }))}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setDetailOrder(order)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]"
+                    >
+                      <Eye size={14} />
+                      Detail
+                    </button>
+                  </div>
                 </div>
               </div>
             ))
@@ -203,7 +240,33 @@ export default function AdminOrdersPage() {
               </tr>
             </thead>
             <tbody>
-              {activeOrders.length === 0 ? (
+              {isLoadingInitial ? (
+                [1, 2, 3, 4].map((n) => (
+                  <tr key={n} className="animate-pulse border-t border-[var(--line)]">
+                    <td className="px-4 py-3.5"><div className="h-4 w-20 rounded bg-[var(--line)]" /></td>
+                    <td className="px-4 py-3.5">
+                      <div className="mb-1.5 h-4 w-28 rounded bg-[var(--line)]" />
+                      <div className="h-3 w-24 rounded bg-[var(--line)]" />
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <div className="mb-1.5 h-4 w-48 rounded bg-[var(--line)]" />
+                      <div className="h-3 w-36 rounded bg-[var(--line)]" />
+                    </td>
+                    <td className="px-4 py-3.5">
+                      <div className="mb-1.5 h-4 w-28 rounded bg-[var(--line)]" />
+                      <div className="h-3 w-16 rounded bg-[var(--line)]" />
+                    </td>
+                    <td className="px-4 py-3.5"><div className="h-4 w-20 rounded bg-[var(--line)]" /></td>
+                    <td className="px-4 py-3.5"><div className="h-6 w-28 rounded-full bg-[var(--line)]" /></td>
+                    <td className="px-4 py-3.5">
+                      <div className="flex gap-2">
+                        <div className="h-8 w-44 rounded-xl bg-[var(--line)]" />
+                        <div className="h-8 w-16 rounded-lg bg-[var(--line)]" />
+                      </div>
+                    </td>
+                  </tr>
+                ))
+              ) : activeOrders.length === 0 ? (
                 <tr>
                   <td
                     colSpan={7}
@@ -256,17 +319,27 @@ export default function AdminOrdersPage() {
                       <OrderStatusBadge status={order.status} />
                     </td>
                     <td className="px-4 py-3.5">
-                      <CustomSelect
-                        ariaLabel={`Ubah status ${order.id}`}
-                        className="min-w-44"
-                        buttonClassName="px-2.5 py-1.5 text-xs"
-                        value={order.status}
-                        onChange={(val) => updateOrderStatus(order.id, val)}
-                        options={ORDER_STATUSES.map((st) => ({
-                          value: st,
-                          label: st,
-                        }))}
-                      />
+                      <div className="flex items-center gap-2">
+                        <CustomSelect
+                          ariaLabel={`Ubah status ${order.id}`}
+                          className="min-w-44"
+                          buttonClassName="px-2.5 py-1.5 text-xs"
+                          value={order.status}
+                          onChange={(val) => updateOrderStatus(order.id, val)}
+                          options={ORDER_STATUSES.map((st) => ({
+                            value: st,
+                            label: st,
+                          }))}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setDetailOrder(order)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink)] transition hover:border-[#f2c230]"
+                        >
+                          <Eye size={13} />
+                          Detail
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))
@@ -275,6 +348,11 @@ export default function AdminOrdersPage() {
           </table>
         </div>
       </div>
+
+      <OrderDetailModal
+        order={detailOrder}
+        onClose={() => setDetailOrder(null)}
+      />
     </section>
   );
 }
