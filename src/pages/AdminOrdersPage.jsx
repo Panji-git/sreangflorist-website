@@ -152,6 +152,11 @@ export default function AdminOrdersPage() {
                       : order.sizeLabel}
                     {order.notes ? ` — "${order.notes}"` : ''}
                   </div>
+                  {order.flowersSummary && (
+                    <div className="text-[var(--ink-muted)]">
+                      Bunga: {order.flowersSummary}
+                    </div>
+                  )}
                   <div className="flex items-center justify-between pt-1">
                     <span className="text-[var(--ink-muted)]">
                       {formatDateIndo(order.pickupDate)} • {order.pickupTime} WIB
@@ -232,6 +237,11 @@ export default function AdminOrdersPage() {
                           : order.sizeLabel}
                         {order.notes ? ` — "${order.notes}"` : ''}
                       </div>
+                      {order.flowersSummary && (
+                        <div className="mt-0.5 text-xs text-[var(--ink-muted)]">
+                          Bunga: {order.flowersSummary}
+                        </div>
+                      )}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5">
                       <div>{formatDateIndo(order.pickupDate)}</div>
