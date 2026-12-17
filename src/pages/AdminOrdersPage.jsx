@@ -1,21 +1,83 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, ArrowRight, Eye } from 'lucide-react';
+import { Search, ArrowRight, Edit2, Eye, X } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import {
   ACTIVE_ORDER_STATUSES,
+  DEFAULT_PICKUP_DATE,
+  DEFAULT_PICKUP_TIME,
   ORDER_STATUSES,
 } from '../shared/constants/orderConstants';
 import { formatRupiah, formatDateIndo } from '../shared/utils/formatters';
 import OrderStatusBadge from '../components/OrderStatusBadge';
 import CustomSelect from '../components/CustomSelect';
 import OrderDetailModal from '../components/OrderDetailModal';
+import RupiahInput from '../components/RupiahInput';
 
 export default function AdminOrdersPage() {
-  const { orders, models, updateOrderStatus, isLoadingInitial } = useApp();
+  const { orders, models, updateOrderStatus, updateOrder, showToast, isLoadingInitial } = useApp();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [detailOrder, setDetailOrder] = useState(null);
+  const [editingOrder, setEditingOrder] = useState(null);
+  const [isSavingEdit, setIsSavingEdit] = useState(false);
+  const [editForm, setEditForm] = useState({
+    customerName: '',
+    customerPhone: '',
+    style: '',
+    wrap: '',
+    size: 'M',
+    totalPrice: 0,
+    pickupDate: DEFAULT_PICKUP_DATE,
+    pickupTime: DEFAULT_PICKUP_TIME,
+    status: 'Menunggu Konfirmasi',
+    notes: '',
+  });
+
+  const openEditModal = (order) => {
+    setEditingOrder(order);
+    setEditForm({
+      customerName: order.customerName || '',
+      customerPhone: order.customerPhone || '',
+      style: order.modelName || order.style || '',
+      wrap: order.wrapName || order.wrap || '',
+      size: order.size || order.sizeId || 'M',
+      totalPrice: Number(order.totalPrice) || 0,
+      pickupDate: order.pickupDate || DEFAULT_PICKUP_DATE,
+      pickupTime: order.pickupTime || DEFAULT_PICKUP_TIME,
+      status: order.status || 'Menunggu Konfirmasi',
+      notes: order.notes || '',
+    });
+  };
+
+  const handleSaveEdit = async (e) => {
+    e.preventDefault();
+    if (!editingOrder || isSavingEdit) return;
+    setIsSavingEdit(true);
+    try {
+      const ok = await updateOrder(editingOrder.id, {
+        customerName: editForm.customerName,
+        customerPhone: editForm.customerPhone,
+        style: editForm.style,
+        wrap: editForm.wrap,
+        size: editForm.size,
+        totalPrice: Number(editForm.totalPrice) || 0,
+        pickupDate: editForm.pickupDate,
+        pickupTime: editForm.pickupTime,
+        status: editForm.status,
+        notes: editForm.notes,
+      });
+      if (ok) {
+        showToast(`Pesanan ${editingOrder.id} berhasil diperbarui.`, 'success');
+        setEditingOrder(null);
+      }
+    } finally {
+      setIsSavingEdit(false);
+    }
+  };
+
+  const inputCls =
+    'w-full rounded-xl border border-[var(--line)] bg-[var(--page)] px-3.5 py-2 text-sm text-[var(--ink)] focus:border-[#f2c230] focus:outline-none';
 
   const activeCount = useMemo(
     () => orders.filter((o) => ACTIVE_ORDER_STATUSES.includes(o.status)).length,
@@ -218,6 +280,14 @@ export default function AdminOrdersPage() {
                       <Eye size={14} />
                       Detail
                     </button>
+                    <button
+                      type="button"
+                      onClick={() => openEditModal(order)}
+                      className="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-[var(--line)] bg-[var(--card)] px-3 py-2 text-xs font-semibold text-[var(--ink)] transition hover:border-[#f2c230]"
+                    >
+                      <Edit2 size={14} />
+                      Edit
+                    </button>
                   </div>
                 </div>
               </div>
@@ -339,6 +409,14 @@ export default function AdminOrdersPage() {
                           <Eye size={13} />
                           Detail
                         </button>
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(order)}
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-[var(--line)] px-2.5 py-1.5 text-xs font-medium text-[var(--ink)] transition hover:border-[#f2c230]"
+                        >
+                          <Edit2 size={13} />
+                          Edit
+                        </button>
                       </div>
                     </td>
                   </tr>
@@ -353,6 +431,196 @@ export default function AdminOrdersPage() {
         order={detailOrder}
         onClose={() => setDetailOrder(null)}
       />
+
+      {/* Modal Edit Pesanan Aktif */}
+      {editingOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-[var(--line)] bg-[var(--card)] p-6 shadow-2xl">
+            <div className="mb-4 flex items-center justify-between">
+              <h2 className="text-lg font-bold text-[var(--ink)]">
+                Edit Pesanan {editingOrder.id}
+              </h2>
+              <button
+                type="button"
+                onClick={() => setEditingOrder(null)}
+                className="cursor-pointer rounded-lg p-1 text-[var(--ink-muted)] hover:text-[var(--ink)]"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            <form onSubmit={handleSaveEdit} className="space-y-4">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Nama Pelanggan
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    className={inputCls}
+                    value={editForm.customerName}
+                    onChange={(e) =>
+                      setEditForm((p) => ({ ...p, customerName: e.target.value }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    No. WhatsApp / HP
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    className={inputCls}
+                    value={editForm.customerPhone}
+                    onChange={(e) =>
+                      setEditForm((p) => ({ ...p, customerPhone: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Model / Style
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    className={inputCls}
+                    value={editForm.style}
+                    onChange={(e) =>
+                      setEditForm((p) => ({ ...p, style: e.target.value }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Jenis Wrap
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    className={inputCls}
+                    value={editForm.wrap}
+                    onChange={(e) =>
+                      setEditForm((p) => ({ ...p, wrap: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Ukuran
+                  </label>
+                  <input
+                    type="text"
+                    className={inputCls}
+                    value={editForm.size}
+                    onChange={(e) =>
+                      setEditForm((p) => ({ ...p, size: e.target.value }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Total Harga (Rp)
+                  </label>
+                  <RupiahInput
+                    required
+                    className={inputCls}
+                    value={editForm.totalPrice}
+                    onChange={(val) =>
+                      setEditForm((p) => ({ ...p, totalPrice: val }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Status
+                  </label>
+                  <CustomSelect
+                    value={editForm.status}
+                    onChange={(val) =>
+                      setEditForm((p) => ({ ...p, status: val }))
+                    }
+                    options={ORDER_STATUSES.map((s) => ({
+                      value: s,
+                      label: s,
+                    }))}
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Tanggal Ambil
+                  </label>
+                  <input
+                    type="date"
+                    required
+                    className={inputCls}
+                    value={editForm.pickupDate}
+                    onChange={(e) =>
+                      setEditForm((p) => ({ ...p, pickupDate: e.target.value }))
+                    }
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                    Jam Ambil
+                  </label>
+                  <input
+                    type="time"
+                    required
+                    className={inputCls}
+                    value={editForm.pickupTime}
+                    onChange={(e) =>
+                      setEditForm((p) => ({ ...p, pickupTime: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-[var(--ink-muted)]">
+                  Catatan
+                </label>
+                <textarea
+                  rows={2}
+                  className={inputCls}
+                  value={editForm.notes}
+                  onChange={(e) =>
+                    setEditForm((p) => ({ ...p, notes: e.target.value }))
+                  }
+                />
+              </div>
+
+              <div className="flex justify-end gap-2 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setEditingOrder(null)}
+                  className="cursor-pointer rounded-full border border-[var(--line)] px-4 py-2 text-xs font-semibold text-[var(--ink)]"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingEdit}
+                  className="cursor-pointer rounded-full bg-[#f2c230] px-5 py-2 text-xs font-bold text-[#143a2a] disabled:opacity-50"
+                >
+                  {isSavingEdit ? 'Menyimpan...' : 'Simpan'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </section>
   );
 }
