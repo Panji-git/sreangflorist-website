@@ -356,11 +356,21 @@ export async function createOrderInSupabase(orderInput, userId) {
 }
 
 export async function updateOrderStatusInSupabase(orderId, status) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('orders')
     .update({ status })
-    .eq('id', orderId);
-  return !error;
+    .eq('id', orderId)
+    .select()
+    .maybeSingle();
+
+  if (error || !data) {
+    console.error(
+      `[Supabase UPDATE orders status] Gagal update id=${orderId} status=${status}:`,
+      error || '0 rows updated'
+    );
+    return false;
+  }
+  return true;
 }
 
 export async function updateTableRowInSupabase(table, id, payload) {

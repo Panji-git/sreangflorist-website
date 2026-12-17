@@ -15,7 +15,7 @@ export default function CartPage() {
     packages,
     storeSettings,
     findOrderByNumber,
-    updateOrder,
+    updateOrderStatus,
     showToast,
   } = useApp();
 
@@ -28,17 +28,10 @@ export default function CartPage() {
     if (confirmingOrderId) return;
     setConfirmingOrderId(order.id);
     try {
-      const marker = '[Dikonfirmasi Customer]';
-      const existingNotes = (order.notes || '').trim();
-      const nextNotes = existingNotes.includes(marker)
-        ? existingNotes
-        : existingNotes
-          ? `${existingNotes} ${marker}`
-          : marker;
-      const ok = await updateOrder(order.id, { notes: nextNotes });
+      const ok = await updateOrderStatus(order.id, 'Pesanan Diterima');
       if (ok) {
         showToast(
-          `Pesanan ${order.id} berhasil dikonfirmasi! Menunggu diproses admin.`,
+          `Pesanan ${order.id} diterima! Menunggu diproses oleh admin.`,
           'success'
         );
       }
@@ -179,9 +172,6 @@ export default function CartPage() {
                 const wrap =
                   wraps.find((w) => w.id === order.wrapId) || wraps[0];
                 const isWaitingConfirmation = order.status === 'Menunggu Konfirmasi';
-                const isCustomerConfirmed = (order.notes || '').includes(
-                  '[Dikonfirmasi Customer]'
-                );
                 const cleanNotes = (order.notes || '')
                   .replace('[Dikonfirmasi Customer]', '')
                   .trim();
@@ -215,12 +205,6 @@ export default function CartPage() {
                             {order.id}
                           </span>
                           <OrderStatusBadge status={order.status} />
-                          {isWaitingConfirmation && isCustomerConfirmed && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
-                              <CheckCircle2 size={12} />
-                              Sudah Dikonfirmasi
-                            </span>
-                          )}
                         </div>
 
                         <div className="mb-2 flex flex-wrap gap-2">
@@ -271,7 +255,7 @@ export default function CartPage() {
                         {order.pickupTime} WIB
                       </span>
 
-                      {isWaitingConfirmation && !isCustomerConfirmed && (
+                      {isWaitingConfirmation && (
                         <div className="mt-1 flex w-full flex-wrap gap-2 md:flex-col">
                           <button
                             type="button"
