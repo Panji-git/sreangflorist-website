@@ -95,6 +95,26 @@ export function mapPromoRow(row) {
 
 export function mapOrderRow(row) {
   const flowerNames = Array.isArray(row.jenis_bunga) ? row.jenis_bunga : ['Mix Bebas'];
+  const selectedFlowers = Array.isArray(row.order_flowers)
+    ? row.order_flowers.map((f) => ({
+      id: f.flower_id,
+      name: f.flower_name,
+      qty: Number(f.quantity) || 1,
+      pricePerStem: Number(f.price_per_stem) || 0,
+      subtotal: Number(f.subtotal) || 0,
+    }))
+    : [];
+  const flowersSummary =
+    selectedFlowers.length > 0
+      ? selectedFlowers
+        .map((f) =>
+          f.id === 'mix-bebas' || f.name?.toLowerCase().includes('mix bebas')
+            ? f.name
+            : `${f.name} (${f.qty}x)`
+        )
+        .join(', ')
+      : flowerNames.join(', ');
+
   return {
     id: row.id,
     userId: row.user_id || null,
@@ -109,7 +129,7 @@ export function mapOrderRow(row) {
     modelName: row.style,
     wrapId: (row.wrap || '').toLowerCase().replace(/\s+/g, '-'),
     wrapName: row.wrap,
-    flowersSummary: flowerNames.join(', '),
+    flowersSummary,
     pricingMode: row.pricing_mode,
     sizeId: row.size,
     sizeLabel: row.pricing_mode === 'budget' ? 'Custom Budget' : `Size ${row.size || 'M'}`,
@@ -123,15 +143,7 @@ export function mapOrderRow(row) {
     notes: row.notes || '',
     status: row.status,
     createdAt: row.created_at,
-    selectedFlowers: Array.isArray(row.order_flowers)
-      ? row.order_flowers.map((f) => ({
-        id: f.flower_id,
-        name: f.flower_name,
-        qty: Number(f.quantity) || 1,
-        pricePerStem: Number(f.price_per_stem) || 0,
-        subtotal: Number(f.subtotal) || 0,
-      }))
-      : [],
+    selectedFlowers,
   };
 }
 
@@ -356,11 +368,21 @@ export async function createOrderInSupabase(orderInput, userId) {
 }
 
 export async function updateOrderStatusInSupabase(orderId, status) {
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from('orders')
     .update({ status })
-    .eq('id', orderId);
-  return !error;
+    .eq('id', orderId)
+    .select()
+    .maybeSingle();
+
+  if (error || !data) {
+    console.error(
+      `[Supabase UPDATE orders status] Gagal update id=${orderId} status=${status}:`,
+      error || '0 rows updated'
+    );
+    return false;
+  }
+  return true;
 }
 
 export async function updateTableRowInSupabase(table, id, payload) {

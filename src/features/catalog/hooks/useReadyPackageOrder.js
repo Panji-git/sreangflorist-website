@@ -38,9 +38,7 @@ export function useReadyPackageOrder(catalogId = 'buket') {
   const [promoMessage, setPromoMessage] = useState(null);
   const [formError, setFormError] = useState('');
   const [lastCreatedOrder, setLastCreatedOrder] = useState(null);
-  const [pendingOrder, setPendingOrder] = useState(null);
-  const [isConfirmingOrder, setIsConfirmingOrder] = useState(false);
-  const [confirmError, setConfirmError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const selectedPackage = useMemo(
     () =>
@@ -167,33 +165,22 @@ export function useReadyPackageOrder(catalogId = 'buket') {
       notes,
     });
 
-    const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, payload);
-    setConfirmError('');
-    setPendingOrder({ payload, waUrl });
-    window.open(waUrl, '_blank', 'noopener,noreferrer');
-  };
-
-  const confirmPendingOrder = async () => {
-    if (!pendingOrder || isConfirmingOrder) return;
-    setConfirmError('');
-    setIsConfirmingOrder(true);
+    if (isSubmitting) return;
+    setIsSubmitting(true);
     try {
-      const newOrder = await addOrder(pendingOrder.payload);
+      const newOrder = await addOrder(payload);
       const waUrl = buildOrderWhatsAppUrl(storeSettings.whatsappNumber, newOrder);
       setLastCreatedOrder({ order: newOrder, waUrl });
-      setPendingOrder(null);
-      showToast(`Pesanan ${newOrder.id} berhasil disimpan ke Keranjang!`, 'success');
+      showToast(
+        `Pesanan ${newOrder.id} masuk ke Keranjang! Silakan konfirmasi di Keranjang setelah mengirim WhatsApp.`,
+        'success'
+      );
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
     } catch (err) {
-      setConfirmError(err?.message || 'Gagal menyimpan pesanan. Silakan coba lagi.');
+      setFormError(err?.message || 'Gagal menyimpan pesanan. Silakan coba lagi.');
     } finally {
-      setIsConfirmingOrder(false);
+      setIsSubmitting(false);
     }
-  };
-
-  const cancelPendingOrder = () => {
-    if (isConfirmingOrder) return;
-    setConfirmError('');
-    setPendingOrder(null);
   };
 
   return {
@@ -218,11 +205,7 @@ export function useReadyPackageOrder(catalogId = 'buket') {
     totalPrice,
     formError,
     lastCreatedOrder,
-    pendingOrder,
-    isConfirmingOrder,
-    confirmError,
-    confirmPendingOrder,
-    cancelPendingOrder,
+    isSubmitting,
     handleSelectPackage,
     handleApplyPromo,
     clearPromo,

@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
-import { Check, MessageCircle, Calendar, Image as ImageIcon } from 'lucide-react';
+import { Check, Loader2, MessageCircle, Calendar, Image as ImageIcon } from 'lucide-react';
 import { formatRupiah } from '../shared/utils/formatters';
 import RupiahInput from '../components/RupiahInput';
 import {
   ArrangementSummaryCard,
   FlowerSelector,
-  OrderConfirmWhatsAppModal,
   OrderSummaryCard,
   ReadyPackageSection,
   useCatalogOrder,
@@ -529,10 +528,15 @@ export default function CatalogPage() {
 
               <button
                 type="submit"
-                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-sreang-yellow px-7 py-3.5 text-base font-semibold text-sreang-ink transition hover:-translate-y-0.5 hover:brightness-95"
+                disabled={order.isSubmitting}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-sreang-yellow px-7 py-3.5 text-base font-semibold text-sreang-ink transition hover:-translate-y-0.5 hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <MessageCircle size={18} />
-                Pesan Sekarang
+                {order.isSubmitting ? (
+                  <Loader2 size={18} className="animate-spin" />
+                ) : (
+                  <MessageCircle size={18} />
+                )}
+                {order.isSubmitting ? 'Menyimpan Pesanan...' : 'Pesan Sekarang'}
               </button>
             </div>
 
@@ -567,14 +571,6 @@ export default function CatalogPage() {
           </form>
         )}
       </div>
-
-      <OrderConfirmWhatsAppModal
-        pendingOrder={order.pendingOrder}
-        isSaving={order.isConfirmingOrder}
-        error={order.confirmError}
-        onConfirmSent={order.confirmPendingOrder}
-        onCancel={order.cancelPendingOrder}
-      />
     </section>
   );
 }

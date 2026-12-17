@@ -6,6 +6,7 @@ export const MIX_FLOWER_ID = 'mix-bebas';
 
 export const ORDER_STATUSES = [
   'Menunggu Konfirmasi',
+  'Pesanan Diterima',
   'Diproses',
   'Siap Diambil',
   'Selesai',
@@ -14,6 +15,7 @@ export const ORDER_STATUSES = [
 
 export const ACTIVE_ORDER_STATUSES = [
   'Menunggu Konfirmasi',
+  'Pesanan Diterima',
   'Diproses',
   'Siap Diambil',
 ];
@@ -22,6 +24,7 @@ export const HISTORY_ORDER_STATUSES = ['Selesai', 'Dibatalkan'];
 
 export const STATUS_BADGE_MAP = {
   'Menunggu Konfirmasi': 'bg-amber-100 text-amber-800',
+  'Pesanan Diterima': 'bg-teal-100 text-teal-800',
   Diproses: 'bg-blue-100 text-blue-800',
   'Siap Diambil': 'bg-emerald-100 text-emerald-800',
   Selesai: 'bg-slate-200 text-slate-800',

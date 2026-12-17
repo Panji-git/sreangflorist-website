@@ -76,12 +76,14 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    overscroll-behavior-y: contain;
   }
 
   body {
     font-family: var(--font-sans);
     color: var(--color-sreang-ink);
     background-color: var(--color-sreang-cream);
+    overscroll-behavior-y: contain;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -140,11 +142,10 @@ html[data-theme='dark'] main .text-white {
 @keyframes pageEnter {
   from {
     opacity: 0;
-    transform: translateY(12px);
   }
+
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -157,6 +158,7 @@ html[data-theme='dark'] main .text-white {
     opacity: 0;
     transform: translateX(110%);
   }
+
   to {
     opacity: 1;
     transform: translateX(0);
@@ -177,6 +179,7 @@ html[data-theme='dark'] main .text-white {
   html {
     scroll-behavior: auto;
   }
+
   .page-transition {
     animation: none;
   }

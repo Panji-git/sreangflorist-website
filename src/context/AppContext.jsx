@@ -758,12 +758,24 @@ export function AppProvider({ children }) {
   };
 
   const updateOrderStatus = async (orderId, newStatus) => {
+    const previous = orders.find((o) => o.id === orderId);
     setOrders((prev) =>
       prev.map((order) =>
         order.id === orderId ? { ...order, status: newStatus } : order
       )
     );
-    await updateOrderStatusInSupabase(orderId, newStatus);
+    const ok = await updateOrderStatusInSupabase(orderId, newStatus);
+    if (!ok && previous) {
+      setOrders((prev) =>
+        prev.map((order) => (order.id === orderId ? previous : order))
+      );
+      showToast(
+        'Gagal memperbarui status pesanan di database. Pastikan constraint status Supabase sudah diperbarui.',
+        'error'
+      );
+      return false;
+    }
+    return true;
   };
 
   const updateOrder = async (orderId, updates) => {

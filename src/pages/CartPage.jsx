@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, ShoppingBag, Calendar, Clock, Search } from 'lucide-react';
+import { CheckCircle2, Loader2, MessageCircle, ShoppingBag, Calendar, Clock, Search, XCircle } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import { formatRupiah, formatDateIndo } from '../shared/utils/formatters';
 import BouquetIllustration from '../components/BouquetIllustration';
 import OrderStatusBadge from '../components/OrderStatusBadge';
+import ConfirmModal from '../components/ConfirmModal';
 
 export default function CartPage() {
   const {
@@ -14,12 +15,55 @@ export default function CartPage() {
     wraps,
     packages,
     storeSettings,
+    isLoadingInitial,
     findOrderByNumber,
+    updateOrderStatus,
+    showToast,
   } = useApp();
 
   const [orderQuery, setOrderQuery] = useState('');
   const [trackedOrder, setTrackedOrder] = useState(null);
   const [orderSearched, setOrderSearched] = useState(false);
+  const [confirmingOrderId, setConfirmingOrderId] = useState(null);
+  const [cancellingOrder, setCancellingOrder] = useState(null);
+  const [isCancelling, setIsCancelling] = useState(false);
+
+  const handleConfirmOrder = async (order) => {
+    if (confirmingOrderId) return;
+    setConfirmingOrderId(order.id);
+    try {
+      const ok = await updateOrderStatus(order.id, 'Pesanan Diterima');
+      if (ok) {
+        showToast(
+          `Pesanan ${order.id} diterima! Menunggu diproses oleh admin.`,
+          'success'
+        );
+      }
+    } finally {
+      setConfirmingOrderId(null);
+    }
+  };
+
+  const handleConfirmCancelOrder = async () => {
+    if (!cancellingOrder || isCancelling) return;
+    setIsCancelling(true);
+    try {
+      const ok = await updateOrderStatus(cancellingOrder.id, 'Dibatalkan');
+      if (ok) {
+        showToast(`Pesanan ${cancellingOrder.id} berhasil dibatalkan.`, 'info');
+      }
+    } finally {
+      setIsCancelling(false);
+      setCancellingOrder(null);
+    }
+  };
+
+  const buildSingleOrderWaUrl = (order) => {
+    const text = `Halo Admin ${storeSettings.name}, saya ${
+      user?.fullName || user?.username || 'Pelanggan'
+    } ingin mengonfirmasi pesanan ${order.id}: ${order.modelName} (${order.wrapName}, ${order.sizeLabel}) - Total ${formatRupiah(order.totalPrice)}.`;
+    return `https://wa.me/${storeSettings.whatsappNumber}?text=${encodeURIComponent(text)}`;
+  };
 
   const handleTrackOrder = (e) => {
     e.preventDefault();
@@ -122,7 +166,40 @@ export default function CartPage() {
           )}
         </form>
 
-        {customerOrders.length === 0 ? (
+        {isLoadingInitial ? (
+          <div className="flex flex-col gap-4">
+            {[1, 2].map((n) => (
+              <div
+                key={n}
+                className="grid animate-pulse grid-cols-1 items-center gap-4 rounded-2xl border border-sreang-green/30 bg-white p-5 shadow-sm md:grid-cols-[1fr_auto_auto]"
+              >
+                <div className="flex items-center gap-4">
+                  <div className="h-20 w-20 shrink-0 rounded-xl bg-sreang-cream" />
+                  <div className="flex-1 space-y-2">
+                    <div className="flex gap-2">
+                      <div className="h-5 w-20 rounded bg-slate-200" />
+                      <div className="h-5 w-32 rounded-full bg-slate-200" />
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      <div className="h-6 w-24 rounded-full bg-slate-200" />
+                      <div className="h-6 w-32 rounded-full bg-slate-200" />
+                      <div className="h-6 w-16 rounded-full bg-slate-200" />
+                    </div>
+                    <div className="h-5 w-24 rounded bg-slate-200" />
+                  </div>
+                </div>
+                <div className="flex gap-2 md:min-w-44 md:flex-col md:border-l md:border-dashed md:border-[#D3E0DA] md:pl-5">
+                  <div className="h-7 w-32 rounded-full bg-slate-200" />
+                  <div className="h-7 w-24 rounded-full bg-slate-200" />
+                </div>
+                <div className="flex gap-2 md:min-w-48 md:flex-col md:border-l md:border-dashed md:border-[#D3E0DA] md:pl-5">
+                  <div className="h-8 w-full rounded-full bg-slate-200" />
+                  <div className="h-8 w-full rounded-full bg-slate-200" />
+                </div>
+              </div>
+            ))}
+          </div>
+        ) : customerOrders.length === 0 ? (
           <div className="rounded-2xl border border-[#DDE6E1] bg-white px-6 py-14 text-center">
             <ShoppingBag size={42} className="mx-auto mb-3 text-sreang-green" />
             <h2 className="mb-2 text-xl font-bold">Keranjang Masih Kosong</h2>
@@ -140,20 +217,50 @@ export default function CartPage() {
           <>
             <div className="flex flex-col gap-4">
               {customerOrders.map((order) => {
+                const orderFlowersKey = Array.isArray(order.jenis_bunga)
+                  ? order.jenis_bunga.join(',').toLowerCase()
+                  : '';
+                const matchedPackage =
+                  order.pricingMode !== 'budget'
+                    ? packages.find((p) => {
+                        if (p.id === order.modelId) return true;
+                        const sameStyle = p.style === order.modelName;
+                        const sameWrap = p.wrapName === order.wrapName;
+                        const sameSize =
+                          !p.sizeTier || `Size ${p.sizeTier}` === order.sizeLabel;
+                        const pkgFlowersKey = Array.isArray(p.jenisBunga)
+                          ? p.jenisBunga.join(',').toLowerCase()
+                          : '';
+                        const sameFlowers =
+                          !pkgFlowersKey ||
+                          !orderFlowersKey ||
+                          pkgFlowersKey === orderFlowersKey;
+                        const samePrice =
+                          Number(p.price) === Number(order.subtotal || order.totalPrice);
+                        return sameStyle && sameWrap && sameSize && (sameFlowers || samePrice);
+                      })
+                    : null;
                 const model =
-                  [...models, ...packages].find((m) => m.id === order.modelId) ||
+                  matchedPackage ||
+                  models.find(
+                    (m) => m.id === order.modelId || m.name === order.modelName
+                  ) ||
                   models[0];
                 const wrap =
                   wraps.find((w) => w.id === order.wrapId) || wraps[0];
+                const isWaitingConfirmation = order.status === 'Menunggu Konfirmasi';
+                const cleanNotes = (order.notes || '')
+                  .replace('[Dikonfirmasi Customer]', '')
+                  .trim();
 
                 return (
                   <article
                     key={order.id}
-                    className="grid grid-cols-1 items-center gap-4 rounded-2xl border border-sreang-green bg-white p-5 shadow-sm md:grid-cols-[1fr_auto]"
+                    className="grid grid-cols-1 items-center gap-4 rounded-2xl border border-sreang-green bg-white p-5 shadow-sm md:grid-cols-[1fr_auto_auto]"
                   >
                     <div className="flex min-w-0 items-center gap-4">
                       <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-sreang-yellow bg-sreang-cream">
-                        {model.imageUrl ? (
+                        {model?.imageUrl ? (
                           <img
                             src={model.imageUrl}
                             alt={model.name}
@@ -161,9 +268,9 @@ export default function CartPage() {
                           />
                         ) : (
                           <BouquetIllustration
-                            petalColor={model.petalColor}
-                            accentColor={model.accentColor}
-                            wrapColor={wrap.swatch}
+                            petalColor={model?.petalColor}
+                            accentColor={model?.accentColor}
+                            wrapColor={wrap?.swatch}
                             size={68}
                           />
                         )}
@@ -207,16 +314,20 @@ export default function CartPage() {
                           )}
                         </div>
 
-                        {order.notes && (
+                        {cleanNotes && (
                           <p className="mt-1 text-xs text-sreang-muted">
-                            Catatan: {order.notes}
+                            Catatan: {cleanNotes}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="flex flex-row flex-wrap gap-2 border-t border-dashed border-[#D3E0DA] pt-3 md:min-w-48 md:flex-col md:border-l md:border-t-0 md:pl-5 md:pt-0">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sreang-green px-3.5 py-1.5 text-xs font-medium text-white">
+                    {/* Kolom 2: Tengah - Tanggal & Jam Pengambilan */}
+                    <div className="flex flex-row flex-wrap items-center gap-2 border-t border-dashed border-[#D3E0DA] pt-3 md:min-w-44 md:flex-col md:items-start md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                      <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-sreang-muted md:block">
+                        Waktu Ambil
+                      </span>
+                      <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-sreang-green px-3.5 py-1.5 text-xs font-medium text-white">
                         <Calendar size={13} />
                         {formatDateIndo(order.pickupDate)}
                       </span>
@@ -224,6 +335,56 @@ export default function CartPage() {
                         <Clock size={13} />
                         {order.pickupTime} WIB
                       </span>
+                    </div>
+
+                    {/* Kolom 3: Kanan - Aksi */}
+                    <div className="flex flex-row flex-wrap gap-2 border-t border-dashed border-[#D3E0DA] pt-3 md:min-w-48 md:flex-col md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                      {isWaitingConfirmation ? (
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => handleConfirmOrder(order)}
+                            disabled={confirmingOrderId === order.id}
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-sreang-yellow px-4 py-2 text-xs font-bold text-sreang-ink transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-65 md:flex-none"
+                          >
+                            {confirmingOrderId === order.id ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <CheckCircle2 size={14} />
+                            )}
+                            {confirmingOrderId === order.id
+                              ? 'Mengonfirmasi...'
+                              : 'Konfirmasi Pesanan'}
+                          </button>
+                          <a
+                            href={buildSingleOrderWaUrl(order)}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-sreang-green px-4 py-1.5 text-xs font-semibold text-sreang-green transition hover:bg-sreang-mint-soft md:flex-none"
+                          >
+                            <MessageCircle size={13} />
+                            Chat Admin
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setCancellingOrder(order)}
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-rose-500/40 px-4 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/10 md:flex-none [[data-theme=dark]_&]:text-rose-300"
+                          >
+                            <XCircle size={13} />
+                            Batalkan Pesanan
+                          </button>
+                        </>
+                      ) : (
+                        <a
+                          href={buildSingleOrderWaUrl(order)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-sreang-green px-4 py-2 text-xs font-semibold text-sreang-green transition hover:bg-sreang-mint-soft"
+                        >
+                          <MessageCircle size={13} />
+                          Hubungi Admin
+                        </a>
+                      )}
                     </div>
                   </article>
                 );
@@ -244,6 +405,20 @@ export default function CartPage() {
           </>
         )}
       </div>
+
+      <ConfirmModal
+        open={Boolean(cancellingOrder)}
+        title="Batalkan Pesanan?"
+        message={`Pesanan "${cancellingOrder?.id || ''}" (${cancellingOrder?.modelName || ''}) akan dibatalkan. Anda masih dapat memesan ulang kapan saja dari katalog.`}
+        confirmLabel="Ya, Batalkan"
+        loadingLabel="Membatalkan..."
+        cancelLabel="Kembali"
+        isLoading={isCancelling}
+        onConfirm={handleConfirmCancelOrder}
+        onCancel={() => {
+          if (!isCancelling) setCancellingOrder(null);
+        }}
+      />
     </section>
   );
 }
