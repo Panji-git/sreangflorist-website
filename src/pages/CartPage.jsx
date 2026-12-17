@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Loader2, MessageCircle, ShoppingBag, Calendar, Clock, Search } from 'lucide-react';
+import { CheckCircle2, Loader2, MessageCircle, ShoppingBag, Calendar, Clock, Search, XCircle } from 'lucide-react';
 import { useApp } from '../context/useApp';
 import { formatRupiah, formatDateIndo } from '../shared/utils/formatters';
 import BouquetIllustration from '../components/BouquetIllustration';
 import OrderStatusBadge from '../components/OrderStatusBadge';
+import ConfirmModal from '../components/ConfirmModal';
 
 export default function CartPage() {
   const {
@@ -23,6 +24,8 @@ export default function CartPage() {
   const [trackedOrder, setTrackedOrder] = useState(null);
   const [orderSearched, setOrderSearched] = useState(false);
   const [confirmingOrderId, setConfirmingOrderId] = useState(null);
+  const [cancellingOrder, setCancellingOrder] = useState(null);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   const handleConfirmOrder = async (order) => {
     if (confirmingOrderId) return;
@@ -37,6 +40,20 @@ export default function CartPage() {
       }
     } finally {
       setConfirmingOrderId(null);
+    }
+  };
+
+  const handleConfirmCancelOrder = async () => {
+    if (!cancellingOrder || isCancelling) return;
+    setIsCancelling(true);
+    try {
+      const ok = await updateOrderStatus(cancellingOrder.id, 'Dibatalkan');
+      if (ok) {
+        showToast(`Pesanan ${cancellingOrder.id} berhasil dibatalkan.`, 'info');
+      }
+    } finally {
+      setIsCancelling(false);
+      setCancellingOrder(null);
     }
   };
 
@@ -179,7 +196,7 @@ export default function CartPage() {
                 return (
                   <article
                     key={order.id}
-                    className="grid grid-cols-1 items-center gap-4 rounded-2xl border border-sreang-green bg-white p-5 shadow-sm md:grid-cols-[1fr_auto]"
+                    className="grid grid-cols-1 items-center gap-4 rounded-2xl border border-sreang-green bg-white p-5 shadow-sm md:grid-cols-[1fr_auto_auto]"
                   >
                     <div className="flex min-w-0 items-center gap-4">
                       <div className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border border-sreang-yellow bg-sreang-cream">
@@ -245,7 +262,11 @@ export default function CartPage() {
                       </div>
                     </div>
 
-                    <div className="flex flex-row flex-wrap gap-2 border-t border-dashed border-[#D3E0DA] pt-3 md:min-w-52 md:flex-col md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                    {/* Kolom 2: Tengah - Tanggal & Jam Pengambilan */}
+                    <div className="flex flex-row flex-wrap items-center gap-2 border-t border-dashed border-[#D3E0DA] pt-3 md:min-w-44 md:flex-col md:items-start md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                      <span className="hidden text-[11px] font-semibold uppercase tracking-wider text-sreang-muted md:block">
+                        Waktu Ambil
+                      </span>
                       <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-sreang-green px-3.5 py-1.5 text-xs font-medium text-white">
                         <Calendar size={13} />
                         {formatDateIndo(order.pickupDate)}
@@ -254,14 +275,17 @@ export default function CartPage() {
                         <Clock size={13} />
                         {order.pickupTime} WIB
                       </span>
+                    </div>
 
-                      {isWaitingConfirmation && (
-                        <div className="mt-1 flex w-full flex-wrap gap-2 md:flex-col">
+                    {/* Kolom 3: Kanan - Aksi */}
+                    <div className="flex flex-row flex-wrap gap-2 border-t border-dashed border-[#D3E0DA] pt-3 md:min-w-48 md:flex-col md:border-l md:border-t-0 md:pl-5 md:pt-0">
+                      {isWaitingConfirmation ? (
+                        <>
                           <button
                             type="button"
                             onClick={() => handleConfirmOrder(order)}
                             disabled={confirmingOrderId === order.id}
-                            className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full bg-sreang-yellow px-4 py-2 text-xs font-bold text-sreang-ink transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-65"
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full bg-sreang-yellow px-4 py-2 text-xs font-bold text-sreang-ink transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-65 md:flex-none"
                           >
                             {confirmingOrderId === order.id ? (
                               <Loader2 size={14} className="animate-spin" />
@@ -276,12 +300,30 @@ export default function CartPage() {
                             href={buildSingleOrderWaUrl(order)}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex items-center justify-center gap-1.5 rounded-full border border-sreang-green px-4 py-1.5 text-xs font-semibold text-sreang-green transition hover:bg-sreang-mint-soft"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full border border-sreang-green px-4 py-1.5 text-xs font-semibold text-sreang-green transition hover:bg-sreang-mint-soft md:flex-none"
                           >
                             <MessageCircle size={13} />
                             Chat Admin
                           </a>
-                        </div>
+                          <button
+                            type="button"
+                            onClick={() => setCancellingOrder(order)}
+                            className="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-rose-500/40 px-4 py-1.5 text-xs font-semibold text-rose-600 transition hover:bg-rose-500/10 md:flex-none [[data-theme=dark]_&]:text-rose-300"
+                          >
+                            <XCircle size={13} />
+                            Batalkan Pesanan
+                          </button>
+                        </>
+                      ) : (
+                        <a
+                          href={buildSingleOrderWaUrl(order)}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex w-full items-center justify-center gap-1.5 rounded-full border border-sreang-green px-4 py-2 text-xs font-semibold text-sreang-green transition hover:bg-sreang-mint-soft"
+                        >
+                          <MessageCircle size={13} />
+                          Hubungi Admin
+                        </a>
                       )}
                     </div>
                   </article>
@@ -303,6 +345,20 @@ export default function CartPage() {
           </>
         )}
       </div>
+
+      <ConfirmModal
+        open={Boolean(cancellingOrder)}
+        title="Batalkan Pesanan?"
+        message={`Pesanan "${cancellingOrder?.id || ''}" (${cancellingOrder?.modelName || ''}) akan dibatalkan. Anda masih dapat memesan ulang kapan saja dari katalog.`}
+        confirmLabel="Ya, Batalkan"
+        loadingLabel="Membatalkan..."
+        cancelLabel="Kembali"
+        isLoading={isCancelling}
+        onConfirm={handleConfirmCancelOrder}
+        onCancel={() => {
+          if (!isCancelling) setCancellingOrder(null);
+        }}
+      />
     </section>
   );
 }
