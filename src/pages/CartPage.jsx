@@ -217,8 +217,34 @@ export default function CartPage() {
           <>
             <div className="flex flex-col gap-4">
               {customerOrders.map((order) => {
+                const orderFlowersKey = Array.isArray(order.jenis_bunga)
+                  ? order.jenis_bunga.join(',').toLowerCase()
+                  : '';
+                const matchedPackage =
+                  order.pricingMode !== 'budget'
+                    ? packages.find((p) => {
+                        if (p.id === order.modelId) return true;
+                        const sameStyle = p.style === order.modelName;
+                        const sameWrap = p.wrapName === order.wrapName;
+                        const sameSize =
+                          !p.sizeTier || `Size ${p.sizeTier}` === order.sizeLabel;
+                        const pkgFlowersKey = Array.isArray(p.jenisBunga)
+                          ? p.jenisBunga.join(',').toLowerCase()
+                          : '';
+                        const sameFlowers =
+                          !pkgFlowersKey ||
+                          !orderFlowersKey ||
+                          pkgFlowersKey === orderFlowersKey;
+                        const samePrice =
+                          Number(p.price) === Number(order.subtotal || order.totalPrice);
+                        return sameStyle && sameWrap && sameSize && (sameFlowers || samePrice);
+                      })
+                    : null;
                 const model =
-                  [...models, ...packages].find((m) => m.id === order.modelId) ||
+                  matchedPackage ||
+                  models.find(
+                    (m) => m.id === order.modelId || m.name === order.modelName
+                  ) ||
                   models[0];
                 const wrap =
                   wraps.find((w) => w.id === order.wrapId) || wraps[0];
